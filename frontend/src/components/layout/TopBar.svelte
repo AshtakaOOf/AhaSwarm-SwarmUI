@@ -60,32 +60,8 @@
     let queueOpen = $state(false);
     let navOpen = $state(false);
     let accountOpen = $state(false);
-    const canGoBack = $derived(navOpen || queueOpen || accountOpen || ui.paramsOpen || ui.batchOpen || ui.bottomOpen);
-    function goBack() {
-        if (navOpen) {
-            navOpen = false;
-            return;
-        }
-        if (queueOpen) {
-            queueOpen = false;
-            return;
-        }
-        if (accountOpen) {
-            accountOpen = false;
-            return;
-        }
-        if (ui.paramsOpen) {
-            ui.paramsOpen = false;
-            return;
-        }
-        if (ui.batchOpen) {
-            ui.batchOpen = false;
-            return;
-        }
-        if (ui.bottomOpen) {
-            ui.bottomOpen = false;
-        }
-    }
+    const keepBrand = $derived(ui.page === 'generate' || ui.page === 'simple');
+    const tabTitle = $derived(keepBrand ? null : (ALL_TABS.find(t => t.id === ui.page)?.label ?? ''));
     const showBrand = $derived(!ui.settings.hideTitle);
     const showClassic = $derived(!ui.settings.hideClassicButton && !ui.mobile);
     const bs = $derived(gen.status?.backend_status);
@@ -145,16 +121,20 @@
         <span class="brand inline-flex h-8 shrink-0 items-center font-semibold tracking-tight">Aha<span class="font-normal text-ink-3">Swarm</span></span>
     {:else}
     {#if ui.mobile}
-        <IconButton class="back" icon={LUndo2} label="Back" disabled={!canGoBack} onclick={goBack} />
+        <IconButton class="back" icon={LUndo2} label="Back to Generate" disabled={ui.page === 'generate'} onclick={() => { if (ui.page !== 'generate') ui.go('generate'); }} />
         <Menu bind:open={navOpen} items={pageMenu} label="Pages" dense holdOpen>
             {#snippet trigger(p)}<IconButton {...p} icon={LMenu} label="Pages" pressed={navOpen} />{/snippet}
         </Menu>
     {/if}
     {#if showBrand}
-        <button type="button" class="brand inline-flex h-8 shrink-0 items-center font-semibold tracking-tight" class:clickable={ui.page !== 'generate'}
-            title={ui.page !== 'generate' ? 'Back to Generate' : undefined}
-            aria-label={ui.page !== 'generate' ? 'Back to Generate' : undefined}
-            onclick={() => { if (ui.page !== 'generate') ui.go('generate'); }}>Aha<span class="font-normal text-ink-3">Swarm</span></button>
+        {#if ui.mobile}
+            <span class="brand inline-flex h-8 shrink-0 items-center font-semibold tracking-tight">{#if tabTitle}<span class="font-normal text-ink-3">{tabTitle}</span>{:else}Aha<span class="font-normal text-ink-3">Swarm</span>{/if}</span>
+        {:else}
+            <button type="button" class="brand inline-flex h-8 shrink-0 items-center font-semibold tracking-tight" class:clickable={ui.page !== 'generate'}
+                title={ui.page !== 'generate' ? 'Back to Generate' : undefined}
+                aria-label={ui.page !== 'generate' ? 'Back to Generate' : undefined}
+                onclick={() => { if (ui.page !== 'generate') ui.go('generate'); }}>Aha<span class="font-normal text-ink-3">Swarm</span></button>
+        {/if}
     {/if}
     {#if !ui.mobile}
         <nav class="nav" aria-label="Pages"><Tabs {tabs} {menus} value={ui.page} onchange={(id: string) => ui.go(id as Page)} label="Pages" /></nav>
