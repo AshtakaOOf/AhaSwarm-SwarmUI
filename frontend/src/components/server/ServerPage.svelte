@@ -31,13 +31,14 @@
     import LZap from '@lucide/svelte/icons/zap';
     import LCircleCheck from '@lucide/svelte/icons/circle-check';
     import LTriangleAlert from '@lucide/svelte/icons/triangle-alert';
+    import LExternalLink from '@lucide/svelte/icons/external-link';
     import { api, hasPermission } from '../../lib/api/swarm';
     import type { BackendInfo } from '../../lib/api/types';
     import { gen } from '../../lib/state/gen.svelte';
     import { ui } from '../../lib/state/ui.svelte';
     import { getSessionInfo, swarmRoot } from '../../lib/api/client';
     import { formatBytes } from '../../lib/util/metadata';
-    import { Section, SettingsSearch, matchesQuery, Stats, CommitList, Grid, Badge, Button, Dropdown, EmptyState, InfoButton, KeyValueList, LogViewer, NumberInput, ParamGroup, ProgressBar, Skeleton, StatusDot, Tabs, TextInput, Toggle, type Status, safeUrl } from '../ui';
+    import { Section, SettingsSearch, matchesQuery, Stats, CommitList, CopyChip, Grid, Badge, Button, Dropdown, EmptyState, Icon, InfoButton, KeyValueList, LogViewer, NumberInput, ParamGroup, ProgressBar, Skeleton, StatusDot, Tabs, TextInput, Toggle, type Status, safeUrl } from '../ui';
     import { classicDoc } from '../../lib/api/classicPage';
     import { subPages } from '../../lib/nav';
     import UsersPanel from './UsersPanel.svelte';
@@ -147,6 +148,27 @@
     }
 
     type Ext = { name: string; version: string; tags: string; author: string; desc: string; url: string; license: string; actions: string[]; arg: string };
+    const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+    const REL: [Intl.RelativeTimeFormatUnit, number][] = [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]];
+    function relTime(s: string): string {
+        const t = Date.parse(s.includes('T') ? s : `${s.replace(' ', 'T')}Z`);
+        if (!Number.isFinite(t)) return s;
+        const sec = Math.round((t - Date.now()) / 1000);
+        const abs = Math.abs(sec);
+        for (const [u, n] of REL) {
+            if (abs >= n) return rtf.format(Math.trunc(sec / n), u);
+        }
+        return rtf.format(sec, 'second');
+    }
+    // classic Version is `hash-or-tag (yyyy-mm-dd hh:mm:ss)` in utc
+    function extVer(v: string): { label: string; when?: string; title?: string } | null {
+        const t = v.trim();
+        // (Disabled) is already visible on the enable toggle
+        if (!t || t === '(Unset)' || /^\(.*\)$/.test(t)) return null;
+        const m = /^(.+?)\s+\((\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2})?)\)$/.exec(t);
+        if (!m) return { label: t };
+        return { label: m[1], when: relTime(m[2]), title: m[2] };
+    }
     let installed = $state<Ext[]>([]), available = $state<Ext[]>([]), extErr = $state<string | null>(null), extLoaded = $state(false), showHidden = $state(false);
     let extEnabled = $state<Record<string, boolean>>({}), extQuery = $state('');
     const extShown = (list: (Ext & { hidden?: boolean })[]) => list.filter(x => (showHidden || !x.hidden) && matchesQuery(extQuery, x.name, x.tags, x.author, x.desc, x.license));
@@ -296,7 +318,7 @@
             {/if}
             <Section icon={LPower} title="Actions" class="aha-span">
                 <div class="act-rows">
-                    <div class="act-row"><div class="act-t"><span>Generations and memory</span><span class="aha-muted">Stop your running generations, or unload models from the backends.</span></div>
+                    <div class="act-row"><div class="act-t"><span>Generations and memory</span><span class="aha-muted">Stops this account's running generations, or unloads models from the backends.</span></div>
                         <div class="aha-acts ui-dense">
                             {#if can('control_mem_clean')}
                                 <Button icon={LMemory} onclick={() => act(() => api.freeBackendMemory(false), 'VRAM freed.')}>Free VRAM</Button>
@@ -404,10 +426,17 @@
                             <div class="ext">
                                 <div class="ext-main">
                                     <div class="ext-h">
-                                        {#if safeUrl(x.url)}<a href={safeUrl(x.url)} target="_blank" rel="noopener noreferrer">{x.name}</a>{:else}<span>{x.name}</span>{/if}
-                                        {#if title === 'Installed'}<code>{x.version}</code>{/if}
-                                        {#if x.author}<span class="aha-muted">{x.author}</span>{/if}
-                                        {#if x.license}<span class="aha-muted">{x.license}</span>{/if}
+                                        {#if safeUrl(x.url)}<a href={safeUrl(x.url)} target="_blank" rel="noopener noreferrer">{x.name}<Icon icon={LExternalLink} /></a>{:else}<span>{x.name}</span>{/if}
+                                        {#if title === 'Installed'}
+                                            {@const v = extVer(x.version)}
+                                            {#if v}
+                                                <CopyChip value={v.label} />
+                                                {#if v.when}<time title={v.title}>{v.when}</time>{/if}
+                                            {/if}
+                                        {/if}
+                                        {#if x.author && x.license}<span class="aha-muted">by {x.author}, under {x.license}</span>
+                                        {:else if x.author}<span class="aha-muted">by {x.author}</span>
+                                        {:else if x.license}<span class="aha-muted">under {x.license}</span>{/if}
                                     </div>
                                     {#if x.desc}<p class="aha-muted ext-desc">{x.desc}</p>{/if}
                                     {#if x.tags}<div class="aha-muted small">{x.tags}</div>{/if}
@@ -456,7 +485,7 @@
     .ext + .ext { border-top: 1px solid var(--param-panel-bg); }
     .ext-main { flex: 1; min-width: 0; }
     .ext-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--text-ui, 13px); }
-    .ext-h a { color: var(--color-ink); text-decoration: underline; }
+    .ext-h a { color: var(--color-ink); text-decoration: none; display: inline-flex; align-items: center; gap: var(--space-1); }
     .ext-desc { display: -webkit-box; -webkit-box-orient: vertical; line-clamp: 2; -webkit-line-clamp: 2; overflow: hidden; }
     .ext-acts { flex: none; justify-content: flex-end; }
     @media (max-width: 768px) {
