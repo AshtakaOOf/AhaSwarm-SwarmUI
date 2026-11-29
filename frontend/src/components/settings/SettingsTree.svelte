@@ -6,7 +6,7 @@
     import { ui } from '../../lib/state/ui.svelte';
     import { Button, Dropdown, EmptyState, Grid, NumberInput, InfoButton, ParamGroup, SettingsSearch, Skeleton, TextInput, Toggle, matchesQuery, queryWords } from '../ui';
 
-    let { load, save, label }: { load: () => Promise<Record<string, any>>; save?: (altered: Record<string, any>) => Promise<any>; label: string } = $props();
+    let { load, data, save, label }: { load?: () => Promise<Record<string, any>>; data?: Record<string, any> | null; save?: (altered: Record<string, any>) => Promise<any>; label: string } = $props();
     let query = $state('');
     let tree = $state<Record<string, any> | null>(null);
     let err = $state<string | null>(null);
@@ -37,19 +37,44 @@
         opened = Object.fromEntries(first.map(i => [shownKeys[i], true]));
     }
 
+    function applyTree(t: Record<string, any>, soft: boolean) {
+        const next: Record<string, any> = {};
+        const walk = (o: Record<string, any>, p: string) => { for (const [k, v] of Object.entries(o)) { if (v?.type === 'group') walk(v.value, `${p}${k}.`); else next[`${p}${k}`] = v?.value; } };
+        walk(t, '');
+        known = next;
+        if (soft) {
+            const a = { ...altered };
+            for (const k of Object.keys(a)) {
+                if (`${a[k]}` === `${next[k]}`) {
+                    delete a[k];
+                }
+            }
+            altered = a;
+        }
+        else {
+            altered = {};
+        }
+        tree = t;
+        err = null;
+    }
     async function reload() {
+        if (!load) {
+            return;
+        }
         err = null;
         try {
-            const t = await load();
-            known = {};
-            const walk = (o: Record<string, any>, p: string) => { for (const [k, v] of Object.entries(o)) { if (v?.type === 'group') walk(v.value, `${p}${k}.`); else known[`${p}${k}`] = v?.value; } };
-            walk(t, '');
-            altered = {};
-            tree = t;
+            applyTree(await load(), false);
         }
         catch (e) { err = e instanceof Error ? e.message : String(e); }
     }
-    untrack(reload);
+    untrack(() => { void reload(); });
+    $effect(() => {
+        const remote = data;
+        if (!remote) {
+            return;
+        }
+        untrack(() => applyTree(remote, !!tree));
+    });
 
     const human = (n: string) => n.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z]{2,})/g, '$1 $2');
     const plain = (d: string) => `${d ?? ''}`.replace(/<[^>]+>/g, '').trim();

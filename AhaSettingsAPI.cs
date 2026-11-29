@@ -16,6 +16,7 @@ public static class AhaSettingsAPI
     public static void Register()
     {
         API.RegisterAPICall(AhaGetSettings, false, Permissions.ReadUserSettings);
+        API.RegisterAPICall(AhaGetSettingsRev, false, Permissions.ReadUserSettings);
         API.RegisterAPICall(AhaSaveSettings, true, Permissions.EditUserSettings);
         API.RegisterAPICall(AhaGetInstallFeatures, false, Permissions.FundamentalGenerateTabAccess);
     }
@@ -59,7 +60,32 @@ public static class AhaSettingsAPI
             try { settings = JObject.Parse(raw); }
             catch (Exception ex) { Logs.Warning($"AhaSwarm: '{path}' is not valid JSON, ignoring it: {ex.Message}"); }
         }
-        return new JObject() { ["settings"] = settings };
+        return new JObject() { ["settings"] = settings, ["rev"] = RevFor(session) };
+    }
+
+    /// <summary>cheap revision of this user's AhaSwarm file and Swarm user settings, so clients can skip a full fetch</summary>
+    public static string RevFor(Session session)
+    {
+        string path = FileFor(session.User.UserID);
+        long ticks = 0, len = 0;
+        lock (LockFor(path))
+        {
+            if (File.Exists(path))
+            {
+                FileInfo info = new(path);
+                ticks = info.LastWriteTimeUtc.Ticks;
+                len = info.Length;
+            }
+        }
+        string raw = session.User.Data?.RawSettings ?? "";
+        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes($"{ticks}:{len}:{raw}"));
+        return Convert.ToHexString(hash)[..16].ToLowerInvariant();
+    }
+
+    [API.APIDescription("Returns a cheap revision of the current user's AhaSwarm and Swarm user settings.", "\"rev\": \"...\"")]
+    public static Task<JObject> AhaGetSettingsRev(Session session)
+    {
+        return Task.FromResult(new JObject() { ["rev"] = RevFor(session) });
     }
 
     [API.APIDescription("Saves the current user's AhaSwarm settings.", "\"success\": true")]
@@ -81,7 +107,7 @@ public static class AhaSettingsAPI
             File.WriteAllText(tmp, parsed.ToString(Newtonsoft.Json.Formatting.Indented));
             File.Move(tmp, path, true);
         }
-        return new JObject() { ["success"] = true };
+        return new JObject() { ["success"] = true, ["rev"] = RevFor(session) };
     }
 
     private static readonly Regex InstallButtonCall = new(

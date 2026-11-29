@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { tick } from 'svelte';
+    import { tick, untrack } from 'svelte';
     import { ui } from '../../lib/state/ui.svelte';
     import { paramState } from '../../lib/state/params.svelte';
     import { presetState } from '../../lib/state/presets.svelte';
@@ -9,6 +9,7 @@
     import LSearchX from '@lucide/svelte/icons/search-x';
     import { api, hasPermission } from '../../lib/api/swarm';
     import { userSettings } from '../../lib/state/usersettings.svelte';
+    import { checkSettingsRev, noteSettingsSaved } from '../../lib/state/settingsSync';
     import SettingsTree from './SettingsTree.svelte';
     import AboutVersions from './AboutVersions.svelte';
 
@@ -65,6 +66,12 @@
         ui.settings.accents = { ...ui.settings.accents, [ui.settings.theme]: v };
         save();
     }
+    $effect(() => {
+        if (ui.page !== 'settings') {
+            return;
+        }
+        untrack(() => { void checkSettingsRev(); });
+    });
 </script>
 
 <div class="aha-page">
@@ -78,7 +85,7 @@
             {#if swarmTab === 'server' && canServer}
                 {#key 'server'}<SettingsTree label="Server settings" load={async () => (await api.listServerSettings()).settings} save={hasPermission('edit_server_settings') ? (a: Record<string, any>) => api.changeServerSettings(a) : undefined} />{/key}
             {:else}
-                {#key 'user'}<SettingsTree label="User settings" load={async () => (await api.getUserSettings()).settings} save={hasPermission('edit_user_settings') ? async (a: Record<string, any>) => { await api.changeUserSettings(a); await userSettings.load().catch(() => {}); } : undefined} />{/key}
+                {#key 'user'}<SettingsTree label="User settings" data={userSettings.tree} save={hasPermission('edit_user_settings') ? async (a: Record<string, any>) => { await api.changeUserSettings(a); await userSettings.load().catch(() => {}); await noteSettingsSaved(); } : undefined} />{/key}
             {/if}
         </div>
     {:else}

@@ -199,7 +199,7 @@ async function ensureSession(): Promise<SessionInfo> {
 const DEDUPE = new Set([
     'ListImages', 'ListModels', 'ListLoadedModels', 'ListT2IParams',
     'GetCurrentStatus', 'GetUserSettings', 'GetMyUserData', 'GetAPIKeyStatus',
-    'AhaGetSettings', 'AhaGetInstallFeatures',
+    'AhaGetSettings', 'AhaGetSettingsRev', 'AhaGetInstallFeatures',
     'ListBackends', 'ListBackendTypes', 'GetServerResourceInfo', 'ListConnectedUsers',
     'ListLogTypes', 'ListRecentLogMessages', 'CheckForUpdates', 'ComfyListTorchInstalls',
     'ComfyListWorkflows',

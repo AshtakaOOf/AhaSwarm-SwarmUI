@@ -48,6 +48,41 @@ function forServer(s: LocalSettings): Record<string, unknown> {
     return snap;
 }
 
+function sameVal(a: unknown, b: unknown): boolean {
+    return JSON.stringify(a) === JSON.stringify(b);
+}
+
+// apply remote account settings, skipping keys this browser has edited since lastSynced
+function applyRemote(dest: Record<string, any>, incoming: Record<string, any>, last: Record<string, any>, cur: Record<string, any>): { changed: boolean; last: Record<string, unknown> } {
+    const nextLast: Record<string, unknown> = JSON.parse(JSON.stringify(last));
+    let changed = false;
+    const walk = (d: Record<string, any>, inc: Record<string, any>, l: Record<string, any>, c: Record<string, any>, nl: Record<string, any>) => {
+        for (const k of Object.keys(inc)) {
+            const iv = inc[k];
+            if (iv && typeof iv === 'object' && !Array.isArray(iv)) {
+                if (typeof d[k] !== 'object' || !d[k]) {
+                    d[k] = { ...(c[k] ?? {}) };
+                }
+                if (typeof nl[k] !== 'object' || !nl[k]) {
+                    nl[k] = { ...(l[k] ?? {}) };
+                }
+                walk(d[k], iv, l[k] ?? {}, c[k] ?? {}, nl[k] as Record<string, any>);
+                continue;
+            }
+            if (!sameVal(c[k], l[k])) {
+                continue;
+            }
+            nl[k] = iv;
+            if (!sameVal(c[k], iv)) {
+                d[k] = iv;
+                changed = true;
+            }
+        }
+    };
+    walk(dest, incoming, last, cur, nextLast);
+    return { changed, last: nextLast };
+}
+
 export const MOBILE_MQ = '(max-width: 768px)';
 export const PORTRAIT_MQ = '(max-width: 768px) and (orientation: portrait)';
 
@@ -278,9 +313,20 @@ class UiState {
     }
 
     private settingsTimer: ReturnType<typeof setTimeout> | undefined;
+    private lastSynced: string | null = null;
+    // cheap server-side revision of account-synced settings (AhaSwarm file + Swarm user settings)
+    accountRev: string | null = null;
+
+    private markSynced(rev?: string | null): void {
+        if (rev) {
+            this.accountRev = rev;
+        }
+        this.lastSynced = JSON.stringify(forServer(this.settings));
+    }
+
     async loadSettings(): Promise<void> {
         try {
-            const { settings } = await api.ahaGetSettings();
+            const { settings, rev } = await api.ahaGetSettings();
             // this browser's output options, seeded before the request, if the user file has none yet
             const seeded = this.settings.output;
             const thumb = this.settings.historyThumbSize;
@@ -292,24 +338,69 @@ class UiState {
                 const snap = $state.snapshot(this.settings);
                 save('settings', snap);
                 if (strip || (!remoteOutput && snap.output)) {
-                    if (hasPermission('edit_user_settings')) await api.ahaSaveSettings(forServer(this.settings));
+                    if (hasPermission('edit_user_settings')) {
+                        const r = await api.ahaSaveSettings(forServer(this.settings));
+                        this.markSynced(r?.rev ?? rev);
+                        return;
+                    }
                 }
             }
             else if (hasPermission('edit_user_settings')) {
-                await api.ahaSaveSettings(forServer(this.settings));
+                const r = await api.ahaSaveSettings(forServer(this.settings));
+                this.markSynced(r?.rev ?? rev);
+                return;
             }
+            this.markSynced(rev);
         }
         finally {
             settingsApplied?.();
         }
     }
 
+    // pull account settings without writing them back or overwriting a local edit in progress
+    async refreshSettings(): Promise<void> {
+        const { settings, rev } = await api.ahaGetSettings();
+        if (rev) {
+            this.accountRev = rev;
+        }
+        if (!settings || !Object.keys(settings).length) {
+            return;
+        }
+        const remote = settings as Partial<LocalSettings> & { output?: OutputOptions };
+        const cur = forServer(this.settings);
+        const last = this.lastSynced ? JSON.parse(this.lastSynced) as Record<string, any> : cur;
+        const incoming = forServer(migrate({
+            ...defaults,
+            ...remote,
+            historyThumbSize: this.settings.historyThumbSize,
+            output: { ...(this.settings.output ?? {}), ...(remote.output && typeof remote.output === 'object' ? remote.output : {}) } as OutputOptions,
+        }));
+        const dest = { ...$state.snapshot(this.settings) } as LocalSettings;
+        const result = applyRemote(dest as unknown as Record<string, any>, incoming, last, cur);
+        if (result.changed) {
+            this.settings = migrate(dest);
+            save('settings', $state.snapshot(this.settings));
+        }
+        this.lastSynced = JSON.stringify(result.last);
+    }
+
     saveSettings(): void {
         const snap = $state.snapshot(this.settings);
         save('settings', snap);
         clearTimeout(this.settingsTimer);
-        if (!hasPermission('edit_user_settings')) return;
-        this.settingsTimer = setTimeout(() => api.ahaSaveSettings(forServer(this.settings)).catch(e => console.warn('AhaSaveSettings failed', e)), 600);
+        if (!hasPermission('edit_user_settings')) {
+            return;
+        }
+        this.settingsTimer = setTimeout(() => {
+            this.settingsTimer = undefined;
+            const sent = forServer(this.settings);
+            api.ahaSaveSettings(sent).then(r => {
+                this.lastSynced = JSON.stringify(sent);
+                if (r?.rev) {
+                    this.accountRev = r.rev;
+                }
+            }).catch(e => console.warn('AhaSaveSettings failed', e));
+        }, 600);
     }
 
     toast(message: string, kind: 'info' | 'success' | 'warning' | 'error' = 'info', timeout?: number): void {

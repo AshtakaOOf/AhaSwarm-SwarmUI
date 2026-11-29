@@ -12,6 +12,7 @@
     import { newSession, impersonating, stopImpersonating, getSessionInfo, onSession, SwarmApiError } from './lib/api/client';
     import LVenetian from '@lucide/svelte/icons/venetian-mask';
     import { userSettings } from './lib/state/usersettings.svelte';
+    import { startSettingsSync } from './lib/state/settingsSync';
     import { presetState } from './lib/state/presets.svelte';
     import { ensureCurrentModel } from './lib/state/models';
     import type { Component } from 'svelte';
@@ -73,6 +74,7 @@
             }
             ensureCurrentModel();
             booted = true;
+            stopSync ??= startSettingsSync();
         }
         catch (e) {
             if (e instanceof SwarmApiError && (e.errorId === 'needs_login' || /login|unauthorized/i.test(e.message))) {
@@ -101,6 +103,7 @@
 
     $effect(() => { keepTabAwake(ui.settings.keepTabAwake); });
 
+    let stopSync: (() => void) | undefined;
     onMount(() => {
         boot();
         const onHash = () => ui.applyHash();
@@ -117,6 +120,7 @@
             window.removeEventListener('focus', onVis);
             document.removeEventListener('visibilitychange', onVis);
             stopNav();
+            stopSync?.();
         };
     });
 

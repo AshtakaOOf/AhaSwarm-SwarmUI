@@ -26,8 +26,9 @@ export const api = {
     setPresetLinks: (links: Record<string, any>) => request('SetPresetLinks', links),
     setParamEdits: (edits: any) => request('SetParamEdits', { edits }),
     getMyUserData: () => request<UserData>('GetMyUserData'),
-    ahaGetSettings: () => request<{ settings: Record<string, unknown> | null }>('AhaGetSettings'),
-    ahaSaveSettings: (settings: Record<string, unknown>) => request('AhaSaveSettings', { settings: JSON.stringify(settings) }),
+    ahaGetSettings: () => request<{ settings: Record<string, unknown> | null; rev?: string }>('AhaGetSettings'),
+    ahaSaveSettings: (settings: Record<string, unknown>) => request<{ success?: boolean; rev?: string }>('AhaSaveSettings', { settings: JSON.stringify(settings) }),
+    ahaGetSettingsRev: () => request<{ rev: string }>('AhaGetSettingsRev'),
     ahaGetInstallFeatures: () => request<{ features: Record<string, ComfyInstallFeature>; buttons: ParamInstallButton[] }>('AhaGetInstallFeatures'),
     comfyInstallFeatures: (features: string) => request<{ success?: boolean; error?: string }>('ComfyInstallFeatures', { features }),
     addNewPreset: (title: string, description: string, paramMap: Record<string, any>, opts: { previewImage?: string; isEdit?: boolean; editing?: string; isStarred?: boolean } = {}) =>

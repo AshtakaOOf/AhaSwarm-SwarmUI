@@ -15,6 +15,7 @@ function flatten(obj: Record<string, any>, prefix: string, out: Record<string, a
 
 class UserSettings {
     values = $state<Record<string, any>>({});
+    tree = $state<Record<string, any> | null>(null);
     loaded = $state(false);
 
     async load(): Promise<void> {
@@ -23,6 +24,9 @@ class UserSettings {
             const out: Record<string, any> = {};
             flatten(res.settings, '', out);
             this.values = out;
+            if (JSON.stringify(this.tree) !== JSON.stringify(res.settings)) {
+                this.tree = res.settings ?? {};
+            }
             this.loaded = true;
         }
         catch {
