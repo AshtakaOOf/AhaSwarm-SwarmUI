@@ -15,7 +15,7 @@ using System.Net.Http.Headers;
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 
-namespace AhaSwarmExtension;
+namespace Ashtaka.Extensions;
 
 public class AhaSwarm : Extension
 {
