@@ -465,7 +465,7 @@
     .be-meta { display: inline-flex; align-items: center; gap: var(--space-2); flex: none; text-transform: none; }
     .sel { width: 200px; }
     .filter { width: 240px; }
-    .meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-2) var(--space-4, 16px); }
+    .meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-2) var(--space-4, 16px); --color-progress: var(--color-accent); }
     .gpu { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-2); }
     .gpu-h { display: flex; align-items: center; gap: var(--space-1); min-width: 0; color: var(--color-ink-3); font-size: var(--text-small, 12px); }
     .gpu-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-ink); font-size: var(--text-ui, 13px); }
