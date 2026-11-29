@@ -68,7 +68,10 @@
 </script>
 
 <div class="aha-page">
-    <Tabs {tabs} value={mode === 'aha' ? 'aha' : swarmTab} onchange={(id: string) => ui.setSub('settings', id)} label="Settings sections" />
+    <div class="settings-tabs">
+        <Tabs {tabs} value={mode === 'aha' ? 'aha' : swarmTab} onchange={(id: string) => ui.setSub('settings', id)} label="Settings sections" />
+        <InfoButton label="Settings tabs" text={"AhaSwarm is this frontend's own preferences, kept in this browser and saved with the account.\nUser Settings are per-account SwarmUI settings saved on the server.\nServer Settings are the server-wide SwarmUI config; changing them affects everyone."} />
+    </div>
     <div class="aha-body aha-secs">
     {#if mode === 'swarm'}
         <div class="swarm">
@@ -176,6 +179,8 @@
     .w { max-width: 360px; }
     .about { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
     .depth-toggle { display: inline-flex; align-items: center; gap: var(--space-1); }
+    .settings-tabs { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+    .settings-tabs > :first-child { flex: 1; min-width: 0; }
     .logo { flex: none; width: 36px; height: 36px; }
     .brand { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
     .name { font-size: var(--text-body); font-weight: 600; color: var(--color-ink); }
