@@ -35,7 +35,7 @@ export function imageMoreItems(c: ImageRef, ondone?: () => void): MenuItem[] {
         }
     }
     if (kind === 'image' || kind === 'video') {
-        items.push({ label: 'Compare', title: 'Opens Image Compare with this image as Image 1', onselect: go(() => compare.open(c)) });
+        items.push({ label: 'Compare', icon: LImage, title: 'Opens Image Compare with this image as Image 1', onselect: go(() => compare.open(c)) });
     }
     if (kind !== 'audio') {
         items.push({ label: 'Upscale 2x', title: 'Runs an instant generation with this image as the input and scale doubled', onselect: go(() => upscale2x(c.src)) });

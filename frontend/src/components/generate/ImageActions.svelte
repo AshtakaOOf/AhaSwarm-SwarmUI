@@ -10,7 +10,6 @@
     import { gen } from '../../lib/state/gen.svelte';
     import { Button, Icon, Menu, type MenuItem } from '../ui';
     import EditorButton from './EditorButton.svelte';
-    import CompareButton from './CompareButton.svelte';
 
     let { item, ondone, rail = false }: { item: { src: string; metadata: string | null }; ondone?: () => void; rail?: boolean } = $props();
     const cur = $derived(item);
@@ -40,9 +39,6 @@
 
 <div class="ui-dense acts" class:rail role="toolbar" aria-label="Image actions">
     <EditorButton src={cur.src} {ondone} />
-    {#if kind === 'image' || kind === 'video'}
-        <CompareButton src={cur.src} metadata={cur.metadata} {ondone} />
-    {/if}
     {#if !isData && hasPermission('user_star_images')}<Button variant={isStarred ? 'primary' : 'default'} icon={LStar} fill={isStarred ? 'currentColor' : 'none'} onclick={star}>{isStarred ? 'Starred' : 'Star'}</Button>{/if}
     <Button onclick={() => { reuseParams(cur.metadata); ondone?.(); }}>Reuse Parameters</Button>
     <Menu items={moreItems} label="More image actions">

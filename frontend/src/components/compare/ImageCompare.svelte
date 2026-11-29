@@ -20,7 +20,7 @@
     import { compare, type CompareMode, type ComparePick } from '../../lib/state/compare.svelte';
     import { fileName, fileToDataUrl, mediaType } from '../../lib/util/metadata';
     import { formatMetadataEntries, type MetaEntry } from '../../lib/util/metadataFormat';
-    import { applyWheel, localPoint, panBy, pinchUpdate, zoomBy, type Pt } from '../../lib/util/viewport';
+    import { attachPanZoom, localPoint, zoomBy, type Pt } from '../../lib/util/viewport';
     import { paramState } from '../../lib/state/params.svelte';
     import { Button, EmptyState, FileInput, IconButton, Popover, SegmentedControl, Slider, Splitter, Toolbar } from '../ui';
 
@@ -175,76 +175,27 @@
         const t = compare.mode === 'slide_vertical' ? (clientY - r.top) / r.height : (clientX - r.left) / r.width;
         compare.split = Math.max(2, Math.min(98, t * 100));
     }
-
-    let splitting = false;
-    const pointers = new Map<number, Pt & { type: string }>();
-    let action: { kind: 'pan'; last: Pt } | { kind: 'pinch'; dist: number; mid: Pt } | null = null;
-
-    function onDown(e: PointerEvent) {
+    function onSplitDown(e: PointerEvent) {
         if (e.button && e.button !== 0) return;
-        const t = e.target as Element | null;
-        if (t?.closest?.('.divr')) {
-            splitting = true;
-            action = null;
-            try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* already released */ }
-            setSplit(e.clientX, e.clientY);
-            e.preventDefault();
-            e.stopPropagation();
-            return;
-        }
-        if (!stageEl || !(compare.left || compare.right)) return;
-        const p = viewPoint(e) ?? localPoint(stageEl, e);
         try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* already released */ }
-        pointers.set(e.pointerId, { ...p, type: e.pointerType });
-        const touches = [...pointers.values()].filter(q => q.type === 'touch');
-        if (e.pointerType === 'touch' && touches.length >= 2) {
-            action = { kind: 'pinch', dist: Math.hypot(touches[0].x - touches[1].x, touches[0].y - touches[1].y), mid: { x: (touches[0].x + touches[1].x) / 2, y: (touches[0].y + touches[1].y) / 2 } };
-            e.preventDefault();
-            return;
-        }
-        if (!action) action = { kind: 'pan', last: p };
+        setSplit(e.clientX, e.clientY);
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    function onSplitMove(e: PointerEvent) {
+        if (!(e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) return;
+        setSplit(e.clientX, e.clientY);
         e.preventDefault();
     }
-    function onMove(e: PointerEvent) {
-        if (splitting) {
-            setSplit(e.clientX, e.clientY);
-            e.preventDefault();
-            return;
-        }
-        const p = viewPoint(e) ?? (stageEl ? localPoint(stageEl, e) : null);
-        if (!p) return;
-        if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { ...p, type: e.pointerType });
-        if (!action) return;
-        e.preventDefault();
-        if (action.kind === 'pinch') {
-            const ts = [...pointers.values()].filter(q => q.type === 'touch');
-            if (ts.length >= 2) pinchUpdate(v, action, [ts[0], ts[1]]);
-            return;
-        }
-        panBy(v, p.x - action.last.x, p.y - action.last.y);
-        action.last = p;
-    }
-    function onUp(e: PointerEvent) {
-        pointers.delete(e.pointerId);
-        if (splitting) { splitting = false; return; }
-        if (action?.kind === 'pinch') {
-            if (![...pointers.values()].some(q => q.type === 'touch')) action = null;
-            return;
-        }
-        action = null;
-    }
+
     $effect(() => {
         const el = stageEl;
         if (!el) return;
-        const wheel = (e: WheelEvent) => {
-            if (!(compare.left || compare.right)) return;
-            const at = viewPoint(e);
-            if (!at) return;
-            e.preventDefault();
-            applyWheel(v, e, at);
-        };
-        el.addEventListener('wheel', wheel, { passive: false });
-        return () => el.removeEventListener('wheel', wheel);
+        return attachPanZoom(el, v, {
+            enabled: () => !!(compare.left || compare.right),
+            accept: e => !(e.target as Element | null)?.closest?.('.divr'),
+            point: e => viewPoint(e) ?? localPoint(el, e),
+        });
     });
 
     function zoomCenter(factor: number) {
@@ -402,14 +353,13 @@
 
     {#snippet stage()}
         <div class="stage" class:side={compare.mode === 'side' && compare.ready} class:single={compare.mode === 'single' || !compare.ready} class:overlay={overlay && compare.ready} class:fade={compare.mode === 'transparency' && compare.ready} class:vslide={compare.mode === 'slide_vertical' && compare.ready}
-            bind:this={stageEl} role="application" aria-label="Image compare"
-            onpointerdown={onDown} onpointermove={onMove} onpointerup={onUp} onpointercancel={onUp}>
+            bind:this={stageEl} role="application" aria-label="Image compare">
             {#if overlay && compare.left && compare.right}
                 <div class="ov" bind:this={overlayEl} style="--split:{compare.split}%; --op:{compare.opacity / 100}">
                     <div class="layer left">{@render media(compare.left, 'left')}</div>
                     <div class="layer right">{@render media(compare.right, 'right')}</div>
                     {#if slide}
-                        <div class="divr" role="slider" tabindex="0" aria-label="Comparison split" aria-valuemin={2} aria-valuemax={98} aria-valuenow={compare.split} aria-orientation={compare.mode === 'slide_vertical' ? 'vertical' : 'horizontal'}></div>
+                        <div class="divr" role="slider" tabindex="0" aria-label="Comparison split" aria-valuemin={2} aria-valuemax={98} aria-valuenow={compare.split} aria-orientation={compare.mode === 'slide_vertical' ? 'vertical' : 'horizontal'} onpointerdown={onSplitDown} onpointermove={onSplitMove}></div>
                     {/if}
                 </div>
             {:else if compare.mode === 'single' || !compare.right || !compare.left}

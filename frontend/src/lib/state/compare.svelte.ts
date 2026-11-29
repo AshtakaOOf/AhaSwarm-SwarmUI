@@ -1,5 +1,5 @@
 import { mediaType } from '../util/metadata';
-import { type Viewport } from '../util/viewport';
+import { resetView, type Viewport } from '../util/viewport';
 import type { ImageRef } from './imageMenu';
 import { ui } from './ui.svelte';
 
@@ -31,9 +31,7 @@ class CompareView implements Viewport {
     }
 
     reset(): void {
-        this.zoom = 1;
-        this.panX = 0;
-        this.panY = 0;
+        resetView(this);
     }
 }
 

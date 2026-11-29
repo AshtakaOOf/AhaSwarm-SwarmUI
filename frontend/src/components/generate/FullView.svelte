@@ -6,6 +6,7 @@
     import { gen } from '../../lib/state/gen.svelte';
     import { resolveUrl } from '../../lib/api/client';
     import { fileName, mediaType } from '../../lib/util/metadata';
+    import { attachPanZoom, centerPoint, resetView, setZoom, type Viewport } from '../../lib/util/viewport';
     import { portal, VideoPlayer } from '../ui';
     import ImageActions from './ImageActions.svelte';
 
@@ -13,59 +14,47 @@
     const idx = $derived(item ? gen.ordered.findIndex(o => o.src === item.src) : -1);
     let img: HTMLImageElement | undefined = $state();
     let stage: HTMLDivElement | undefined = $state();
-    let s = $state(1), tx = $state(0), ty = $state(0), anim = $state(false);
-    const pts = new Map<number, { x: number; y: number }>();
-    let g: any = null, tap = 0, moved = false;
-    const lim = (v: number, a: number) => Math.max(-a, Math.min(a, v));
+    const v: Viewport = $state({ zoom: 1, panX: 0, panY: 0, viewW: 0, viewH: 0, width: 0, height: 0 });
+    let anim = $state(false), moved = false, tap = 0, start = { x: 0, y: 0 };
 
-    function resetView() { s = 1; tx = ty = 0; }
+    function reset() { resetView(v); }
     function close() { ui.fullView = null; }
-    function fix() {
+    function constrain() {
         if (!img || !stage) return;
-        if (s <= 1) { resetView(); return; }
-        tx = lim(tx, Math.max(0, (img.offsetWidth * s - stage.clientWidth) / 2));
-        ty = lim(ty, Math.max(0, (img.offsetHeight * s - stage.clientHeight) / 2));
+        if (v.zoom <= 1) { reset(); return; }
+        const lx = Math.max(0, (img.offsetWidth * v.zoom - stage.clientWidth) / 2);
+        const ly = Math.max(0, (img.offsetHeight * v.zoom - stage.clientHeight) / 2);
+        v.panX = Math.max(-lx, Math.min(lx, v.panX));
+        v.panY = Math.max(-ly, Math.min(ly, v.panY));
     }
-    function zoom(ns: number, x: number, y: number) {
+    function toggleZoom(e: { clientX: number; clientY: number }) {
         if (!stage) return;
-        const r = stage.getBoundingClientRect(), cx = x - r.left - r.width / 2, cy = y - r.top - r.height / 2;
-        ns = Math.max(1, Math.min(6, ns));
-        tx = cx - (ns * (cx - tx)) / s; ty = cy - (ns * (cy - ty)) / s; s = ns; fix();
-    }
-    const mid = () => { const [a, b] = [...pts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
-    function down(e: PointerEvent) {
-        if (e.button !== 0 || !stage) return;
-        stage.setPointerCapture(e.pointerId);
-        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        anim = false; moved = false;
-        if (pts.size === 2) g = { pinch: true, ...mid(), s, tx, ty };
-        else if (pts.size === 1) g = { x: e.clientX, y: e.clientY, tx, ty };
-    }
-    function move(e: PointerEvent) {
-        if (!pts.has(e.pointerId) || !g || !stage) return;
-        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (g.pinch && pts.size === 2) {
-            const m = mid(), r = stage.getBoundingClientRect(), cx = g.x - r.left - r.width / 2, cy = g.y - r.top - r.height / 2;
-            const ns = Math.max(1, Math.min(6, (g.s * m.d) / g.d));
-            tx = m.x - g.x + cx - (ns * (cx - g.tx)) / g.s; ty = m.y - g.y + cy - (ns * (cy - g.ty)) / g.s; s = ns; moved = true; fix();
-            return;
-        }
-        const dx = e.clientX - g.x, dy = e.clientY - g.y;
-        if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
-        if (s > 1) { tx = g.tx + dx; ty = g.ty + dy; fix(); }
-    }
-    function up(e: PointerEvent) {
-        if (!pts.delete(e.pointerId)) return;
-        if (pts.size) { if (g?.pinch) { const [p] = pts.values(); g = { x: p.x, y: p.y, tx, ty }; } return; }
-        g = null;
-        if (moved || e.pointerType === 'mouse') return;
-        if (e.timeStamp - tap < 300) { tap = 0; anim = true; if (s > 1) resetView(); else zoom(2.5, e.clientX, e.clientY); }
-        else tap = e.timeStamp;
+        anim = true;
+        if (v.zoom > 1) reset();
+        else { setZoom(v, 2.5, centerPoint(stage, e), 1, 6); constrain(); }
     }
     function step(d: number) {
         const next = gen.ordered[idx + d];
-        if (next) { gen.current = next; ui.fullView = { src: next.src, metadata: next.metadata }; resetView(); }
+        if (next) { gen.current = next; ui.fullView = { src: next.src, metadata: next.metadata }; reset(); }
     }
+
+    $effect(() => {
+        const el = stage;
+        if (!item || !el) return;
+        return attachPanZoom(el, v, {
+            point: e => centerPoint(el, e),
+            min: 1,
+            max: 6,
+            canPan: vis => vis.zoom > 1,
+            constrain,
+            wheel: 'zoom',
+            onStart: e => { anim = false; moved = false; start = { x: e.clientX, y: e.clientY }; },
+            onChange: e => {
+                if (e instanceof WheelEvent) anim = false;
+                else if (e instanceof PointerEvent && Math.abs(e.clientX - start.x) + Math.abs(e.clientY - start.y) > 6) moved = true;
+            },
+        });
+    });
     $effect(() => {
         if (!item || !stage) return;
         const k = (e: KeyboardEvent) => {
@@ -73,13 +62,10 @@
             else if ((e.key === 'ArrowLeft' || e.key === 'ArrowUp') && idx > 0) step(-1);
             else if ((e.key === 'ArrowRight' || e.key === 'ArrowDown') && idx !== -1) step(1);
         };
-        const wheel = (e: WheelEvent) => { e.preventDefault(); anim = false; zoom(s * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); };
-        const st = stage;
         addEventListener('keydown', k, true);
-        st.addEventListener('wheel', wheel, { passive: false });
-        return () => { removeEventListener('keydown', k, true); st.removeEventListener('wheel', wheel); };
+        return () => removeEventListener('keydown', k, true);
     });
-    $effect(() => { void item?.src; resetView(); });
+    $effect(() => { void item?.src; reset(); });
 </script>
 
 {#if item}
@@ -87,14 +73,18 @@
     <div use:portal class="viewer" role="dialog" aria-modal="true" aria-label="Image viewer: {fileName(it.src)}">
         <div class="backdrop"></div>
         <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <div bind:this={stage} class="stage" class:zoomed={s > 1} role="presentation"
-            onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up}
-            ondblclick={(e: MouseEvent) => { anim = true; if (s > 1) resetView(); else zoom(2.5, e.clientX, e.clientY); }}
+        <div bind:this={stage} class="stage" class:zoomed={v.zoom > 1} role="presentation"
+            onpointerup={(e: PointerEvent) => {
+                if (moved || e.pointerType === 'mouse') return;
+                if (e.timeStamp - tap < 300) { tap = 0; toggleZoom(e); }
+                else tap = e.timeStamp;
+            }}
+            ondblclick={(e: MouseEvent) => toggleZoom(e)}
             onclick={(e: MouseEvent) => { if (!moved && e.target === stage) close(); }}>
             {#if mediaType(it.src) === 'video'}
                 <VideoPlayer src={resolveUrl(it.src)} label={fileName(it.src)} />
             {:else}
-                <img bind:this={img} src={resolveUrl(it.src)} alt={fileName(it.src)} draggable="false" class:anim style="transform: translate({tx}px, {ty}px) scale({s})" />
+                <img bind:this={img} src={resolveUrl(it.src)} alt={fileName(it.src)} draggable="false" class:anim style="transform: translate({v.panX}px, {v.panY}px) scale({v.zoom})" />
             {/if}
         </div>
         <div class="top">
