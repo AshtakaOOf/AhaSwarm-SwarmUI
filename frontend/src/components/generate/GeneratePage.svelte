@@ -4,6 +4,7 @@
     import BatchPanel from './BatchPanel.svelte';
     import BottomBar from './BottomBar.svelte';
     import ImageEditorModal from '../editor/ImageEditorModal.svelte';
+    import ImageCompareModal from '../compare/ImageCompareModal.svelte';
     import ScreenPanel from '../layout/ScreenPanel.svelte';
     import EdgeToggle from '../layout/EdgeToggle.svelte';
     import { ui } from '../../lib/state/ui.svelte';
@@ -479,6 +480,7 @@
 {/if}
 
 <ImageEditorModal />
+<ImageCompareModal />
 
 <style>
     .gen { height: 100%; min-height: 0; display: flex; flex-direction: column; }

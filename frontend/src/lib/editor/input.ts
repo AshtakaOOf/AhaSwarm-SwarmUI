@@ -1,7 +1,8 @@
 import { ctxOf } from './layer';
 import type { Editor } from './editor.svelte';
 import { begin, cancelAction, continueAction, finish } from './tools.svelte';
-import { BRUSH_TOOLS, MAX_ZOOM, MIN_ZOOM, type Pt } from './types';
+import { BRUSH_TOOLS, type Pt } from './types';
+import { applyWheel, fit as fitView, localPoint, panBy, pinchUpdate, zoomBy as zoomView } from '../util/viewport';
 
 export function attach(this: Editor, canvas: HTMLCanvasElement): () => void {
     this.detach?.();
@@ -73,22 +74,12 @@ export function resize(this: Editor, w: number, h: number): void {
 }
 
 export function fit(this: Editor): void {
-    if (!this.viewW || !this.width) {
-        return;
-    }
-    const pad = 16;
-    this.zoom = Math.min((this.viewW - pad * 2) / this.width, (this.viewH - pad * 2) / this.height, 8);
-    this.panX = (this.viewW - this.width * this.zoom) / 2;
-    this.panY = (this.viewH - this.height * this.zoom) / 2;
+    fitView(this);
     this.render();
 }
 
 export function zoomBy(this: Editor, factor: number, at?: Pt): void {
-    const p = at ?? { x: this.viewW / 2, y: this.viewH / 2 };
-    const z = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, this.zoom * factor));
-    this.panX = p.x - ((p.x - this.panX) * z) / this.zoom;
-    this.panY = p.y - ((p.y - this.panY) * z) / this.zoom;
-    this.zoom = z;
+    zoomView(this, factor, at);
     this.render();
 }
 
@@ -101,8 +92,7 @@ export function toDoc(this: Editor, p: Pt): Pt {
 }
 
 export function local(this: Editor, e: PointerEvent | WheelEvent): Pt {
-    const r = this.canvas!.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
+    return localPoint(this.canvas!, e);
 }
 
 export function setKeyState(this: Editor, key: 'space' | 'alt', down: boolean): void {
@@ -206,20 +196,12 @@ export function onMove(this: Editor, e: PointerEvent): void {
         if (t.length < 2) {
             return;
         }
-        const dist = Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y), mid = { x: (t[0].x + t[1].x) / 2, y: (t[0].y + t[1].y) / 2 };
-        this.panX += mid.x - a.mid.x;
-        this.panY += mid.y - a.mid.y;
-        if (a.dist > 0 && dist > 0) {
-            zoomBy.call(this, dist / a.dist, mid);
-        }
-        a.dist = dist;
-        a.mid = mid;
+        pinchUpdate(this, a, [t[0], t[1]]);
         this.render();
         return;
     }
     if (a.kind === 'pan') {
-        this.panX += p.x - a.last.x;
-        this.panY += p.y - a.last.y;
+        panBy(this, p.x - a.last.x, p.y - a.last.y);
         a.last = p;
         this.render();
         return;
@@ -255,16 +237,8 @@ export function onWheel(this: Editor, e: WheelEvent): void {
         return;
     }
     e.preventDefault();
-    const p = local.call(this, e);
-    // trackpad two-finger scroll pans; ctrl+wheel (also trackpad pinch) and plain mouse wheel zoom
-    if (!e.ctrlKey && e.deltaMode === 0 && Math.abs(e.deltaX) > 0) {
-        this.panX -= e.deltaX;
-        this.panY -= e.deltaY;
-        this.render();
-        return;
-    }
-    const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-    zoomBy.call(this, Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0015)), p);
+    applyWheel(this, e, local.call(this, e));
+    this.render();
 }
 
 export function pressure(this: Editor, e: PointerEvent): number {

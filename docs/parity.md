@@ -4,7 +4,6 @@ This is from reading the code, not from testing in a browser. Effort is S, M or 
 
 **Missing**
 
-- Image Compare (side by side, overlay, swap, metadata table): L, high (contribution welcome)
 - Classic JS extension hooks. Third-party Classic-only extension UIs won't appear (Grid and Image Batcher were rebuilt natively): L, high for people with extra extensions
 - Auth token list, create and revoke: S, med
 - Register from the in-app login (the Classic `/Register` page still works): S, med
@@ -22,4 +21,7 @@ This is from reading the code, not from testing in a browser. Effort is S, M or 
 
 **Intentionally different**: the drag-to-rearrange Generate layout, the installer, and debug routes.
 
-**Done recently**: admin interrupt of another user's generations; changing your own password; preset import, export and duplicate; arrow keys on the current image and batch, and History grid keyboard navigation; History right-click menu (same actions as the current image; Image Compare is still missing as a feature).
+**Done recently**: admin interrupt of another user's generations; changing your own password; preset import, export and duplicate; arrow keys on the current image and batch, and History grid keyboard navigation; History right-click menu (same actions as the current image).
+
+- Image Compare: side by side, slide, overlay, and a metadata table.
+- Opens full-screen on Generate, from the current image or two selected History items.

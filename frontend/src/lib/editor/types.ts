@@ -5,12 +5,14 @@ import type { SelectionShape } from './selection';
 import type { TextSpec } from './text';
 import type { Transform, XHandle } from './transform';
 
+import type { Pt } from '../util/viewport';
+export type { Pt } from '../util/viewport';
+export { MIN_ZOOM, MAX_ZOOM } from '../util/viewport';
+
 export type ToolId = 'brush' | 'airbrush' | 'eraser' | 'eyedropper' | 'fill' | 'lassofill' | 'rect' | 'ellipse' | 'lasso' | 'move' | 'liquify' | 'text' | 'hand';
 
 export const BRUSH_TOOLS: ToolId[] = ['brush', 'airbrush', 'eraser'];
-export const MIN_ZOOM = 0.02, MAX_ZOOM = 32;
 
-export interface Pt { x: number; y: number }
 export interface PointerInfo extends Pt { type: string }
 
 export type Action =

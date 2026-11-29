@@ -11,6 +11,7 @@
     import MetadataView from './MetadataView.svelte';
     import ImageActions from './ImageActions.svelte';
     import EditorButton from './EditorButton.svelte';
+    import CompareButton from './CompareButton.svelte';
 
     const cur = $derived(gen.current);
     const src = $derived(cur ? resolveUrl(cur.src) : '');
@@ -75,7 +76,7 @@
             {/if}
             {#if cur && !showPreview && !actionsAbove}<div class="over" style={ov}><ImageActions item={cur} /></div>{/if}
             {#if !cur}
-                <div class="edit"><EditorButton icon /></div>
+                <div class="edit"><EditorButton icon /><CompareButton icon /></div>
             {/if}
             {#if !cur && !showPreview}
                 <EmptyState icon={LImage} title="Ready to generate" message="Select a model in the Models tab below, write a prompt and press Generate.">

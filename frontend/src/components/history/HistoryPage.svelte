@@ -21,6 +21,8 @@
     import { ui } from '../../lib/state/ui.svelte';
     import { confirmAndDelete, deleteImage, toggleStar } from '../../lib/state/actions';
     import { imageMenuItems } from '../../lib/state/imageMenu';
+    import { compare } from '../../lib/state/compare.svelte';
+    import LImages from '@lucide/svelte/icons/images';
     import { userSettings } from '../../lib/state/usersettings.svelte';
     import SquareCheck from '@lucide/svelte/icons/square-check';
     import SquareCheckBig from '@lucide/svelte/icons/square-check-big';
@@ -305,6 +307,21 @@
         }
     }
     const selFiles = $derived(files.filter(f => selected.has(f.src)));
+    const canCompare = $derived(selFiles.length === 2 && selFiles.every(f => {
+        const k = mediaType(fullSrc(f));
+        return k === 'image' || k === 'video';
+    }));
+    function startCompare() {
+        if (selFiles.length !== 2) {
+            ui.toast('Compare only supports exactly 2 selected items.', 'error');
+            return;
+        }
+        compare.show(
+            { src: fullSrc(selFiles[0]), metadata: selFiles[0].metadata },
+            { src: fullSrc(selFiles[1]), metadata: selFiles[1].metadata },
+        );
+    }
+
     const canStar = hasPermission('user_star_images');
     const canDelete = hasPermission('user_delete_image');
     const isStarredFile = (f: HistoryFile) => {
@@ -337,6 +354,8 @@
     const bulkItems = $derived<MenuItem[]>([
         { label: 'Select All', onselect: () => (selected = new Set((infinite ? files : files.slice(0, limit)).map(f => f.src))) },
         { label: 'Clear Selection', disabled: !selected.size, onselect: () => (selected = new Set()) },
+        { separator: true },
+        { label: 'Compare', icon: LImages, title: 'Compare 2 images or 2 videos', disabled: !canCompare, onselect: startCompare },
         ...(canStar ? [
             { separator: true },
             { label: 'Enable Starred', icon: LStar, disabled: !selected.size, title: 'Marks all selected images as starred if they are not already', onselect: () => bulkStar(true) },
@@ -431,6 +450,7 @@
                 <span class="bulk" class:off={!multi} inert={!multi} aria-hidden={!multi}>
                     {#if canStar}<Button icon={LStar} title="Enable Starred on the selected images" disabled={!selected.size} onclick={() => bulkStar(true)}><span class="ql">Star</span></Button>{/if}
                     {#if canDelete}<Button icon={LTrash2} variant="danger" title="Delete the selected images" disabled={!selected.size} onclick={(e: MouseEvent) => bulkDelete(e)}><span class="ql">Delete</span></Button>{/if}
+                    <Button icon={LImages} title="Compare 2 images or 2 videos" disabled={!canCompare} onclick={startCompare}><span class="ql">Compare</span></Button>
                     <Menu items={bulkItems} label="Bulk actions">
                         {#snippet trigger(p)}<Button {...p}><span class="ql">More</span> <Icon icon={LChevronDown} /></Button>{/snippet}
                     </Menu>

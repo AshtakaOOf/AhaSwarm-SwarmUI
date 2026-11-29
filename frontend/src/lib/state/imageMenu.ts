@@ -10,6 +10,7 @@ import { hasPermission } from '../api/swarm';
 import { fileName, mediaType, parseMetadata } from '../util/metadata';
 import { copyText, type MenuItem } from '$ahakit';
 import { editorState } from './editor.svelte';
+import { compare } from './compare.svelte';
 import { confirmAndDelete, historyPath, openInFolder, refineImage, reuseParams, toggleStar, upscale2x, useAsImagePrompt, useAsInit, viewInHistory } from './actions';
 
 export interface ImageRef { src: string; metadata: string | null }
@@ -32,6 +33,9 @@ export function imageMoreItems(c: ImageRef, ondone?: () => void): MenuItem[] {
         if (editorState.active) {
             items.push({ label: 'Add To Editor As Layer', title: 'Adds this image as a new layer in the open Image Editor', onselect: go(() => { void editorState.addLayerFrom(c.src); }) });
         }
+    }
+    if (kind === 'image' || kind === 'video') {
+        items.push({ label: 'Compare', title: 'Opens Image Compare with this image as Image 1', onselect: go(() => compare.open(c)) });
     }
     if (kind !== 'audio') {
         items.push({ label: 'Upscale 2x', title: 'Runs an instant generation with this image as the input and scale doubled', onselect: go(() => upscale2x(c.src)) });
