@@ -362,13 +362,17 @@
                         <div class="divr" role="slider" tabindex="0" aria-label="Comparison split" aria-valuemin={2} aria-valuemax={98} aria-valuenow={compare.split} aria-orientation={compare.mode === 'slide_vertical' ? 'vertical' : 'horizontal'} onpointerdown={onSplitDown} onpointermove={onSplitMove}></div>
                     {/if}
                 </div>
-            {:else if compare.mode === 'single' || !compare.right || !compare.left}
+            {:else if compare.left || compare.right}
                 {@const only = compare.left ?? compare.right!}
                 {@const side = compare.left ? 'left' : 'right'}
-                <div class="slot">{@render media(only, side)}</div>
+                {#if compare.mode === 'single' || !compare.left || !compare.right}
+                    <div class="slot">{@render media(only, side)}</div>
+                {:else}
+                    <div class="slot">{@render media(compare.left, 'left')}</div>
+                    <div class="slot">{@render media(compare.right, 'right')}</div>
+                {/if}
             {:else}
-                <div class="slot">{@render media(compare.left, 'left')}</div>
-                <div class="slot">{@render media(compare.right, 'right')}</div>
+                <EmptyState icon={LImages} title="Pick two images or videos to compare" message="Use the current image, drop or browse files, or select two items in History and choose Compare." />
             {/if}
         </div>
     {/snippet}
@@ -391,17 +395,13 @@
     {/snippet}
 
     <div class="main">
-        {#if compare.left || compare.right}
-            {#if compare.showMeta && compare.ready}
-                <Splitter direction={narrow ? 'vertical' : 'horizontal'} persistKey={narrow ? 'ahaswarm.split.compare.meta.mobile' : 'ahaswarm.split.compare.meta'} label="Resize metadata panel" reverse defaultSize={narrow ? 220 : 352} min={narrow ? 100 : 180} max={narrow ? 480 : 720} unit="px">
-                    {#snippet first()}{@render stage()}{/snippet}
-                    {#snippet second()}{@render meta()}{/snippet}
-                </Splitter>
-            {:else}
-                {@render stage()}
-            {/if}
+        {#if compare.showMeta && compare.ready}
+            <Splitter direction={narrow ? 'vertical' : 'horizontal'} persistKey={narrow ? 'ahaswarm.split.compare.meta.mobile' : 'ahaswarm.split.compare.meta'} label="Resize metadata panel" reverse defaultSize={narrow ? 220 : 352} min={narrow ? 100 : 180} max={narrow ? 480 : 720} unit="px">
+                {#snippet first()}{@render stage()}{/snippet}
+                {#snippet second()}{@render meta()}{/snippet}
+            </Splitter>
         {:else}
-            <EmptyState icon={LImages} title="Pick two images or videos to compare" message="Use the current image, drop or browse files, or select two items in History and choose Compare." />
+            {@render stage()}
         {/if}
     </div>
 </section>
