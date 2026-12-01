@@ -177,6 +177,7 @@ class GenState {
 
     startStatusPolling(): void {
         let polling = false;
+        let failMs = 0;
         const tick = async () => {
             // one at a time: a stalled poll every 2s fills the browser's per-host connection pool
             if (document.hidden || polling) {
@@ -188,11 +189,14 @@ class GenState {
                 this.applyStatus(st);
                 this.statusError = null;
                 this.clearUpdating();
+                failMs = 0;
             }
             catch (e) {
                 this.statusError = e instanceof Error ? e.message : String(e);
                 if (this.pollMs) {
-                    this.schedulePoll(2000);
+                    // 2s, 4s, 8s, then 10s while down
+                    failMs = failMs ? Math.min(failMs * 2, 10_000) : 2000;
+                    this.schedulePoll(failMs);
                 }
             }
             finally {
@@ -207,6 +211,7 @@ class GenState {
                 tick();
             }
         });
+        window.addEventListener('online', () => tick());
     }
 
     private pollTick: (() => void) | null = null;
