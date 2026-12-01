@@ -1,7 +1,7 @@
 import { load, save } from '../util/storage';
 import { api, hasPermission } from '../api/swarm';
 import { canOpenPage, subFromHash, subHash, subPages } from '../nav';
-import { toast as uiToast, THEMES, type ContrastMode } from '$ahakit';
+import { toast as uiToast, dismiss as uiDismiss, THEMES, type ContrastMode } from '$ahakit';
 import { pwa } from '../pwa.svelte';
 
 function migrate(s: LocalSettings): LocalSettings {
@@ -403,8 +403,12 @@ class UiState {
         }, 600);
     }
 
-    toast(message: string, kind: 'info' | 'success' | 'warning' | 'error' = 'info', timeout?: number): void {
-        uiToast(message, { kind, ...(timeout !== undefined ? { timeout } : {}) });
+    toast(message: string, kind: 'info' | 'success' | 'warning' | 'error' = 'info', timeout?: number): number {
+        return uiToast(message, { kind, ...(timeout !== undefined ? { timeout } : {}) });
+    }
+
+    dismissToast(id: number): void {
+        uiDismiss(id);
     }
 
     error(e: unknown): void {

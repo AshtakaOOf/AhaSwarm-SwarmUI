@@ -84,11 +84,29 @@
         }
     });
     const shortText = $derived(gen.statusError ? 'Disconnected' : !bs ? 'Connecting…' : dot === 'warning' ? 'Backend warning' : dot === 'error' ? 'Backend error' : statusText);
+    let downToast: number | undefined;
     $effect(() => {
         const t = statusText;
         const d = dot;
-        if (d === 'warning' || d === 'error' || d === 'offline') {
-            untrack(() => ui.toast(t, d === 'warning' ? 'warning' : 'error'));
+        const updating = gen.updating;
+        if (d === 'offline') {
+            const msg = updating ? 'Server is updating, reconnecting…' : t;
+            const kind = updating ? 'info' : 'error';
+            untrack(() => {
+                if (downToast != null) ui.dismissToast(downToast);
+                downToast = ui.toast(msg, kind, 0);
+            });
+        }
+        else {
+            untrack(() => {
+                if (downToast != null) {
+                    ui.dismissToast(downToast);
+                    downToast = undefined;
+                }
+            });
+            if (d === 'warning' || d === 'error') {
+                untrack(() => ui.toast(t, d === 'warning' ? 'warning' : 'error'));
+            }
         }
     });
     $effect(() => {

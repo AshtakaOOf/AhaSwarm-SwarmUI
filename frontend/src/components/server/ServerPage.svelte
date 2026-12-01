@@ -90,6 +90,7 @@
     async function updateRestart() {
         if (!(await ui.ask('Update and restart server?', 'SwarmUI will pull updates and restart. Running generations are interrupted and every connected user is disconnected for a moment.', { confirmLabel: 'Update and Restart' }))) return;
         try {
+            gen.expectUpdate();
             const r = await api.updateAndRestart({ doUpdateServer: updPicked.some(t => t.type === 'server'), extensionsToUpdate: updPicked.filter(t => t.type === 'extension').map(t => t.name), backendsToUpdate: updPicked.filter(t => t.type === 'backend').map(t => t.name), aggressive: updAggressive, force: updForce });
             ui.toast(r?.result ?? 'Update successful. Restarting...', r?.success ? 'success' : 'warning');
         }

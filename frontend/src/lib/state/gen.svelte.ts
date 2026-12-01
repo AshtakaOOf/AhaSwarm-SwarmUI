@@ -125,6 +125,8 @@ class GenState {
     livePreview = $state<string | null>(null);
     status = $state<CurrentStatus | null>(null);
     statusError = $state<string | null>(null);
+    updating = $state(false);
+    private updateTimer: number | undefined;
     forever = $state(false);
     private timer: number | undefined;
     private pollMs = 0;
@@ -157,6 +159,22 @@ class GenState {
         return { overall, current, count: slots.length };
     });
 
+    // a disconnect in this window after Update and Restart is treated as an update
+    expectUpdate(ms = 30_000): void {
+        this.updating = true;
+        clearTimeout(this.updateTimer);
+        this.updateTimer = window.setTimeout(() => {
+            this.updating = false;
+            this.updateTimer = undefined;
+        }, ms);
+    }
+
+    private clearUpdating(): void {
+        clearTimeout(this.updateTimer);
+        this.updateTimer = undefined;
+        this.updating = false;
+    }
+
     startStatusPolling(): void {
         let polling = false;
         const tick = async () => {
@@ -169,6 +187,7 @@ class GenState {
                 const st = await api.getCurrentStatus();
                 this.applyStatus(st);
                 this.statusError = null;
+                this.clearUpdating();
             }
             catch (e) {
                 this.statusError = e instanceof Error ? e.message : String(e);
