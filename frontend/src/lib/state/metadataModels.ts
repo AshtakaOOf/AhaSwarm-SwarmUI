@@ -15,15 +15,17 @@ export interface MetaLoraRef {
 
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.map(String) : typeof v === 'string' && v ? v.split(',') : []).map(s => s.trim());
 
+const prettyModelParam = (id: string) => id.replace(/vae$/i, ' VAE').replace(/model$/i, ' Model').replace(/_/g, ' ').trim().replace(/\b\w/g, c => c.toUpperCase()).replace(/ +/g, ' ');
+
 export function metadataModels(params: Record<string, any>): MetaModelRef[] {
     const out: MetaModelRef[] = [];
     for (const [id, v] of Object.entries(params)) {
-        const p = paramState.byId[id];
-        const isModel = id === 'model' || p?.type === 'model';
-        if (!isModel || typeof v !== 'string' || !v || ['none', 'automatic', '(none)'].includes(v.toLowerCase())) {
+        const p = paramState.byId[id] ?? paramState.byId[id.toLowerCase()];
+        const isModel = id.toLowerCase() !== 'automaticvae' && (id.toLowerCase() === 'model' || p?.type === 'model' || /(?:model|vae)$/i.test(id));
+        if (!isModel || typeof v !== 'string' || !v || ['none', '(none)'].includes(v.toLowerCase())) {
             continue;
         }
-        out.push({ id, param: p?.name ?? 'Model', name: cleanModelName(v) });
+        out.push({ id: p?.id ?? id, param: p?.name ?? prettyModelParam(id), name: cleanModelName(v) });
     }
     return out.sort((a, b) => Number(b.id === 'model') - Number(a.id === 'model'));
 }

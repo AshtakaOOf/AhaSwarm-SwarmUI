@@ -1,5 +1,5 @@
 import type { T2IParam } from '../api/types';
-import { LORA_CONFINEMENTS } from '../state/params.svelte';
+import { LORA_CONFINEMENTS, cleanModelName } from '../state/params.svelte';
 
 export interface MetaEntry {
     id: string;
@@ -35,16 +35,20 @@ export function formatMetadataEntries(metadata: string | null, getParam: (id: st
         const result: MetaEntry[] = [];
         for (let key of Object.keys(obj ?? {})) {
             let val = obj[key];
+            const id = key;
+            const param = getParam(key);
+            if (param?.type === 'model' || /(?:vae|model|loras)$/i.test(id)) {
+                if (typeof val === 'string') val = cleanModelName(val);
+                else if (Array.isArray(val)) val = val.map(v => typeof v === 'string' ? cleanModelName(v) : v);
+            }
             if (Array.isArray(val) && val.every(v => v === null || typeof v !== 'object')) {
                 val = val.filter(v => v !== null && `${v}` !== '').join(', ');
             }
             if (val === null || val === '') {
                 continue;
             }
-            const id = key;
             let keyTitle = '', valueTitle = '';
             const isPrompt = key.toLowerCase().replace(/[^a-z0-9]/g, '').endsWith('prompt');
-            const param = getParam(key);
             if (param) {
                 key = param.name;
                 keyTitle = param.description;
@@ -121,6 +125,11 @@ export function formatMetadataEntries(metadata: string | null, getParam: (id: st
         }
     }
     const p = data.sui_image_params;
+    // automatic vae is stored as a boolean; show it as the vae value
+    if (p.automaticvae === true || `${p.automaticvae}`.toLowerCase() === 'true') {
+        if (!p.vae) p.vae = 'Automatic';
+        delete p.automaticvae;
+    }
     if ('swarm_version' in p && data.sui_extra_data) {
         data.sui_extra_data['Swarm Version'] = p.swarm_version;
         delete p.swarm_version;
@@ -162,7 +171,7 @@ export function formatMetadataEntries(metadata: string | null, getParam: (id: st
             if (conf && conf[i] > 0) {
                 w = `${w} (${LORA_CONFINEMENTS[conf[i]] ?? conf[i]})`;
             }
-            return `${l} : ${w}`;
+            return `${cleanModelName(l)} : ${w}`;
         });
         delete p.loraweights;
         delete p.lorasectionconfinement;
