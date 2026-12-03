@@ -9,6 +9,7 @@
   type Props = {
     title: string;
     meta?: string;
+    detail?: string;
     thumb?: string;
     status?: Status;
     progress?: number | null;
@@ -16,13 +17,14 @@
     onclick?: (e: MouseEvent) => void;
     oncancel?: () => void;
     dot?: boolean;
+    heading?: Snippet;
     actions?: Snippet;
   };
-  let { title, meta, thumb, status = 'queued', progress, selected = false, onclick, oncancel, dot = true, actions: actionsProp }: Props = $props();
+  let { title, meta, detail, thumb, status = 'queued', progress, selected = false, onclick, oncancel, dot = true, heading, actions: actionsProp }: Props = $props();
   const shown = $derived(progress !== undefined ? progress : status === 'running' ? null : undefined);
 </script>
 
-<ListRow {title} {meta} {thumb} {selected} {onclick} progress={status === 'running' || status === 'queued' ? shown : undefined}>
+<ListRow {title} {meta} {detail} {heading} {thumb} {selected} {onclick} progress={status === 'running' || status === 'queued' ? shown : undefined}>
   {#snippet actions()}
     {#if dot}<StatusDot {status} />{/if}
     {@render actionsProp?.()}

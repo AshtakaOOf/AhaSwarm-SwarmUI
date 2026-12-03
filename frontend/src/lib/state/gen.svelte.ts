@@ -63,6 +63,15 @@ const outputKind = (batchIndex: string | number, metadata: string | null) => {
     return { grid: i === -1, intermediate: i <= -10 || !!parseMetadata(metadata)?.extra['intermediate'] };
 };
 
+function applyJobMetadata(job: Job, raw: string | null | undefined): void {
+    if (!raw) return;
+    const parsed = parseMetadata(raw);
+    if (!parsed) return;
+    job.metadata = raw;
+    const seed = parsed.params?.seed;
+    if (seed != null && `${seed}` !== '' && `${seed}` !== '-1') job.seed = `${seed}`;
+}
+
 export interface Slot {
     key: string;
     index: number;
@@ -83,6 +92,14 @@ export interface Job {
     ratio?: string;
     key?: string;
     seedKey: string;
+    // snapshot of the request, for the queue info popover
+    input?: Record<string, any>;
+    // resolved seed from server metadata (gen_progress.metadata, then the image)
+    seed?: string;
+    // raw server metadata for the running gen (classic gen_progress.metadata)
+    metadata?: string | null;
+    // saved intermediate outputs (batch_index <= -10 or extra.intermediate), not live previews
+    intermediates: number;
     error?: string;
     handle?: WSHandle;
 }
@@ -306,6 +323,10 @@ class GenState {
             ratio: requestedRatio(input),
             key: JSON.stringify(Object.entries(input).filter(([k]) => k !== 'seed').sort(([a], [b]) => a.localeCompare(b))),
             seedKey: `${Number(seed) === -1 ? `random-${id}` : (seed ?? '')}|${input['variationseed'] ?? ''}`,
+            input: { ...input },
+            seed: '',
+            metadata: null,
+            intermediates: 0,
         };
         this.jobs.unshift(job);
         this.schedulePoll(2000);
@@ -332,6 +353,7 @@ class GenState {
                 const s = slot(`${m.gen_progress.batch_index}`);
                 s.overall = m.gen_progress.overall_percent ?? s.overall;
                 s.current = m.gen_progress.current_percent ?? s.current;
+                applyJobMetadata(live, m.gen_progress.metadata);
                 if (m.gen_progress.preview) {
                     s.preview = m.gen_progress.preview;
                     this.livePreview = m.gen_progress.preview;
@@ -343,6 +365,7 @@ class GenState {
                     s.done = true;
                     s.preview = null;
                 }
+                applyJobMetadata(live, m.image.metadata);
                 // A message without a path must not become the current image (it would break the image views)
                 if (m.image.image) {
                     const out: OutputImage = {
@@ -355,6 +378,9 @@ class GenState {
                         set: imageSetKey(live.id, Number(m.image.batch_index), m.image.image, m.image.metadata),
                         ratio: Number(m.image.batch_index) === -1 ? undefined : live.ratio,
                     };
+                    if (out.intermediate) {
+                        live.intermediates++;
+                    }
                     if (!isPreview) {
                         this.outputs = capOutputs([out, ...this.outputs]);
                     }
@@ -536,6 +562,20 @@ class GenState {
             ui.fullView = null;
         }
         this.outputs = this.outputs.filter(o => !drop.has(o.src));
+    }
+
+    async interruptJob(job: Job): Promise<void> {
+        if (job.state !== 'running') {
+            return;
+        }
+        if (this.running.length <= 1) {
+            await this.interrupt(false);
+            return;
+        }
+        job.state = 'interrupted';
+        noteJobCompletion(job);
+        job.handle?.close();
+        this.refreshStatus();
     }
 
     async interrupt(allSessions = false): Promise<void> {

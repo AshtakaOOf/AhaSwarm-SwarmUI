@@ -187,9 +187,9 @@
     .st { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-ink-2); }
     .st.bad { color: var(--color-danger-text); }
     .n { font-variant-numeric: tabular-nums; color: var(--color-ink-3); }
-    .qstate { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) 10px; font-size: var(--text-small, 12px); font-weight: 600; color: var(--color-ink); }
+    .qstate { display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-4); font-size: var(--text-small, 12px); font-weight: 600; color: var(--color-ink); }
     .qt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .queue-pop { width: 480px; max-width: calc(100vw - 24px); max-height: 60vh; overflow-y: auto; }
+    .queue-pop { width: 560px; max-width: calc(100vw - 24px); max-height: 60vh; overflow-y: auto; padding: 0 var(--space-4) var(--space-2); }
     .bar { position: absolute; left: 0; right: 0; bottom: 0; }
     .classic-narrow { display: none; }
     .grow { flex: 1; min-width: 0; }

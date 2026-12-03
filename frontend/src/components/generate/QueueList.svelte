@@ -1,50 +1,92 @@
 <script lang="ts">
     import { gen, type Job } from '../../lib/state/gen.svelte';
     import { batchSettings } from '../../lib/state/batch.svelte';
-    import { QueueItem } from '../ui';
+    import { cleanModelName } from '../../lib/state/params.svelte';
+    import { parseMetadata } from '../../lib/util/metadata';
+    import { QueueItem, InfoButton } from '../ui';
+    import MetadataView from './MetadataView.svelte';
 
     let { empty = '' }: { empty?: string } = $props();
 
-    function jobProgress(g: Job[]): number | null {
-        const slots = g.flatMap(j => Object.values(j.slots));
+    const realSlots = (j: Job) => Object.values(j.slots).filter(s => s.index >= 0);
+
+    function jobProgress(j: Job): number | null {
+        const slots = realSlots(j);
         if (!slots.length) return null;
-        const total = g.reduce((a, j) => a + Math.max(j.images, Object.keys(j.slots).length), 0);
-        return slots.reduce((a, s) => a + (s.done ? 1 : s.overall), 0) / Math.max(total, 1);
+        const total = Math.max(j.images, slots.length);
+        return slots.reduce((a, s) => a + (s.done ? 1 : s.overall), 0) / total;
     }
-    const groups = $derived.by(() => {
-        const out: Job[][] = [];
-        const byKey = new Map<string, Job[]>();
-        for (const j of [...gen.running].reverse()) {
-            const g = j.key ? byKey.get(j.key) : undefined;
-            if (g) g.push(j);
-            else { const n = [j]; out.push(n); if (j.key) byKey.set(j.key, n); }
-        }
-        return out;
-    });
+    const running = $derived([...gen.running].reverse());
     const failed = $derived(batchSettings.values.showSpinners ? gen.jobs.filter(j => j.state === 'error').slice(0, 3) : []);
-    const meta = (g: Job[]) => {
-        const slots = g.flatMap(j => Object.values(j.slots));
-        const total = slots.length || g.reduce((a, j) => a + j.images, 0);
+
+    const launched = (j: Job) => new Date(j.started).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+    const params = (j: Job) => parseMetadata(j.metadata)?.params ?? {};
+    const seedValue = (j: Job) => {
+        const s = j.seed ?? params(j).seed;
+        return s != null && `${s}` !== '' && `${s}` !== '-1' ? `${s}` : '';
+    };
+    const modelName = (j: Job) => {
+        const m = params(j).model;
+        return typeof m === 'string' && m ? cleanModelName(m) : '';
+    };
+    const title = (j: Job) => {
+        const parts = [launched(j)];
+        const seed = seedValue(j), model = modelName(j);
+        if (seed) parts.push(`Seed ${seed}`);
+        if (model) parts.push(model);
+        return parts.join(' ');
+    };
+    const stats = (j: Job) => {
+        const slots = realSlots(j);
         const done = slots.filter(s => s.done).length;
         const active = slots.filter(s => !s.done);
-        const parts: string[] = [];
-        if (g.length > 1) {
-            const sameSeed = g.every(j => j.seedKey === g[0].seedKey);
-            parts.push(sameSeed ? `${g.length} identical gens` : `${g.length} gens (seeds differ)`);
-        }
-        parts.push(`${done}/${total} images`, `step ${Math.round((active.reduce((a, s) => a + s.current, 0) / (active.length || 1)) * 100)}%`);
-        return parts.join(' · ');
+        const current = active.length ? active.reduce((a, s) => a + s.current, 0) / active.length : (slots.length && slots.every(s => s.done) ? 1 : 0);
+        const overall = jobProgress(j);
+        const p = params(j);
+        const steps = Math.max(0, Number(p.steps ?? 0) || 0);
+        const stepNow = steps ? Math.min(steps, Math.round(current * steps)) : 0;
+        const on = (v: unknown) => v === true || `${v}`.toLowerCase() === 'true';
+        const parts = [`${done}/${j.images} images`];
+        if (on(p.outputintermediateimages) || on(p.saveintermediateimages)) parts.push('Intermediates on');
+        if (steps) parts.push(`step ${stepNow}/${steps}`);
+        if (overall != null) parts.push(`Progress ${Math.round(overall * 100)}%`);
+        return parts.join(', ');
     };
 </script>
 
-{#if groups.length || failed.length}
+{#if running.length || failed.length}
     <div class="queue" role="list" aria-label="Generation queue">
-        {#each groups as g (g[0].id)}
-            <div role="listitem"><QueueItem title={(g.length > 1 ? `${g.length}× ` : '') + (g[0].prompt || '(empty prompt)')} meta={meta(g)} status="running"
-                progress={jobProgress(g)} dot={false} oncancel={() => gen.interrupt()} /></div>
+        {#each running as j (j.id)}
+            <div role="listitem">
+                <QueueItem title={title(j)} meta={j.prompt || '(empty prompt)'} detail={stats(j)} status="running"
+                    progress={jobProgress(j)} dot={false} oncancel={() => gen.interruptJob(j)}>
+                    {#snippet heading()}
+                        <span class="flex min-w-0 items-baseline gap-3">
+                            <span class="tabular-nums">{launched(j)}</span>
+                            {#if seedValue(j)}<span><span class="text-ink-3 font-normal">Seed</span> {seedValue(j)}</span>{/if}
+                            {#if modelName(j)}<span class="min-w-0 truncate"><span class="text-ink-3 font-normal">Model</span> {modelName(j)}</span>{/if}
+                        </span>
+                    {/snippet}
+                    {#snippet actions()}
+                        <InfoButton label="this generation" title="" wide compact class="bg-base">
+                            <MetadataView metadata={j.metadata ?? null} inline />
+                        </InfoButton>
+                    {/snippet}
+                </QueueItem>
+            </div>
         {/each}
         {#each failed as j (j.id)}
-            <div role="listitem"><QueueItem title={j.prompt || '(empty prompt)'} meta={`Failed${j.error ? ` · ${j.error}` : ''}`} status="error" /></div>
+            <div role="listitem">
+                <QueueItem title={title(j)} meta={j.prompt || '(empty prompt)'} detail={`Failed${j.error ? `  ${j.error}` : ''}`} status="error">
+                    {#snippet heading()}
+                        <span class="flex min-w-0 items-baseline gap-3">
+                            <span class="tabular-nums">{launched(j)}</span>
+                            {#if seedValue(j)}<span><span class="text-ink-3 font-normal">Seed</span> {seedValue(j)}</span>{/if}
+                            {#if modelName(j)}<span class="min-w-0 truncate"><span class="text-ink-3 font-normal">Model</span> {modelName(j)}</span>{/if}
+                        </span>
+                    {/snippet}
+                </QueueItem>
+            </div>
         {/each}
     </div>
 {:else if empty}
@@ -53,5 +95,5 @@
 
 <style>
     .queue { display: flex; flex-direction: column; gap: var(--space-1); }
-    .hint { margin: 0; padding: var(--space-2) 10px; font-size: var(--text-small, 12px); color: var(--color-ink-3); }
+    .hint { margin: 0; padding: var(--space-2) 0; font-size: var(--text-small, 12px); color: var(--color-ink-3); }
 </style>

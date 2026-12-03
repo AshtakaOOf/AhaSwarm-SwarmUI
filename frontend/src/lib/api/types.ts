@@ -167,6 +167,7 @@ export interface GenWSMessage {
         current_percent?: number;
         preview?: string;
         request_id?: string;
+        metadata?: string;
     };
     image?: { image: string; batch_index: string; metadata: string | null; request_id?: string };
     discard_indices?: number[];

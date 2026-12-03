@@ -12,6 +12,9 @@
     text?: string;
     title?: string;
     placement?: 'top' | 'bottom';
+    wide?: boolean;
+    compact?: boolean;
+    class?: string;
     open?: boolean;
     onreset?: () => void;
     resetDisabled?: boolean;
@@ -19,11 +22,11 @@
     actions?: Snippet;
     children?: Snippet;
   };
-  let { label, text, title = label, placement = 'bottom', open = $bindable(false), onreset, resetDisabled = false, copyId, actions, children }: Props = $props();
+  let { label, text, title = label, placement = 'bottom', wide = false, compact = false, class: cls = '', open = $bindable(false), onreset, resetDisabled = false, copyId, actions, children }: Props = $props();
   const hasActs = $derived(!!actions || !!onreset || copyId != null);
 </script>
 
-<Popover bind:open {title} label="{label} info" {placement}>
+<Popover bind:open {title} label="{label} info" {placement} {wide} {compact} class={cls}>
   {#snippet trigger(p)}<IconButton {...p} icon={Info} label="About {label}" />{/snippet}
   {#if hasActs}
     <div class="ui-dense mb-2 flex flex-wrap gap-1">

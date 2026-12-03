@@ -6,7 +6,7 @@
     import ChevronDown from '@lucide/svelte/icons/chevron-down';
     import { Chip, CopyButton } from '../ui';
 
-    let { metadata }: { metadata: string | null } = $props();
+    let { metadata, inline = false }: { metadata: string | null; inline?: boolean } = $props();
     const formatted = $derived(formatMetadataEntries(metadata, id => paramState.byId[id]));
     const parsed = $derived(parseMetadata(metadata));
     const rawParams = $derived(parsed?.params ?? {});
@@ -107,12 +107,13 @@
             </div>
         {/if}
         {@render modelSection(extras, extrasLabel(extras), extraPrefix)}
-        {#if groups.common.length}
+        {#if groups.common.length || (inline && groups.more.length)}
             <dl class="grid">
                 {#each groups.common as e (e.id)}<dt title={`${e.id}`}>{e.key}</dt><dd>{flat(e)}</dd>{/each}
+                {#if inline}{#each groups.more as e (e.id + e.key)}<dt title={`${e.id}`}>{e.key}</dt><dd>{flat(e)}</dd>{/each}{/if}
             </dl>
         {/if}
-        {#if groups.more.length}
+        {#if !inline && groups.more.length}
             <details class="more">
                 <summary><ChevronDown size={15} class="chev" aria-hidden="true" />More ({groups.more.length})</summary>
                 <dl class="grid">
