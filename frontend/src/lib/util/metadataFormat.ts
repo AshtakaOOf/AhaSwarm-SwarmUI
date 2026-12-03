@@ -125,11 +125,9 @@ export function formatMetadataEntries(metadata: string | null, getParam: (id: st
         }
     }
     const p = data.sui_image_params;
-    // automatic vae is stored as a boolean; show it as the vae value
-    if (p.automaticvae === true || `${p.automaticvae}`.toLowerCase() === 'true') {
-        if (!p.vae) p.vae = 'Automatic';
-        delete p.automaticvae;
-    }
+    // automatic vae is the default; don't show it
+    delete p.automaticvae;
+    if (`${p.vae}`.toLowerCase() === 'automatic') delete p.vae;
     if ('swarm_version' in p && data.sui_extra_data) {
         data.sui_extra_data['Swarm Version'] = p.swarm_version;
         delete p.swarm_version;

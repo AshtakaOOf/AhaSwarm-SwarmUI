@@ -2,16 +2,20 @@
     import { formatMetadataEntries, type MetaEntry } from '../../lib/util/metadataFormat';
     import { paramState } from '../../lib/state/params.svelte';
     import { parseMetadata } from '../../lib/util/metadata';
-    import { isLoraRefActive, isModelRefActive, metadataLoras, metadataModels, toggleLoraRef, useModelRef } from '../../lib/state/metadataModels';
+    import { extrasLabel, isExtraModel, isLoraRefActive, isModelRefActive, metadataLoras, metadataModels, toggleLoraRef, useModelRef, type MetaModelRef } from '../../lib/state/metadataModels';
     import ChevronDown from '@lucide/svelte/icons/chevron-down';
     import { Chip, CopyButton } from '../ui';
 
     let { metadata }: { metadata: string | null } = $props();
     const formatted = $derived(formatMetadataEntries(metadata, id => paramState.byId[id]));
-    const rawParams = $derived(parseMetadata(metadata)?.params ?? {});
-    const models = $derived(metadataModels(rawParams));
+    const parsed = $derived(parseMetadata(metadata));
+    const rawParams = $derived(parsed?.params ?? {});
+    const refs = $derived(metadataModels(rawParams, parsed?.raw, parsed?.extra));
+    const models = $derived(refs.filter(r => !isExtraModel(r.id)));
+    const extras = $derived(refs.filter(r => isExtraModel(r.id)));
     const loras = $derived(metadataLoras(rawParams));
-    const modelIds = $derived(new Set(models.map(r => r.id)));
+    const modelIds = $derived(new Set(refs.map(r => r.id)));
+    const extraPrefix = $derived(new Set(extras.map(r => r.id)).size > 1);
     const COMMON = ['seed', 'steps', 'cfgscale', 'sampler', 'scheduler', 'resolution', 'aspectratio', 'width', 'height', 'images', 'batchsize', 'vae', 'refinermodel', 'refinercontrolpercentage', 'refinerupscale', 'initimagecreativity'];
     // timing from sui_extra_data, shown with the common params instead of under More
     const SHOWN_EXTRA = ['generation_time', 'generationtime', 'prep_time'];
@@ -77,16 +81,19 @@
                 <p class="txt">{p.value}</p>
             </details>
         {/each}
-        {#if models.length}
-            <div class="block">
-                <div class="lbl"><span>Model{models.length > 1 ? 's' : ''}</span></div>
-                <div class="chips">
-                    {#each models as r (r.id)}
-                        <Chip label={r.id === 'model' ? r.name : `${r.param}: ${r.name}`} variant={isModelRefActive(r) ? 'active' : 'default'} onclick={() => useModelRef(r)} />
-                    {/each}
+        {#snippet modelSection(items: MetaModelRef[], title: string, prefix: boolean)}
+            {#if items.length}
+                <div class="block">
+                    <div class="lbl"><span>{title}</span></div>
+                    <div class="chips">
+                        {#each items as r (r.id + r.name)}
+                            <Chip label={prefix && r.id !== 'model' ? `${r.param}: ${r.name}` : r.name} variant={isModelRefActive(r) ? 'active' : 'default'} onclick={() => useModelRef(r)} />
+                        {/each}
+                    </div>
                 </div>
-            </div>
-        {/if}
+            {/if}
+        {/snippet}
+        {@render modelSection(models, models.length > 1 ? 'Models' : 'Model', true)}
         {#if loras.length}
             <div class="block">
                 <div class="lbl"><span>LoRAs</span></div>
@@ -99,6 +106,7 @@
                 </div>
             </div>
         {/if}
+        {@render modelSection(extras, extrasLabel(extras), extraPrefix)}
         {#if groups.common.length}
             <dl class="grid">
                 {#each groups.common as e (e.id)}<dt title={`${e.id}`}>{e.key}</dt><dd>{flat(e)}</dd>{/each}
