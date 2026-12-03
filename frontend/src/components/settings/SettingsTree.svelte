@@ -105,7 +105,7 @@
             <div class="row" class:edited={key in altered} data-setting={key}>
                 <div class="label">
                     <span class="name">{human(s.name)}</span>
-                    {#if plain(s.description)}<InfoButton label={human(s.name)} text={plain(s.description)} />{/if}
+                    <InfoButton label={human(s.name)} text={plain(s.description)} copyId={key} onreset={save && 'default_value' in s ? () => edit(key, s.default_value) : undefined} resetDisabled={`${cur(key)}` === `${s.default_value}`} />
                 </div>
                 <div class="ctrl">
                     {#if s.type === 'boolean'}

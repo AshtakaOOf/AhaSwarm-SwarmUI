@@ -1,6 +1,5 @@
 <script lang="ts">
     import LXI from '@lucide/svelte/icons/x';
-    import LCopy from '@lucide/svelte/icons/copy';
     import LDices from '@lucide/svelte/icons/dices';
     import LStar from '@lucide/svelte/icons/star';
     import type { T2IParam } from '../../lib/api/types';
@@ -11,7 +10,6 @@
     import { ui } from '../../lib/state/ui.svelte';
     import { hasPermission } from '../../lib/api/swarm';
     import Recycle from '@lucide/svelte/icons/recycle';
-    import LRotateCcw from '@lucide/svelte/icons/rotate-ccw';
     import { Badge, InfoButton, Toggle, Slider, NumberInput, TextInput, Textarea, Dropdown, Button, IconButton, Field, FileInput, ImageInput } from '../ui';
 
     type Store = { values: Record<string, any>; toggles: Record<string, boolean>; set: (id: string, v: any) => void };
@@ -113,13 +111,10 @@
     onfocusin={(e: FocusEvent) => { if (param.toggleable && !st.toggles[param.id] && !(e.target as HTMLElement).closest('.label, .enable')) { st.toggles[param.id] = true; } }}>
     <div class="label" role="group" oncontextmenu={(e: MouseEvent) => { e.preventDefault(); infoOpen = true; }}>
         <Field label={param.name} forId={id}>{#snippet children()}{/snippet}</Field>
-        <InfoButton bind:open={infoOpen} label={param.name}>
-            <div class="ui-dense mb-2 flex flex-wrap gap-1">
+        <InfoButton bind:open={infoOpen} label={param.name} text={plainDesc} copyId={param.id} resetDisabled={!changed} onreset={() => { st.values[param.id] = defaultFor(param); }}>
+            {#snippet actions()}
                 {#if !store && hasPermission('edit_params')}<Button icon={LStar} fill={starred ? 'currentColor' : 'none'} onclick={() => { infoOpen = false; paramState.toggleStarParam(param.id).catch(e => ui.error(e)); }}>{starred ? 'Unstar' : 'Star'}</Button>{/if}
-                <Button icon={LRotateCcw} disabled={!changed} onclick={() => { infoOpen = false; st.values[param.id] = defaultFor(param); }}>Reset</Button>
-                <Button icon={LCopy} onclick={() => { infoOpen = false; navigator.clipboard?.writeText(param.id); }}>Copy ID</Button>
-            </div>
-            {#each plainDesc.split('\n').filter(Boolean) as line}<p>{line}</p>{/each}
+            {/snippet}
         </InfoButton>
         {#if !store && presetState.overrides[param.id]}
             {@const o = presetState.overrides[param.id]}

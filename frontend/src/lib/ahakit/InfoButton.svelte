@@ -1,14 +1,36 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import Info from '@lucide/svelte/icons/info';
+  import LRotateCcw from '@lucide/svelte/icons/rotate-ccw';
+  import LCopy from '@lucide/svelte/icons/copy';
   import IconButton from './IconButton.svelte';
+  import Button from './Button.svelte';
   import Popover from './Popover.svelte';
 
-  type Props = { label: string; text?: string; title?: string; placement?: 'top' | 'bottom'; open?: boolean; children?: Snippet };
-  let { label, text, title = label, placement = 'bottom', open = $bindable(false), children }: Props = $props();
+  type Props = {
+    label: string;
+    text?: string;
+    title?: string;
+    placement?: 'top' | 'bottom';
+    open?: boolean;
+    onreset?: () => void;
+    resetDisabled?: boolean;
+    copyId?: string;
+    actions?: Snippet;
+    children?: Snippet;
+  };
+  let { label, text, title = label, placement = 'bottom', open = $bindable(false), onreset, resetDisabled = false, copyId, actions, children }: Props = $props();
+  const hasActs = $derived(!!actions || !!onreset || copyId != null);
 </script>
 
 <Popover bind:open {title} label="{label} info" {placement}>
   {#snippet trigger(p)}<IconButton {...p} icon={Info} label="About {label}" />{/snippet}
+  {#if hasActs}
+    <div class="ui-dense mb-2 flex flex-wrap gap-1">
+      {#if actions}{@render actions()}{/if}
+      {#if onreset}<Button icon={LRotateCcw} disabled={resetDisabled} onclick={() => { open = false; onreset(); }}>Reset</Button>{/if}
+      {#if copyId != null}<Button icon={LCopy} onclick={() => { open = false; navigator.clipboard?.writeText(copyId); }}>Copy ID</Button>{/if}
+    </div>
+  {/if}
   {#if children}{@render children()}{:else if text}{#each text.split('\n').filter(Boolean) as line, i (i)}<p>{line}</p>{/each}{/if}
 </Popover>
