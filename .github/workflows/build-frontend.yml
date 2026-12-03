@@ -83,3 +83,16 @@ jobs:
           fi
           git commit -m "build: update Assets/app/dist from ${GITHUB_SHA::7}"
           git push
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p "require('./frontend/package.json').version")"
+          if git ls-remote --exit-code --tags origin "$tag" >/dev/null; then
+            echo "$tag already released"
+            exit 0
+          fi
+          git tag "$tag"
+          git push origin "$tag"
+          gh release create "$tag" --title "$tag" --generate-notes --verify-tag
