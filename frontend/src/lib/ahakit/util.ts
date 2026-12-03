@@ -150,6 +150,21 @@ export function rangeSelect<K>(keys: K[], selected: K[], anchor: K | undefined, 
   return [target];
 }
 
+// shift-extend or toggle a set; null if the click was not a multi-select gesture
+export function multiSelect<K>(keys: K[], selected: Set<K>, anchor: number, index: number, e: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean }, multi = false): { selected: Set<K>; anchor: number } | null {
+  if (!(multi || e.shiftKey || e.ctrlKey || e.metaKey)) return null;
+  const next = new Set(selected);
+  if (e.shiftKey && anchor !== -1) {
+    const [a, b] = anchor < index ? [anchor, index] : [index, anchor];
+    for (const k of keys.slice(a, b + 1)) next.add(k);
+  } else {
+    const key = keys[index];
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+  }
+  return { selected: next, anchor: index };
+}
+
 export function scrollHint(node: HTMLElement) {
   node.classList.add('ui-scroll-hint');
   const measure = () => {

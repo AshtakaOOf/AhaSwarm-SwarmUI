@@ -7,13 +7,11 @@
 <script lang="ts">
     import { onMount, tick, untrack } from 'svelte';
     import LX from '@lucide/svelte/icons/x';
-    import LChevronDown from '@lucide/svelte/icons/chevron-down';
     import LChevronRight from '@lucide/svelte/icons/chevron-right';
     import LImage from '@lucide/svelte/icons/image';
     import LStar from '@lucide/svelte/icons/star';
     import LTrash2 from '@lucide/svelte/icons/trash-2';
     import LTriangleAlert from '@lucide/svelte/icons/triangle-alert';
-    import { Icon } from '../ui';
     import { api, hasPermission, outputPrefix } from '../../lib/api/swarm';
     import type { HistoryFile } from '../../lib/api/types';
     import { resolveUrl } from '../../lib/api/client';
@@ -24,10 +22,8 @@
     import { compare } from '../../lib/state/compare.svelte';
     import LImages from '@lucide/svelte/icons/images';
     import { userSettings } from '../../lib/state/usersettings.svelte';
-    import SquareCheck from '@lucide/svelte/icons/square-check';
-    import SquareCheckBig from '@lucide/svelte/icons/square-check-big';
     import { fileName, mediaType } from '../../lib/util/metadata';
-    import { Breadcrumb, Button, Dropdown, EmptyState, IconButton, LoadMore, Menu, VirtualGrid, NumberInput, Splitter, TextInput, Toggle, Toolbar, Tree, type KeyValue, type MenuItem, type TreeItem } from '../ui';
+    import { Breadcrumb, Button, Dropdown, EmptyState, IconButton, LoadMore, Menu, SelectionBar, VirtualGrid, NumberInput, Splitter, TextInput, Toggle, Tree, multiSelect, type KeyValue, type MenuItem, type TreeItem } from '../ui';
     import { swipe } from '../../lib/util/swipe';
     import { typingIn } from '../../lib/util/keys';
     import BrowserCard from '../browser/BrowserCard.svelte';
@@ -276,22 +272,10 @@
     }
 
     function clickFile(f: HistoryFile, i: number, e: MouseEvent) {
-        if (multi || e.shiftKey || e.ctrlKey || e.metaKey) {
-            const next = new Set(selected);
-            if (e.shiftKey && anchor !== -1) {
-                const [a, b] = anchor < i ? [anchor, i] : [i, anchor];
-                for (const x of files.slice(a, b + 1)) {
-                    next.add(x.src);
-                }
-            }
-            else if (next.has(f.src)) {
-                next.delete(f.src);
-            }
-            else {
-                next.add(f.src);
-            }
-            anchor = i;
-            selected = next;
+        const r = multiSelect(files.map(x => x.src), selected, anchor, i, e, multi);
+        if (r) {
+            selected = r.selected;
+            anchor = r.anchor;
             multi = true;
             focusIdx = i;
             return;
@@ -446,17 +430,12 @@
     <div class="top">
         <div class="crumbs">
             <Breadcrumb label="Folder path" items={crumbItems} onnavigate={(_c, i) => (path = i === 0 ? '' : crumbs.slice(0, i).join('/'))} oncurrent={ui.mobile ? () => (treeOpen = true) : undefined} />
-            <Toolbar label="Selection">
-                <span class="bulk" class:off={!multi} inert={!multi} aria-hidden={!multi}>
+            <SelectionBar multi={multi} count={selected.size} reserve more={bulkItems} ontoggle={() => setMulti(!multi)}>
+                {#snippet actions()}
                     {#if canStar}<Button icon={LStar} title="Enable Starred on the selected images" disabled={!selected.size} onclick={() => bulkStar(true)}><span class="ql">Star</span></Button>{/if}
                     {#if canDelete}<Button icon={LTrash2} variant="danger" title="Delete the selected images" disabled={!selected.size} onclick={(e: MouseEvent) => bulkDelete(e)}><span class="ql">Delete</span></Button>{/if}
-                    <Button icon={LImages} title="Compare 2 images or 2 videos" disabled={!canCompare} onclick={startCompare}><span class="ql">Compare</span></Button>
-                    <Menu items={bulkItems} label="Bulk actions">
-                        {#snippet trigger(p)}<Button {...p}><span class="ql">More</span> <Icon icon={LChevronDown} /></Button>{/snippet}
-                    </Menu>
-                </span>
-            </Toolbar>
-            <Button variant={multi ? 'primary' : 'default'} aria-pressed={multi} class="sel-btn" icon={multi ? SquareCheckBig : SquareCheck} onclick={() => setMulti(!multi)}>{multi ? `${selected.size} selected` : 'Select'}</Button>
+                {/snippet}
+            </SelectionBar>
         </div>
         <div class="filters">
             <div class="grow"><TextInput type="search" placeholder="Filter by file name or metadata…" aria-label="Filter history" value={filter} oninput={onFilter} /></div>
@@ -532,13 +511,9 @@
     /* one row, never wraps: search and selects shrink first; quick actions stay last at the right */
     .filters { flex: 1 1 480px; min-width: 0; display: flex; gap: var(--space-2); align-items: center; flex-wrap: nowrap; }
     .grow { flex: 0 1 240px; min-width: 100px; }
-    .crumbs > :global(.ui-toolbar) { margin-left: auto; flex-wrap: nowrap; }
-    .bulk { gap: var(--space-1); }
-    @container hist (max-width: 1100px) { .ql { display: none; } }
+    .crumbs > :global(.ui-selbar) { margin-left: auto; }
+    @container hist (max-width: 1100px) { .ql, :global(.ui-selbar .ql) { display: none; } }
     @container hist (max-width: 760px) { .lbl { display: none; } }
-    .crumbs :global(.sel-btn) { min-width: 108px; }
-    .bulk { display: flex; align-items: center; }
-    .bulk.off { visibility: hidden; }
     .sel { flex: 0 1 140px; min-width: 84px; }
     .num { flex: 0 1 108px; min-width: 64px; }
     .lbl, .filters > :global(.ui-toggle), .filters > :global(.ctl) { flex: none; }
@@ -551,8 +526,6 @@
         .grow { flex: 0 0 8.5rem; min-width: 8.5rem; max-width: none; }
         .sel { flex: 0 0 7.5rem; min-width: 7.5rem; }
         .num { flex: 0 0 4.75rem; min-width: 4.75rem; }
-        .bulk.off { display: none; }
-        .crumbs :global(.sel-btn) { min-width: 0; }
     }
 
 </style>
