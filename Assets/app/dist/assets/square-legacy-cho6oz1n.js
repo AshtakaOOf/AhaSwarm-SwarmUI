@@ -1,1 +1,0 @@
-System.register(["./index-legacy-DL8NJ6qa.js"],function(e,t){"use strict";var n,r,s;return{setters:[e=>{n=e.I,r=e.s,s=e.r}],execute:function(){e("S",function(e,i){let o=s(i,c);n(e,r(()=>o,{get icon(){return t}}))});const t={name:"square",size:24,node:[["rect",{width:"18",height:"18",x:"3",y:"3",rx:"2"}]]};t.node;var c=new Set(["$$slots","$$events","$$legacy"])}}});

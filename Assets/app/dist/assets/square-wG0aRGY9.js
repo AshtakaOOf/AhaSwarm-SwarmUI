@@ -1,1 +1,0 @@
-import{I as o,s as a,r as n}from"./index-DpL89opi.js";const e={name:"square",size:24,node:[["rect",{width:"18",height:"18",x:"3",y:"3",rx:"2"}]]};e.node;var p=new Set(["$$slots","$$events","$$legacy"]);function i(s,r){let t=n(r,p);o(s,a(()=>t,{get icon(){return e}}))}export{i as S};
