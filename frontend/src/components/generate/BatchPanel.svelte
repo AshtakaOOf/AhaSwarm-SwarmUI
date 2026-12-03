@@ -1,14 +1,23 @@
 <script lang="ts">
+    import { onMount } from 'svelte';
     import LEraser from '@lucide/svelte/icons/eraser';
     import LSettings from '@lucide/svelte/icons/settings-2';
     import LEllipsis from '@lucide/svelte/icons/ellipsis';
+    import LStar from '@lucide/svelte/icons/star';
+    import LTrash2 from '@lucide/svelte/icons/trash-2';
+    import LImages from '@lucide/svelte/icons/images';
     import { gen, type OutputImage, type Slot } from '../../lib/state/gen.svelte';
     import { BATCH_OPTIONS, BATCH_SIZE, batchSettings } from '../../lib/state/batch.svelte';
     import { resolveUrl } from '../../lib/api/client';
-    import { mediaType } from '../../lib/util/metadata';
+    import { hasPermission } from '../../lib/api/swarm';
+    import { mediaType, parseMetadata } from '../../lib/util/metadata';
     import { ui } from '../../lib/state/ui.svelte';
-    import { imageMenuItems } from '../../lib/state/imageMenu';
-    import { GalleryCard, IconButton, Menu, Popover, Slider, SwitchRow, Toolbar, type MenuItem } from '../ui';
+    import { deleteImage, toggleStar } from '../../lib/state/actions';
+    import { clearItem, imageMenuItems } from '../../lib/state/imageMenu';
+    import { compare } from '../../lib/state/compare.svelte';
+    import { userSettings } from '../../lib/state/usersettings.svelte';
+    import { typingIn } from '../../lib/util/keys';
+    import { GalleryCard, IconButton, Menu, Popover, SelectionBar, Slider, SwitchRow, Toolbar, multiSelect, type MenuItem } from '../ui';
 
     const opts = $derived(batchSettings.values);
     type Pending = { slot: Slot; ratio?: string };
@@ -37,13 +46,93 @@
         }
         return list;
     });
+    const vis = $derived(groups.flatMap(g => g.sets.flat()));
     const empty = $derived(!pending.length && !gen.outputs.length);
     let settingsOpen = $state(false);
+
+    let multi = $state(false);
+    let selected = $state<Set<string>>(new Set());
+    let anchor = -1;
+    const canStar = hasPermission('user_star_images');
+    const canDelete = hasPermission('user_delete_image');
+    const selOuts = $derived(vis.filter(o => selected.has(o.src)));
+    const canCompare = $derived(selOuts.length === 2 && selOuts.every(o => {
+        const k = mediaType(o.src);
+        return k === 'image' || k === 'video';
+    }));
+    const isStarred = (o: OutputImage) => !!parseMetadata(o.metadata)?.raw?.is_starred;
+    function setMulti(on: boolean) {
+        multi = on;
+        if (!on) {
+            selected = new Set();
+            anchor = -1;
+        }
+    }
+    function clickOut(o: OutputImage, e: MouseEvent) {
+        const keys = vis.map(x => x.src);
+        const r = multiSelect(keys, selected, anchor, keys.indexOf(o.src), e, multi);
+        if (r) {
+            selected = r.selected;
+            anchor = r.anchor;
+            multi = true;
+            return;
+        }
+        pick(o);
+    }
+    function startCompare() {
+        if (selOuts.length !== 2) {
+            ui.toast('Compare only supports exactly 2 selected items.', 'error');
+            return;
+        }
+        compare.show(
+            { src: selOuts[0].src, metadata: selOuts[0].metadata },
+            { src: selOuts[1].src, metadata: selOuts[1].metadata },
+        );
+    }
+    async function bulkStar(on: boolean) {
+        for (const o of selOuts) {
+            if (isStarred(o) !== on) {
+                await toggleStar(o.src);
+            }
+        }
+    }
+    async function bulkDelete(e?: KeyboardEvent | MouseEvent) {
+        const n = selOuts.length;
+        const ask = `${userSettings.get('ui.checkifsurebeforedelete', true)}` !== 'false';
+        if (ask && !(e && 'shiftKey' in e && e.shiftKey) && !confirm(`Are you sure you want to delete ${n} image${n === 1 ? '' : 's'}?`)) {
+            return;
+        }
+        for (const o of selOuts) {
+            await deleteImage(o.src);
+        }
+        selected = new Set();
+    }
+    const bulkItems = $derived<MenuItem[]>([
+        { label: 'Select All', onselect: () => (selected = new Set(vis.map(o => o.src))) },
+        { label: 'Clear Selection', disabled: !selected.size, onselect: () => (selected = new Set()) },
+        { separator: true },
+        { label: 'Compare', icon: LImages, title: 'Compare 2 images or 2 videos', disabled: !canCompare, onselect: startCompare },
+        ...(canStar ? [
+            { separator: true },
+            { label: 'Enable Starred', icon: LStar, disabled: !selected.size, title: 'Marks all selected images as starred if they are not already', onselect: () => bulkStar(true) },
+            { label: 'Disable Starred', disabled: !selected.size, title: 'Marks all selected images as NOT starred if they are currently starred', onselect: () => bulkStar(false) },
+        ] : []),
+        ...(canDelete ? [
+            { separator: true },
+            { label: 'Delete', icon: LTrash2, danger: true, disabled: !selected.size, title: 'Deletes the selected images from the server', onselect: () => bulkDelete() },
+        ] : []),
+        clearItem('batch', selOuts.map(o => o.src), () => { selected = new Set(); }),
+    ]);
 
     let menu: Menu | undefined = $state();
     let menuItems = $state<MenuItem[]>([]);
     function openMenu(o: OutputImage, x: number, y: number) {
-        menuItems = imageMenuItems(o);
+        menuItems = [
+            { label: selected.has(o.src) ? 'Deselect' : 'Select', onselect: () => clickOut(o, { ctrlKey: true } as MouseEvent) },
+            { separator: true },
+            ...imageMenuItems(o),
+            clearItem('batch', [o.src]),
+        ];
         menu?.openAt(x, y);
     }
     function pick(o: OutputImage) {
@@ -58,17 +147,33 @@
     function clear() {
         gen.outputs = [];
         gen.clearQueueHistory();
+        setMulti(false);
     }
+
+    onMount(() => {
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape' && multi && !typingIn(e)) {
+                e.preventDefault();
+                setMulti(false);
+            }
+        };
+        addEventListener('keydown', onKey);
+        return () => removeEventListener('keydown', onKey);
+    });
 </script>
 
 {#snippet output(o: OutputImage)}
     <GalleryCard src={resolveUrl(o.src)} video={mediaType(o.src) === 'video'} autoplay={opts.playVideos} aspect="auto" ratio={o.ratio} rowHeight={ui.portrait ? undefined : 'var(--batch-row)'}
         alt={o.intermediate ? 'Intermediate output' : o.grid ? 'Grid' : `Output ${o.batch}`} badge={o.intermediate ? 'Intermediate' : o.grid ? 'Grid' : undefined}
-        selected={gen.current?.src === o.src} onclick={() => pick(o)}
+        selectable={multi} selecting={multi} checked={selected.has(o.src)} selected={!multi && gen.current?.src === o.src}
+        onclick={(e: MouseEvent) => clickOut(o, e)}
+        oncheck={(_c: boolean, e: MouseEvent) => clickOut(o, { shiftKey: e.shiftKey, ctrlKey: true, metaKey: false } as MouseEvent)}
         oncontextmenu={(e: MouseEvent) => { if (e.shiftKey || e.ctrlKey) return; e.preventDefault(); openMenu(o, e.clientX, e.clientY); }}>
         {#snippet overlay()}
-            <IconButton size="sm" icon={LEllipsis} label="Image actions"
-                onclick={(e: MouseEvent) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); openMenu(o, r.left, r.bottom); }} />
+            {#if !multi}
+                <IconButton size="sm" icon={LEllipsis} label="Image actions"
+                    onclick={(e: MouseEvent) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); openMenu(o, r.left, r.bottom); }} />
+            {/if}
         {/snippet}
     </GalleryCard>
 {/snippet}
@@ -77,6 +182,7 @@
     <Toolbar label="Current batch">
         <h3 class="title text-small font-normal text-ink-3 uppercase">Output</h3>
         <span class="spacer"></span>
+        <SelectionBar compact reserve multi={multi} count={selOuts.length} more={bulkItems} ontoggle={() => setMulti(!multi)} />
         <Popover bind:open={settingsOpen} title="Output options" label="Output options" compact>
             {#snippet trigger(p)}<IconButton {...p} icon={LSettings} label="Output options" pressed={settingsOpen} />{/snippet}
             <div class="opts ui-dense">
@@ -115,10 +221,11 @@
 </aside>
 
 <style>
-    .batch { flex: 1; width: 100%; height: 100%; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: contain; }
-    .batch > :global(.ui-toolbar) { min-height: var(--size-control); padding: var(--space-2) var(--space-2) 0; box-sizing: content-box; gap: var(--space-1); }
-    .spacer { flex: 1; }
-    .title { margin: 0; }
+    .batch { flex: 1; width: 100%; height: 100%; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: contain; container-type: inline-size; }
+    .batch > :global(.ui-toolbar) { min-width: 0; max-width: 100%; min-height: var(--size-control); padding: var(--space-2) var(--space-2) 0; box-sizing: content-box; gap: var(--space-1); }
+    .spacer { flex: 1; min-width: 0; }
+    .batch > :global(.ui-selbar) { flex: 0 1 auto; }
+    .title { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .list { flex: 1; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; overscroll-behavior-x: none; touch-action: pan-y; padding-bottom: var(--space-2); }
     @media (max-width: 768px) {
         .list { padding-bottom: var(--space-6); }

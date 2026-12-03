@@ -502,6 +502,42 @@ class GenState {
         this.livePreview = null;
     }
 
+    // classic removeImageBlockFromBatch: drop from the output list, not from disk
+    clearCurrent(): void {
+        this.current = null;
+    }
+
+    clearFromBatch(srcs: string[]): void {
+        const drop = new Set(srcs);
+        if (!drop.size) {
+            return;
+        }
+        if (this.current && drop.has(this.current.src)) {
+            const ord = this.ordered;
+            const i = ord.findIndex(o => o.src === this.current!.src);
+            let next: OutputImage | null = null;
+            for (let k = i - 1; k >= 0; k--) {
+                if (!drop.has(ord[k].src)) {
+                    next = ord[k];
+                    break;
+                }
+            }
+            if (!next) {
+                for (let k = i + 1; k < ord.length; k++) {
+                    if (!drop.has(ord[k].src)) {
+                        next = ord[k];
+                        break;
+                    }
+                }
+            }
+            this.current = next;
+        }
+        if (ui.fullView && drop.has(ui.fullView.src)) {
+            ui.fullView = null;
+        }
+        this.outputs = this.outputs.filter(o => !drop.has(o.src));
+    }
+
     async interrupt(allSessions = false): Promise<void> {
         this.setForever(false);
         if (this.previews) {

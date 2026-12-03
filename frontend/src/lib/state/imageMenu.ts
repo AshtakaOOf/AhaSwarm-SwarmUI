@@ -5,12 +5,14 @@ import LFolder from '@lucide/svelte/icons/folder';
 import LImage from '@lucide/svelte/icons/image';
 import LStar from '@lucide/svelte/icons/star';
 import LTrash2 from '@lucide/svelte/icons/trash-2';
+import LEraser from '@lucide/svelte/icons/eraser';
 import { resolveUrl } from '../api/client';
 import { hasPermission } from '../api/swarm';
 import { fileName, mediaType, parseMetadata } from '../util/metadata';
 import { copyText, type MenuItem } from '$ahakit';
 import { editorState } from './editor.svelte';
 import { compare } from './compare.svelte';
+import { gen } from './gen.svelte';
 import { confirmAndDelete, historyPath, openInFolder, refineImage, reuseParams, toggleStar, upscale2x, useAsImagePrompt, useAsInit, viewInHistory } from './actions';
 
 export interface ImageRef { src: string; metadata: string | null }
@@ -76,4 +78,24 @@ export function imageMenuItems(c: ImageRef, starred = !!parseMetadata(c.metadata
     }
     main.push({ label: 'Reuse Parameters', onselect: () => reuseParams(c.metadata) });
     return [...main, { separator: true }, ...imageMoreItems(c)];
+}
+
+export function clearItem(where: 'current' | 'batch', srcs: string[] = [], ondone?: () => void): MenuItem {
+    const batch = where === 'batch';
+    const n = srcs.length;
+    return {
+        label: batch ? 'Clear from batch' : 'Clear current',
+        icon: LEraser,
+        disabled: batch && !n,
+        title: batch
+            ? (n === 1
+                ? 'Clears this image from the batch. It stays in history.'
+                : 'Clears these images from the batch. They stay in history.')
+            : 'Clears this image from the current area. It stays in the batch and history.',
+        onselect: () => {
+            if (batch) gen.clearFromBatch(srcs);
+            else gen.clearCurrent();
+            ondone?.();
+        },
+    };
 }
