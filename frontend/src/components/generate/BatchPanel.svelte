@@ -13,7 +13,7 @@
     import { mediaType, parseMetadata } from '../../lib/util/metadata';
     import { ui } from '../../lib/state/ui.svelte';
     import { deleteImage, toggleStar } from '../../lib/state/actions';
-    import { clearItem, imageMenuItems } from '../../lib/state/imageMenu';
+    import { clearItem, compactMenuItems, imageActionOn, imageMenuItems } from '../../lib/state/imageMenu';
     import { compare } from '../../lib/state/compare.svelte';
     import { userSettings } from '../../lib/state/usersettings.svelte';
     import { typingIn } from '../../lib/util/keys';
@@ -53,8 +53,8 @@
     let multi = $state(false);
     let selected = $state<Set<string>>(new Set());
     let anchor = -1;
-    const canStar = hasPermission('user_star_images');
-    const canDelete = hasPermission('user_delete_image');
+    const canStar = $derived(hasPermission('user_star_images') && imageActionOn('star'));
+    const canDelete = $derived(hasPermission('user_delete_image') && imageActionOn('delete'));
     const selOuts = $derived(vis.filter(o => selected.has(o.src)));
     const canCompare = $derived(selOuts.length === 2 && selOuts.every(o => {
         const k = mediaType(o.src);
@@ -107,11 +107,11 @@
         }
         selected = new Set();
     }
-    const bulkItems = $derived<MenuItem[]>([
+    const bulkItems = $derived<MenuItem[]>(compactMenuItems([
         { label: 'Select All', onselect: () => (selected = new Set(vis.map(o => o.src))) },
         { label: 'Clear Selection', disabled: !selected.size, onselect: () => (selected = new Set()) },
         { separator: true },
-        { label: 'Compare', icon: LImages, title: 'Compare 2 images or 2 videos', disabled: !canCompare, onselect: startCompare },
+        ...(imageActionOn('compare') ? [{ label: 'Compare', icon: LImages, title: 'Compare 2 images or 2 videos', disabled: !canCompare, onselect: startCompare }] : []),
         ...(canStar ? [
             { separator: true },
             { label: 'Enable Starred', icon: LStar, disabled: !selected.size, title: 'Marks all selected images as starred if they are not already', onselect: () => bulkStar(true) },
@@ -121,18 +121,18 @@
             { separator: true },
             { label: 'Delete', icon: LTrash2, danger: true, disabled: !selected.size, title: 'Deletes the selected images from the server', onselect: () => bulkDelete() },
         ] : []),
-        clearItem('batch', selOuts.map(o => o.src), () => { selected = new Set(); }),
-    ]);
+        ...(imageActionOn('clearFromBatch') ? [clearItem('batch', selOuts.map(o => o.src), () => { selected = new Set(); })] : []),
+    ]));
 
     let menu: Menu | undefined = $state();
     let menuItems = $state<MenuItem[]>([]);
     function openMenu(o: OutputImage, x: number, y: number) {
-        menuItems = [
+        menuItems = compactMenuItems([
             { label: selected.has(o.src) ? 'Deselect' : 'Select', onselect: () => clickOut(o, { ctrlKey: true } as MouseEvent) },
             { separator: true },
             ...imageMenuItems(o),
-            clearItem('batch', [o.src]),
-        ];
+            ...(imageActionOn('clearFromBatch') ? [clearItem('batch', [o.src])] : []),
+        ]);
         menu?.openAt(x, y);
     }
     function pick(o: OutputImage) {

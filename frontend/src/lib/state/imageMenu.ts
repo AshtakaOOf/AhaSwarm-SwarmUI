@@ -13,9 +13,70 @@ import { copyText, type MenuItem } from '$ahakit';
 import { editorState } from './editor.svelte';
 import { compare } from './compare.svelte';
 import { gen } from './gen.svelte';
+import { ui } from './ui.svelte';
 import { confirmAndDelete, historyPath, openInFolder, refineImage, reuseParams, toggleStar, upscale2x, useAsImagePrompt, useAsInit, viewInHistory } from './actions';
 
 export interface ImageRef { src: string; metadata: string | null }
+
+export const IMAGE_ACTIONS = [
+    { id: 'useAsInit', label: 'Use As Init' },
+    { id: 'star', label: 'Star' },
+    { id: 'reuse', label: 'Reuse Parameters' },
+    { id: 'useAsImagePrompt', label: 'Use As Image Prompt' },
+    { id: 'edit', label: 'Edit Image' },
+    { id: 'addAsLayer', label: 'Add To Editor As Layer' },
+    { id: 'compare', label: 'Compare' },
+    { id: 'upscale2x', label: 'Upscale 2x' },
+    { id: 'refine', label: 'Refine Image' },
+    { id: 'viewInHistory', label: 'View In History' },
+    { id: 'copyMetadata', label: 'Copy Raw Metadata' },
+    { id: 'copyPath', label: 'Copy Path' },
+    { id: 'openInFolder', label: 'Open In Folder' },
+    { id: 'download', label: 'Download' },
+    { id: 'openInNewTab', label: 'Open In New Tab' },
+    { id: 'delete', label: 'Delete' },
+    { id: 'clearCurrent', label: 'Clear current' },
+    { id: 'clearFromBatch', label: 'Clear from batch' },
+] as const;
+
+export type ImageActionId = typeof IMAGE_ACTIONS[number]['id'];
+
+export function imageActionOn(id: ImageActionId): boolean {
+    return !ui.settings.hiddenImageActions.includes(id);
+}
+
+export function toggleImageAction(id: ImageActionId): void {
+    const off = new Set(ui.settings.hiddenImageActions);
+    if (off.has(id)) off.delete(id);
+    else off.add(id);
+    ui.settings.hiddenImageActions = IMAGE_ACTIONS.map(a => a.id).filter(x => off.has(x));
+}
+
+export function imageActionsSummary(): { text: string; dim?: boolean }[] {
+    const hidden = IMAGE_ACTIONS.filter(a => !imageActionOn(a.id));
+    if (!hidden.length) return [{ text: 'All' }];
+    if (hidden.length <= 2) {
+        const parts: { text: string; dim?: boolean }[] = [{ text: 'All except ' }];
+        for (const [i, a] of hidden.entries()) {
+            if (i) parts.push({ text: ', ' });
+            parts.push({ text: a.label, dim: true });
+        }
+        return parts;
+    }
+    return [{ text: `${IMAGE_ACTIONS.length - hidden.length} of ${IMAGE_ACTIONS.length}` }];
+}
+
+export function compactMenuItems(items: MenuItem[]): MenuItem[] {
+    const out: MenuItem[] = [];
+    for (const it of items) {
+        if (it.separator) {
+            if (out.length && !out[out.length - 1].separator) out.push(it);
+        }
+        else out.push(it);
+    }
+    if (out[out.length - 1]?.separator) out.pop();
+    return out;
+}
 
 export function downloadImage(src: string): void {
     const a = document.createElement('a');
@@ -30,54 +91,65 @@ export function imageMoreItems(c: ImageRef, ondone?: () => void): MenuItem[] {
     const go = (fn: () => void) => () => { fn(); ondone?.(); };
     const items: MenuItem[] = [];
     if (kind === 'image') {
-        items.push({ label: 'Use As Image Prompt', title: 'Uses this image as an Image Prompt input', onselect: go(() => useAsImagePrompt(c.src)) });
-        items.push({ label: 'Edit Image', title: 'Opens an Image Editor for this image', onselect: () => { void editorState.open(c.src).then(ok => { if (ok) ondone?.(); }); } });
-        if (editorState.active) {
+        if (imageActionOn('useAsImagePrompt')) items.push({ label: 'Use As Image Prompt', title: 'Uses this image as an Image Prompt input', onselect: go(() => useAsImagePrompt(c.src)) });
+        if (imageActionOn('edit')) items.push({ label: 'Edit Image', title: 'Opens an Image Editor for this image', onselect: () => { void editorState.open(c.src).then(ok => { if (ok) ondone?.(); }); } });
+        if (editorState.active && imageActionOn('addAsLayer')) {
             items.push({ label: 'Add To Editor As Layer', title: 'Adds this image as a new layer in the open Image Editor', onselect: go(() => { void editorState.addLayerFrom(c.src); }) });
         }
     }
-    if (kind === 'image' || kind === 'video') {
+    if ((kind === 'image' || kind === 'video') && imageActionOn('compare')) {
         items.push({ label: 'Compare', icon: LImage, title: 'Opens Image Compare with this image as Image 1', onselect: go(() => compare.open(c)) });
     }
-    if (kind !== 'audio') {
+    if (kind !== 'audio' && imageActionOn('upscale2x')) {
         items.push({ label: 'Upscale 2x', title: 'Runs an instant generation with this image as the input and scale doubled', onselect: go(() => upscale2x(c.src)) });
     }
-    if (kind === 'image') {
+    if (kind === 'image' && imageActionOn('refine')) {
         items.push({ label: 'Refine Image', title: 'Runs an instant generation with Refine / Upscale turned on', onselect: go(() => refineImage(c.src, c.metadata)) });
     }
-    if (!isData) {
+    if (!isData && imageActionOn('viewInHistory')) {
         items.push({ label: 'View In History', icon: LFolder, title: 'Jumps the History browser to where this file is at.', onselect: go(() => viewInHistory(c.src)) });
     }
     items.push({ separator: true });
-    if (c.metadata) {
+    if (c.metadata && imageActionOn('copyMetadata')) {
         items.push({ label: 'Copy Raw Metadata', icon: LCopy, title: "Copies the raw form of the image's metadata to your clipboard (usually JSON text).", onselect: () => copyText(c.metadata!) });
     }
     if (!isData) {
-        items.push({ label: 'Copy Path', title: 'Copies the relative file path of this image to your clipboard.', onselect: () => copyText(historyPath(c.src) ?? c.src) });
-        if (hasPermission('local_image_folder')) {
+        if (imageActionOn('copyPath')) items.push({ label: 'Copy Path', title: 'Copies the relative file path of this image to your clipboard.', onselect: () => copyText(historyPath(c.src) ?? c.src) });
+        if (hasPermission('local_image_folder') && imageActionOn('openInFolder')) {
             items.push({ label: 'Open In Folder', icon: LFolder, title: 'Opens the folder containing this image in your local PC file explorer.', onselect: () => openInFolder(c.src) });
         }
     }
-    items.push({ label: 'Download', icon: LDownload, title: 'Downloads this image to your PC.', onselect: () => downloadImage(c.src) });
-    items.push({ label: 'Open In New Tab', icon: LExternalLink, onselect: () => window.open(resolveUrl(c.src), '_blank', 'noopener') });
-    if (!isData && hasPermission('user_delete_image')) {
+    if (imageActionOn('download')) items.push({ label: 'Download', icon: LDownload, title: 'Downloads this image to your PC.', onselect: () => downloadImage(c.src) });
+    if (imageActionOn('openInNewTab')) items.push({ label: 'Open In New Tab', icon: LExternalLink, onselect: () => window.open(resolveUrl(c.src), '_blank', 'noopener') });
+    if (!isData && hasPermission('user_delete_image') && imageActionOn('delete')) {
         items.push({ separator: true });
         items.push({ label: 'Delete', icon: LTrash2, danger: true, title: 'Deletes this image from the server.', onselect: () => confirmAndDelete(c.src) });
     }
-    return items;
+    return compactMenuItems(items);
 }
 
 export function imageMenuItems(c: ImageRef, starred = !!parseMetadata(c.metadata)?.raw?.is_starred): MenuItem[] {
     const kind = mediaType(c.src);
     const main: MenuItem[] = [];
-    if (kind === 'image' || kind === 'video') {
+    if ((kind === 'image' || kind === 'video') && imageActionOn('useAsInit')) {
         main.push({ label: 'Use As Init', icon: LImage, onselect: () => useAsInit(c.src) });
     }
-    if (!c.src.startsWith('data:') && hasPermission('user_star_images')) {
+    if (!c.src.startsWith('data:') && hasPermission('user_star_images') && imageActionOn('star')) {
         main.push({ label: starred ? 'Unstar' : 'Star', icon: LStar, fill: starred ? 'currentColor' : undefined, onselect: () => toggleStar(c.src) });
     }
-    main.push({ label: 'Reuse Parameters', onselect: () => reuseParams(c.metadata) });
-    return [...main, { separator: true }, ...imageMoreItems(c)];
+    if (imageActionOn('reuse')) main.push({ label: 'Reuse Parameters', onselect: () => reuseParams(c.metadata) });
+    return compactMenuItems([...main, { separator: true }, ...imageMoreItems(c)]);
+}
+
+export function imageCurrentMoreItems(c: ImageRef, ondone?: () => void): MenuItem[] {
+    const kind = mediaType(c.src);
+    const items: MenuItem[] = [];
+    if ((kind === 'image' || kind === 'video') && imageActionOn('useAsInit')) {
+        items.push({ label: 'Use As Init', icon: LImage, onselect: () => { useAsInit(c.src); ondone?.(); } });
+    }
+    items.push(...imageMoreItems(c, ondone));
+    if (imageActionOn('clearCurrent')) items.push(clearItem('current', [], ondone));
+    return compactMenuItems(items);
 }
 
 export function clearItem(where: 'current' | 'batch', srcs: string[] = [], ondone?: () => void): MenuItem {

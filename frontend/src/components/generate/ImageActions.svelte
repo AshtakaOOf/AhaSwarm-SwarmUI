@@ -1,17 +1,15 @@
 <script lang="ts">
-    import LImage from '@lucide/svelte/icons/image';
     import LStar from '@lucide/svelte/icons/star';
     import ChevronDown from '@lucide/svelte/icons/chevron-down';
-    import { mediaType, parseMetadata } from '../../lib/util/metadata';
+    import { parseMetadata } from '../../lib/util/metadata';
     import { hasPermission } from '../../lib/api/swarm';
-    import { reuseParams, toggleStar, useAsInit } from '../../lib/state/actions';
-    import { clearItem, imageMoreItems } from '../../lib/state/imageMenu';
+    import { reuseParams, toggleStar } from '../../lib/state/actions';
+    import { imageActionOn, imageCurrentMoreItems } from '../../lib/state/imageMenu';
     import { Button, Icon, Menu, type MenuItem } from '../ui';
     import EditorButton from './EditorButton.svelte';
 
     let { item, ondone, rail = false }: { item: { src: string; metadata: string | null }; ondone?: () => void; rail?: boolean } = $props();
     const cur = $derived(item);
-    const kind = $derived(mediaType(item.src));
     const isData = $derived(!!item.src?.startsWith('data:'));
 
     let starred = $state<Record<string, boolean>>({});
@@ -27,21 +25,19 @@
         }
     }
 
-    const moreItems = $derived<MenuItem[]>(cur ? [
-        ...((kind === 'image' || kind === 'video') ? [{ label: 'Use As Init', icon: LImage, onselect: () => { useAsInit(cur.src); ondone?.(); } }] : []),
-        ...imageMoreItems(cur, ondone),
-        clearItem('current', [], ondone),
-    ] : []);
+    const moreItems = $derived<MenuItem[]>(cur ? imageCurrentMoreItems(cur, ondone) : []);
 
 </script>
 
 <div class="ui-dense acts" class:rail role="toolbar" aria-label="Image actions">
-    <EditorButton src={cur.src} {ondone} />
-    {#if !isData && hasPermission('user_star_images')}<Button variant={isStarred ? 'primary' : 'default'} icon={LStar} fill={isStarred ? 'currentColor' : 'none'} onclick={star}>{isStarred ? 'Starred' : 'Star'}</Button>{/if}
-    <Button onclick={() => { reuseParams(cur.metadata); ondone?.(); }}>Reuse Parameters</Button>
+    {#if imageActionOn('edit')}<EditorButton src={cur.src} {ondone} />{/if}
+    {#if !isData && hasPermission('user_star_images') && imageActionOn('star')}<Button variant={isStarred ? 'primary' : 'default'} icon={LStar} fill={isStarred ? 'currentColor' : 'none'} onclick={star}>{isStarred ? 'Starred' : 'Star'}</Button>{/if}
+    {#if imageActionOn('reuse')}<Button onclick={() => { reuseParams(cur.metadata); ondone?.(); }}>Reuse Parameters</Button>{/if}
+    {#if moreItems.length}
     <Menu items={moreItems} label="More image actions">
         {#snippet trigger(p)}<Button {...p}>More <Icon icon={ChevronDown} /></Button>{/snippet}
     </Menu>
+    {/if}
 </div>
 
 <style>

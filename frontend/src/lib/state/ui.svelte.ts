@@ -35,6 +35,9 @@ function migrate(s: LocalSettings): LocalSettings {
     if (![80, 104, 160, 240].includes(s.historyThumbSize)) {
         s.historyThumbSize = defaults.historyThumbSize;
     }
+    if (!Array.isArray(s.hiddenImageActions)) {
+        s.hiddenImageActions = [...defaults.hiddenImageActions];
+    }
     return s;
 }
 
@@ -116,6 +119,7 @@ export interface LocalSettings {
     ctrlEnterGenerates: boolean;
     modelPlaceholder: 'icon' | 'swarm';
     imageActions: 'overlay' | 'above-metadata';
+    hiddenImageActions: string[];
     // output gear; absent until the user file or this browser has saved it
     output?: OutputOptions;
 }
@@ -136,6 +140,7 @@ const defaults: LocalSettings = {
     ctrlEnterGenerates: true,
     modelPlaceholder: 'icon',
     imageActions: 'overlay',
+    hiddenImageActions: ['upscale2x'],
 };
 
 // classic hash: #<bottom tab>,<top tab>[,<sub tab or simple workflow>]

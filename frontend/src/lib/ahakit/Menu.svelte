@@ -15,8 +15,9 @@
     onselect?: (item: MenuItem) => void;
     dense?: boolean;
     holdOpen?: boolean;
+    stayOpen?: boolean;
   };
-  let { items, open = $bindable(false), label, id = uid('menu'), context = false, target, trigger, onselect, dense = false, holdOpen = false }: Props = $props();
+  let { items, open = $bindable(false), label, id = uid('menu'), context = false, target, trigger, onselect, dense = false, holdOpen = false, stayOpen = false }: Props = $props();
   let wrap: HTMLSpanElement | undefined = $state();
   let last = $state(false);
   let point = $state<RectLike | null>(null);
@@ -35,7 +36,7 @@
     point = null;
   }
   function pick(it: MenuItem) {
-    close();
+    if (!(stayOpen && it.checked !== undefined && !it.items?.length)) close();
     it.onselect?.();
     onselect?.(it);
   }

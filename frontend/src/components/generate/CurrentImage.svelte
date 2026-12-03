@@ -3,6 +3,7 @@
     import { gen } from '../../lib/state/gen.svelte';
     import { batchSettings } from '../../lib/state/batch.svelte';
     import { ui } from '../../lib/state/ui.svelte';
+    import { imageActionOn } from '../../lib/state/imageMenu';
     import { resolveUrl } from '../../lib/api/client';
     import { mediaType, fileName } from '../../lib/util/metadata';
     import { readFileMetadata } from '../../lib/util/fileMeta';
@@ -75,8 +76,8 @@
                 {/if}
             {/if}
             {#if cur && !showPreview && !actionsAbove}<div class="over" style={ov}><ImageActions item={cur} /></div>{/if}
-            {#if !cur}
-                <div class="edit"><EditorButton icon /><CompareButton icon /></div>
+            {#if !cur && (imageActionOn('edit') || imageActionOn('compare'))}
+                <div class="edit">{#if imageActionOn('edit')}<EditorButton icon />{/if}{#if imageActionOn('compare')}<CompareButton icon />{/if}</div>
             {/if}
             {#if !cur && !showPreview}
                 <EmptyState icon={LImage} title="Ready to generate" message="Select a model in the Models tab below, write a prompt and press Generate.">

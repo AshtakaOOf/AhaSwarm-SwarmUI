@@ -18,7 +18,7 @@
     import { gen } from '../../lib/state/gen.svelte';
     import { ui } from '../../lib/state/ui.svelte';
     import { confirmAndDelete, deleteImage, toggleStar } from '../../lib/state/actions';
-    import { imageMenuItems } from '../../lib/state/imageMenu';
+    import { compactMenuItems, imageActionOn, imageMenuItems } from '../../lib/state/imageMenu';
     import { compare } from '../../lib/state/compare.svelte';
     import LImages from '@lucide/svelte/icons/images';
     import { userSettings } from '../../lib/state/usersettings.svelte';
@@ -306,8 +306,8 @@
         );
     }
 
-    const canStar = hasPermission('user_star_images');
-    const canDelete = hasPermission('user_delete_image');
+    const canStar = $derived(hasPermission('user_star_images') && imageActionOn('star'));
+    const canDelete = $derived(hasPermission('user_delete_image') && imageActionOn('delete'));
     const isStarredFile = (f: HistoryFile) => {
         try {
             return !!JSON.parse(f.metadata ?? '{}')?.is_starred;
@@ -335,11 +335,11 @@
         }
         load();
     }
-    const bulkItems = $derived<MenuItem[]>([
+    const bulkItems = $derived<MenuItem[]>(compactMenuItems([
         { label: 'Select All', onselect: () => (selected = new Set((infinite ? files : files.slice(0, limit)).map(f => f.src))) },
         { label: 'Clear Selection', disabled: !selected.size, onselect: () => (selected = new Set()) },
         { separator: true },
-        { label: 'Compare', icon: LImages, title: 'Compare 2 images or 2 videos', disabled: !canCompare, onselect: startCompare },
+        ...(imageActionOn('compare') ? [{ label: 'Compare', icon: LImages, title: 'Compare 2 images or 2 videos', disabled: !canCompare, onselect: startCompare }] : []),
         ...(canStar ? [
             { separator: true },
             { label: 'Enable Starred', icon: LStar, disabled: !selected.size, title: 'Marks all selected images as starred if they are not already', onselect: () => bulkStar(true) },
@@ -349,7 +349,7 @@
             { separator: true },
             { label: 'Delete', icon: LTrash2, danger: true, disabled: !selected.size, title: 'Deletes the selected images from the server', onselect: () => bulkDelete() },
         ] : []),
-    ]);
+    ]));
 
     let ctxMenu: ReturnType<typeof Menu> | undefined = $state();
     let ctxFile = $state<HistoryFile | null>(null);

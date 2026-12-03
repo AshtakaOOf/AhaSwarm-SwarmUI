@@ -5,7 +5,7 @@
     import { presetState } from '../../lib/state/presets.svelte';
     import { getSessionInfo, swarmRoot } from '../../lib/api/client';
     import { prehashPassword } from '../../lib/util/password';
-    import { Button, ColorSwatches, FormRow, Grid, Icon, Modal, SegmentedControl, Dropdown, EmptyState, Field, InfoButton, KeyValueList, ParamGroup, SearchGroup, SearchItem, SearchScope, SettingsSearch, Tabs, TextInput, Toggle, provideSearch, THEMES, setTheme, themeAccentOptions, themeLabel, type ContrastMode } from '../ui';
+    import { Button, ColorSwatches, FormRow, Grid, Icon, Modal, Menu, SegmentedControl, Dropdown, EmptyState, Field, InfoButton, KeyValueList, ParamGroup, SearchGroup, SearchItem, SearchScope, SettingsSearch, Tabs, TextInput, Toggle, provideSearch, THEMES, setTheme, themeAccentOptions, themeLabel, type ContrastMode } from '../ui';
     import LSearchX from '@lucide/svelte/icons/search-x';
     import { api, hasPermission } from '../../lib/api/swarm';
     import { userSettings } from '../../lib/state/usersettings.svelte';
@@ -21,8 +21,10 @@
     import LUser from '@lucide/svelte/icons/user';
     import LKey from '@lucide/svelte/icons/key';
     import LInfo from '@lucide/svelte/icons/info';
+    import { IMAGE_ACTIONS, imageActionOn, imageActionsSummary, toggleImageAction } from '../../lib/state/imageMenu';
     import { subPages } from '../../lib/nav';
     import { pwa, install } from '../../lib/pwa.svelte';
+    import LChevronDown from '@lucide/svelte/icons/chevron-down';
     import LDownload from '@lucide/svelte/icons/download';
     import LExternalLink from '@lucide/svelte/icons/external-link';
     import LBug from '@lucide/svelte/icons/bug';
@@ -35,6 +37,12 @@
 
     const session = getSessionInfo();
     function save() { ui.saveSettings(); }
+    const imageActionItems = $derived(IMAGE_ACTIONS.map(a => ({
+        label: a.label,
+        checked: imageActionOn(a.id),
+        onselect: () => { toggleImageAction(a.id); save(); },
+    })));
+    const imageActionSummary = $derived(imageActionsSummary());
     const search = provideSearch(new SearchScope());
     const CONTRAST_OPTIONS = [{ value: 'auto', label: 'Auto' }, { value: 'on', label: 'On' }, { value: 'off', label: 'Off' }];
     const THEME_OPTIONS = THEMES.map(t => ({ value: t.id, label: themeLabel(t) }));
@@ -98,11 +106,12 @@
             <SearchItem text="Ctrl+Enter in the prompt generates keyboard shortcut"><Toggle label="Ctrl+Enter in the prompt generates" bind:checked={ui.settings.ctrlEnterGenerates} onchange={save} /></SearchItem>
             <SearchItem text={THEME_SEARCH}><div class="w"><Dropdown label="Theme" options={THEME_OPTIONS} bind:value={ui.settings.theme} onchange={save} /></div></SearchItem>
             <SearchItem text="Accent colour color primary highlight swatch custom"><Field label="Accent colour"><ColorSwatches label="Accent colour" options={accentOptions} recent={ui.settings.lastCustomAccent} value={ui.settings.accents[ui.settings.theme] ?? ''} onchange={setAccentChoice} /></Field></SearchItem>
+            <SearchItem text="High contrast borders accessibility theme auto system forced colors"><Field label="High contrast"><SegmentedControl label="High contrast" value={ui.settings.contrast} onchange={(v: string) => { ui.settings.contrast = v as ContrastMode; save(); }} options={CONTRAST_OPTIONS} /></Field></SearchItem>
             <SearchItem text="Hide Classic UI button navbar top bar link"><Toggle label="Hide the Classic UI button" bind:checked={ui.settings.hideClassicButton} onchange={save} /></SearchItem>
             <SearchItem text="Hide title in the navbar brand name AhaSwarm top bar"><Toggle label="Hide the title in the navbar" bind:checked={ui.settings.hideTitle} onchange={save} /></SearchItem>
             <SearchItem text="Hide folder depth History Models browser levels"><span class="depth-toggle"><Toggle label="Hide folder depth" bind:checked={ui.settings.hideFolderDepth} onchange={save} /><InfoButton label="Hide folder depth" text="How many folder levels deep the browser lists items from the selected folder. When this is on, the depth control is hidden and the maximum depth is used." /></span></SearchItem>
             <SearchItem text="Keep tab from being suspended freeze discard background generation Memory Saver"><span class="depth-toggle"><Toggle label="Keep this tab from being suspended" bind:checked={ui.settings.keepTabAwake} onchange={save} /><InfoButton label="Keep this tab from being suspended" text="Helps Chrome keep this tab running in the background so generations can keep updating. May use more battery, and Safari on iOS can still suspend it." /></span></SearchItem>
-            <SearchItem text="High contrast borders accessibility theme auto system forced colors"><Field label="High contrast"><SegmentedControl label="High contrast" value={ui.settings.contrast} onchange={(v: string) => { ui.settings.contrast = v as ContrastMode; save(); }} options={CONTRAST_OPTIONS} /></Field></SearchItem>
+            <SearchItem text="Image actions buttons menu toggle show hide {IMAGE_ACTIONS.map(a => a.label).join(' ')}"><div class="w act-menu"><Field label="Image actions"><Menu items={imageActionItems} label="Image actions" stayOpen>{#snippet trigger(p)}<button {...p} type="button" class="ctl w-full min-w-0 justify-between"><span class="min-w-0 truncate">{#each imageActionSummary as part}<span class:text-ink-3={part.dim}>{part.text}</span>{/each}</span><Icon icon={LChevronDown} class="text-ink-3" /></button>{/snippet}</Menu></Field></div></SearchItem>
             <SearchItem text="Browser card and thumbnail images fit fill contain cover"><div class="w"><Dropdown label="Browser card and thumbnail images" options={[{ value: 'contain', label: 'Fit (contain)' }, { value: 'cover', label: 'Fill (cover)' }]} bind:value={ui.settings.browserFit} onchange={save} /></div></SearchItem>
             <SearchItem text="Current image fit fill contain cover"><div class="w"><Dropdown label="Current image fit" options={[{ value: 'contain', label: 'Fit (contain)' }, { value: 'cover', label: 'Fill (cover)' }]} bind:value={ui.settings.imageFit} onchange={save} /></div></SearchItem>
             <SearchItem text="Current image buttons actions position overlay above metadata"><div class="w"><Dropdown label="Current image buttons" options={[{ value: 'overlay', label: 'On the image' }, { value: 'above-metadata', label: 'Above the metadata' }]} bind:value={ui.settings.imageActions} onchange={save} /></div></SearchItem>
@@ -184,6 +193,7 @@
 <style>
     .form { display: flex; flex-direction: column; gap: var(--space-2); }
     .w { max-width: 360px; }
+    .act-menu :global(span.inline-flex) { width: 100%; }
     .about { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
     .depth-toggle { display: inline-flex; align-items: center; gap: var(--space-1); }
     .settings-tabs { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
