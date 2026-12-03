@@ -58,7 +58,7 @@ export { default as LogViewer } from './LogViewer.svelte';
 export { default as CodeBlock } from './CodeBlock.svelte';
 export { default as Drawer } from './Drawer.svelte';
 export { default as Breadcrumb } from './Breadcrumb.svelte';
-export { copyText, fitNumber, portal, rangeSelect, multiSelect, caretRect, longPress, placePopover, pointRect, type RectLike } from './util';
+export { copyText, fitNumber, portal, rangeSelect, multiSelect, caretRect, longPress, placePopover, pointRect, autosizeTextarea, type RectLike } from './util';
 export { default as Splitter } from './Splitter.svelte';
 export { default as SplitHandle } from './SplitHandle.svelte';
 export { default as Menu } from './Menu.svelte';

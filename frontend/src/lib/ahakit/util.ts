@@ -253,3 +253,45 @@ export function setAccent(hex: string | null | undefined) {
     if (t) st.setProperty(k, t[k]); else st.removeProperty(k);
   }
 }
+
+export function autosizeTextarea(el: HTMLTextAreaElement, opts?: { maxRows?: number; grow?: boolean }): { fit: () => void; destroy: () => void } {
+  let width = 0;
+  const fit = () => {
+    if (!el.isConnected) return;
+    const cs = getComputedStyle(el);
+    const lh = parseFloat(cs.lineHeight) || 18;
+    const border = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+    const extra = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + border;
+    const max = (opts?.maxRows ?? 12) * lh + extra;
+    const min = (Number(el.rows) || 1) * lh + extra;
+    const prev = el.offsetHeight;
+    const top = el.scrollTop;
+    el.style.height = 'auto';
+    const h = el.scrollHeight + border;
+    let next = Math.max(min, Math.min(h, max));
+    if (opts?.grow) next = Math.max(next, prev);
+    el.style.height = `${next}px`;
+    const ov = h > next + 1 ? 'auto' : opts?.grow ? '' : 'hidden';
+    if (ov) el.style.overflowY = ov;
+    else el.style.removeProperty('overflow-y');
+    el.scrollTop = top;
+  };
+  el.addEventListener('input', fit);
+  const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(([e]) => {
+    if (e.contentRect.width !== width) (width = e.contentRect.width), fit();
+  }) : null;
+  ro?.observe(el);
+  const onVis = () => { if (document.visibilityState === 'visible') fit(); };
+  document.addEventListener('visibilitychange', onVis);
+  fit();
+  requestAnimationFrame(fit);
+  document.fonts?.ready.then(() => { if (el.isConnected) fit(); });
+  return {
+    fit,
+    destroy() {
+      el.removeEventListener('input', fit);
+      ro?.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
+    },
+  };
+}

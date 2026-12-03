@@ -144,28 +144,6 @@
 
     const boxEl = (key: string) => document.getElementById(key === 'prompt' ? 'prompt-pos' : 'prompt-neg') as HTMLTextAreaElement | null;
 
-    // manually sized prompt boxes: grow to fit inserted text (e.g. Reuse Parameters), never shrink
-    function growToFit(key: string) {
-        const el = boxEl(key);
-        if (!el) {
-            return;
-        }
-        const cs = getComputedStyle(el);
-        const lh = parseFloat(cs.lineHeight) || 19;
-        const border = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
-        const max = 6 * lh + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + border;
-        if (el.scrollHeight > el.clientHeight + 1 && el.clientHeight < max) {
-            el.style.height = `${Math.min(el.scrollHeight + border, max)}px`;
-        }
-    }
-    $effect(() => {
-        void paramState.values['prompt'];
-        void paramState.values['negativeprompt'];
-        void promptDock.negOpen;
-        growToFit('prompt');
-        growToFit('negativeprompt');
-    });
-
     // edit through the field so ctrl+z and ctrl+shift+z still work
     async function writeField(key: string, el: HTMLTextAreaElement, next: string, selStart: number, selEnd: number) {
         const prev = el.value;
@@ -365,7 +343,7 @@
         {/if}
         <input bind:this={fileInput} type="file" accept={acceptKind} multiple hidden onchange={(e) => { addFiles([...(e.currentTarget.files ?? [])]); e.currentTarget.value = ''; }} />
         <div class="anchor" bind:this={posAnchor}>
-            <Textarea id="prompt-pos" aria-label="Prompt" rows={2} autosize={false} class="pr-14"
+            <Textarea id="prompt-pos" aria-label="Prompt" rows={2} autosize grow maxRows={6} class="pr-14"
                 placeholder="Type your prompt here… (Ctrl/⌘+Enter generates; drag/paste an image for Image Prompting)"
                 value={`${paramState.values['prompt'] ?? ''}`} oninput={(v: string) => oninputFor('prompt', v)} onkeydown={(e: KeyboardEvent) => keydown('prompt', e)}
                 onclick={() => refreshSuggestions('prompt')} />
@@ -379,7 +357,7 @@
                         <span>Negative prompt</span>
                     </button>
                     {#if promptDock.negOpen}
-                        <Textarea id="prompt-neg" aria-label="Negative prompt" rows={1} autosize={false} class="pr-14"
+                        <Textarea id="prompt-neg" aria-label="Negative prompt" rows={1} autosize grow maxRows={6} class="pr-14"
                             placeholder="Optionally, type a negative prompt here…"
                             value={`${paramState.values['negativeprompt'] ?? ''}`} oninput={(v: string) => oninputFor('negativeprompt', v)} onkeydown={(e: KeyboardEvent) => keydown('negativeprompt', e)}
                             onclick={() => refreshSuggestions('negativeprompt')} />
