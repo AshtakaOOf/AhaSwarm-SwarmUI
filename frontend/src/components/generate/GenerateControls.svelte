@@ -1,17 +1,21 @@
 <script lang="ts">
-    import LStopG from '@lucide/svelte/icons/circle-stop';
+    import LChevronDown from '@lucide/svelte/icons/chevron-down';
     import LX from '@lucide/svelte/icons/x';
     import { gen } from '../../lib/state/gen.svelte';
     import { paramState } from '../../lib/state/params.svelte';
     import { toolState } from '../../lib/state/tools.svelte';
     import { hasPermission } from '../../lib/api/swarm';
-    import { Button, IconButton, SplitButton, type MenuItem } from '../ui';
+    import { Button, ButtonGroup, Menu, type MenuItem } from '../ui';
 
     let { block = false }: { block?: boolean } = $props();
     const queued = $derived(gen.running.length);
     const pct = $derived(gen.progress ? Math.round(gen.progress.overall * 100) : 0);
     const toolLabel = $derived(toolState.runnable === 'grid' ? 'Generate Grid' : toolState.runnable === 'batch' ? 'Run Batch' : 'Generate');
+    const stopping = $derived(gen.forever ? 'forever' : gen.previews ? 'previews' : null);
+    const label = $derived(stopping === 'forever' ? 'Stop Forever' : stopping === 'previews' ? 'Stop Previews' : queued ? `${queued} · ${pct}%` : toolLabel);
+    const tone = $derived(stopping ? 'danger' as const : 'primary' as const);
     let genMenuOpen = $state(false);
+    let menu: ReturnType<typeof Menu> | undefined = $state();
     const canGenerate = hasPermission('basic_image_generation');
     const genItems = $derived<MenuItem[]>(canGenerate ? [
         { label: 'Generate Forever', checked: gen.forever, title: 'Keep generating until stopped', onselect: () => gen.setForever(!gen.forever) },
@@ -24,29 +28,41 @@
         { label: 'Interrupt Current Session', icon: LX, danger: true, disabled: !queued, onselect: () => gen.interrupt() },
         { label: 'Interrupt All Sessions', icon: LX, danger: true, title: 'Interrupt generations from all your sessions', onselect: () => gen.interrupt(true) },
     ]);
+
+    function onMain(e: MouseEvent) {
+        if (stopping === 'forever') { gen.setForever(false); return; }
+        if (stopping === 'previews') { gen.setPreviews(false); return; }
+        const go = () => (toolState.runnable ? toolState.run() : gen.generate());
+        if (e.altKey) { void gen.interrupt().then(go); } else { go(); }
+    }
 </script>
 
 <div class="gc" class:block role="group" aria-label="Generate controls">
-    {#if gen.forever}<Button variant="danger" icon={LStopG} onclick={() => gen.setForever(false)}>Stop Forever</Button>{/if}
-    {#if gen.previews}<Button variant="danger" icon={LStopG} onclick={() => gen.setPreviews(false)}>Stop Previews</Button>{/if}
-    <IconButton variant="danger" class="int-btn" icon={LX} label="Interrupt" disabled={!queued} onclick={() => gen.interrupt()} />
-    {#if canGenerate}
-    <SplitButton variant="primary" class="gen-btn" block items={genItems} menuLabel="Generate options" contextMenu bind:open={genMenuOpen}
-        onclick={(e: MouseEvent) => {
-            const go = () => (toolState.runnable ? toolState.run() : gen.generate());
-            if (e.altKey) { void gen.interrupt().then(go); } else { go(); }
-        }} disabled={!paramState.loaded}>
-        <span class="tabular-nums">{queued ? `${toolLabel} - ${queued} running - ${pct}%` : toolLabel}</span>
-    </SplitButton>
-    {/if}
+    <div class="btn">
+        <ButtonGroup label="Generate">
+            <Button variant="danger" icon={LX} iconOnly class="int-btn" aria-label="Interrupt" title="Interrupt" disabled={!queued} onclick={() => gen.interrupt()} />
+            {#if canGenerate}
+                <Button variant={tone} class="gen-btn" disabled={!stopping && !paramState.loaded}
+                    oncontextmenu={(e: MouseEvent) => { e.preventDefault(); menu?.openAt(e.clientX, e.clientY); }}
+                    onclick={onMain}>
+                    <span class="tabular-nums">{label}</span>
+                </Button>
+            {/if}
+            <Menu bind:this={menu} items={genItems} label="Generate options" bind:open={genMenuOpen}>
+                {#snippet trigger(p)}<Button {...p} variant={canGenerate ? tone : 'danger'} iconOnly class="chev" aria-label="Generate options"><LChevronDown size={15} aria-hidden="true" /></Button>{/snippet}
+            </Menu>
+        </ButtonGroup>
+    </div>
 </div>
 
 <style>
-    .gc { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+    .gc { display: flex; align-items: center; min-width: 0; }
+    .btn { display: inline-flex; min-width: 0; }
+    .btn :global(.ui-group-btns) { gap: 0; }
+    .btn :global(.ui-group-btns > :not(:last-child)) { margin-right: 1px; }
+    .btn :global(.chev) { width: var(--spacing-ctl-dense); min-width: var(--spacing-ctl-dense); max-width: var(--spacing-ctl-dense); flex: none; aspect-ratio: auto; padding: 0; display: grid; place-items: center; line-height: 0; }
     .gc :global(.gen-btn) { min-width: 120px; }
-    .block { flex: 1; }
-    .gc:not(.block) :global(.ui-split) { flex: none; }
-    .block :global(.ui-split) { flex: 1; }
+    .block, .block .btn, .block .btn :global(.ui-group-btns), .block .btn :global(.gen-btn) { flex: 1; }
     .gc :global(.int-btn:disabled),
     .gc :global(.int-btn[aria-disabled='true']) { opacity: 1; }
     .gc :global(.int-btn:disabled > *),

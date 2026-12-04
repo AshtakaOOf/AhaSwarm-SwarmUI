@@ -211,9 +211,8 @@
     .loras { flex: 1 1 140px; min-width: 0; }
     .gen { flex: none; display: flex; align-items: stretch; padding: var(--space-1) var(--space-2) var(--space-1) 0; }
     .gen :global(.gc) { height: 100%; }
-    .gen :global(.ui-split), .gen :global(.ui-split .ui-group-btns), .gen :global(.ui-split .ctl) { height: 100%; }
-    .gen :global(.gc > .ctl) { height: 100%; }
-    .gen :global(.gc > .int-btn) { width: auto; aspect-ratio: 1; }
+    .gen :global(.gc .btn), .gen :global(.gc .ui-group-btns), .gen :global(.gc .ctl) { height: 100%; }
+    .gen :global(.gc .int-btn) { width: auto; aspect-ratio: 1; }
     .tabs { padding: 0 var(--space-2) var(--space-1); }
     .content { flex: 1; min-height: 0; min-width: 0; overflow: hidden; overscroll-behavior-x: none; position: relative; }
     .hold { height: 100%; min-height: 0; min-width: 0; overflow: hidden; }
@@ -234,11 +233,10 @@
         .gen-row > :global(.inline-flex) > :global(.menu-btn) { flex: none; max-width: 130px; }
         .gen-row .gen { flex: 1; min-width: 0; align-items: stretch; align-self: auto; padding: 0; }
         .gen-row :global(.gc),
-        .gen-row :global(.ui-split),
-        .gen-row :global(.ui-split .ui-group-btns),
-        .gen-row :global(.ui-split .ctl),
-        .gen-row :global(.gc > .ctl) { height: var(--size-control); }
+        .gen-row :global(.gc .btn),
+        .gen-row :global(.gc .ui-group-btns),
+        .gen-row :global(.gc .ctl) { height: var(--size-control); }
         .gen-row :global(.gc.block),
-        .gen-row :global(.gc.block .ui-split) { flex: 1; width: 100%; min-width: 0; }
+        .gen-row :global(.gc.block .btn) { flex: 1; width: 100%; min-width: 0; }
     }
 </style>
