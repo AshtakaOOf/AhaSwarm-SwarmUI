@@ -206,7 +206,7 @@ class UiState {
     historyPath = $state<string | null>(null);
     historyFilter = $state<string | null>(null);
     confirmReq = $state<{ title: string; message: string; confirmLabel: string; danger: boolean; size: 'sm' | 'md'; resolve: (ok: boolean) => void } | null>(null);
-    // Promise-based confirm modal (AhaKit Modal), used instead of window.confirm for server/admin actions
+    // Promise-based confirm modal (AhaKit ConfirmDialog), used instead of window.confirm
     ask(title: string, message: string, opts: { confirmLabel?: string; danger?: boolean; size?: 'sm' | 'md' } = {}): Promise<boolean> {
         this.confirmReq?.resolve(false);
         return new Promise(resolve => {

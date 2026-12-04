@@ -13,7 +13,7 @@ other developers.
 - **Native `title` tooltips only on icon-only buttons** (and the param-ID hovers in metadata). Not on text buttons, cards or rows.
 - **Hover effects only on clickable things.** No hover shadows or highlights on static content.
 - **Popups over side panels.** Details, editors and confirmations open in a Modal or Popover, not a tiny panel at the side.
-- **Confirm destructive actions** with `ui.ask()` (AhaKit ConfirmDialog), not `window.confirm`, for new code.
+- **Confirm destructive actions** with `ui.ask()` (AhaKit ConfirmDialog), not `window.confirm`.
 - **Async actions give feedback.** Server actions show a pending state and a result toast; AhaKit `Button` does this
   when `onclick` returns a promise.
 - **Stable layout.** Cards keep their width when opened, skeletons match the real layout, nothing jumps on load.

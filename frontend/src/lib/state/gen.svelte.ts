@@ -452,7 +452,7 @@ class GenState {
         this.lastPreviewParams = null;
         if (on && !presetState.get('Preview')) {
             const lcm = (paramState.byId['loras']?.values ?? []).find(m => m.toLowerCase().includes('sdxl_lcm'));
-            if (lcm && confirm(`Generate Previews uses a preset named "Preview", which you don't have.\nYou have a LoRA named "${lcm}" - create an LCM Preview preset from it?`)) {
+            if (lcm && await ui.ask('Create an LCM Preview preset?', `Generate Previews uses a preset named "Preview", which you don't have.\nYou have a LoRA named "${lcm}" - create an LCM Preview preset from it?`, { confirmLabel: 'Create', danger: false })) {
                 try {
                     await api.addNewPreset('Preview', '(Auto-generated) LCM Preview Preset, used when "Generate Previews" is clicked',
                         { loras: lcm, loraweights: '1', steps: 4, cfgscale: 1, sampler: 'lcm', scheduler: 'normal' });
@@ -463,7 +463,7 @@ class GenState {
                     return;
                 }
             }
-            else if (!confirm('Generate Previews works best with a preset named "Preview" (eg an LCM or Turbo setup), which you don\'t have.\nGenerate previews with your current parameters anyway?')) {
+            else if (!(await ui.ask('Generate previews without a Preview preset?', 'Generate Previews works best with a preset named "Preview" (eg an LCM or Turbo setup), which you don\'t have.\nGenerate previews with your current parameters anyway?', { confirmLabel: 'Generate anyway', danger: false }))) {
                 return;
             }
         }

@@ -127,7 +127,7 @@ export function browseModelHistory(subtype: string, modelName: string): void {
 
 export async function confirmAndDelete(src: string, shift = false): Promise<boolean> {
     const ask = `${userSettings.get('ui.checkifsurebeforedelete', true)}` !== 'false';
-    if (!shift && ask && !confirm('Are you sure you want to delete this image?\nHold shift to bypass.')) {
+    if (!shift && ask && !(await ui.ask('Delete this image?', 'Hold shift to bypass.', { confirmLabel: 'Delete' }))) {
         return false;
     }
     const behavior = `${userSettings.get('ui.deleteimagebehavior', 'next')}`;

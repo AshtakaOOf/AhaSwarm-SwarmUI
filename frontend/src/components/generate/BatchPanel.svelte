@@ -99,7 +99,7 @@
     async function bulkDelete(e?: KeyboardEvent | MouseEvent) {
         const n = selOuts.length;
         const ask = `${userSettings.get('ui.checkifsurebeforedelete', true)}` !== 'false';
-        if (ask && !(e && 'shiftKey' in e && e.shiftKey) && !confirm(`Are you sure you want to delete ${n} image${n === 1 ? '' : 's'}?`)) {
+        if (ask && !(e && 'shiftKey' in e && e.shiftKey) && !(await ui.ask(`Delete ${n} image${n === 1 ? '' : 's'}?`, 'Hold shift to bypass.', { confirmLabel: 'Delete' }))) {
             return;
         }
         for (const o of selOuts) {

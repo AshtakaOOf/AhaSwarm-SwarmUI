@@ -135,7 +135,7 @@
     }
 
     async function del(p: Preset) {
-        if (!confirm(`Delete preset "${p.title}"?`)) {
+        if (!(await ui.ask(`Delete preset "${p.title}"?`, 'This cannot be undone.', { confirmLabel: 'Delete' }))) {
             return;
         }
         try {
