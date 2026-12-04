@@ -181,6 +181,12 @@
   caret-color: var(--color-ring);
 }
 :root[data-theme="oreui"] .ui-num { padding-top: 2px; }
+:root[data-theme="oreui"] .ui-num.xs {
+  padding-top: 0;
+  background-color: #313233;
+  box-shadow: var(--edge-field);
+}
+:root[data-theme="oreui"] .ui-num.xs .steps { background: transparent; }
 
 /* switch: both halves always show (accent with an on bar, gray with an off ring), the slab covers one of them */
 :root[data-theme="oreui"] .ui-toggle .track {
@@ -202,12 +208,12 @@
 :root[data-theme="oreui"] .ui-toggle .track::before {
   left: 9px;
   right: auto;
-  bottom: auto;
+  top: 0;
+  bottom: 0;
   width: 2px;
   height: 8px;
   aspect-ratio: auto;
   margin-block: auto;
-  top: 0;
   transform: none;
   background: var(--color-on-accent);
 }
@@ -218,7 +224,7 @@
   left: auto;
   right: 7px;
   top: 0;
-  bottom: auto;
+  bottom: 0;
   width: 8px;
   height: 8px;
   aspect-ratio: auto;

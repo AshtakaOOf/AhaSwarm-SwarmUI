@@ -154,3 +154,5 @@
   --color-ok-icon: #97d997;
   --color-link: #d5ca81;
 }
+
+:root[data-theme="vgui2"] :is(.ctl-strong, .ctl-danger):disabled { box-shadow: var(--edge-control); }
