@@ -2,7 +2,7 @@
   import Field from './Field.svelte';
   import ChevronUp from '@lucide/svelte/icons/chevron-up';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
-  import { fitNumber, uid } from './util';
+  import { clamp, stepValue, tidyNumber, uid } from './util';
 
   type Props = {
     value?: number;
@@ -54,16 +54,18 @@
   const atMin = $derived(Number.isFinite(value) && value <= min);
   const atMax = $derived(Number.isFinite(value) && value >= max);
 
+  const show = (v: number) => (Number.isFinite(v) ? String(tidyNumber(v)) : '');
   $effect(() => {
     const v = value;
-    if (!editing) text = Number.isFinite(v) ? String(v) : '';
+    if (!editing) text = show(v);
   });
 
-  function set(v: number, commit: boolean) {
-    const n = fitNumber(v, step, min, max);
+  // snap=false keeps a typed value (classic number input); snap=true matches classic wheel/step
+  function set(v: number, commit: boolean, snap = false) {
+    const n = snap ? stepValue(v, step || 0, min, max) : tidyNumber(clamp(v, min, max));
     const changed = n !== value;
     value = n;
-    text = String(n);
+    text = show(n);
     if (changed) oninput?.(n);
     if (commit) onchange?.(n);
   }
@@ -75,10 +77,10 @@
   function commit() {
     editing = false;
     const v = parseFloat(text.replace(',', '.'));
-    set(Number.isFinite(v) ? v : value, true);
+    set(Number.isFinite(v) ? v : value, true, false);
   }
   function bump(dir: number, big: boolean, commit = true) {
-    set((Number.isFinite(value) ? value : 0) + dir * (step || 1) * (big ? 10 : 1), commit);
+    set((Number.isFinite(value) ? value : 0) + dir * (step || 1) * (big ? 10 : 1), commit, true);
   }
   function reset() {
     if (defaultValue !== undefined && !disabled) set(defaultValue, true);
@@ -90,7 +92,7 @@
     else if (k === 'Home' && isFinite(min)) set(min, true);
     else if (k === 'End' && isFinite(max)) set(max, true);
     else if (k === 'Enter') commit();
-    else if (k === 'Escape') (editing = false), (text = String(value));
+    else if (k === 'Escape') (editing = false), (text = show(value));
     else return;
     e.preventDefault();
   }
@@ -131,7 +133,7 @@
       const d = Math.round((m.clientX - sx) / 4);
       if (!d && !moved) return;
       moved = true;
-      set(sv + d * (step || 1) * (m.shiftKey ? 10 : 1), false);
+      set(sv + d * (step || 1) * (m.shiftKey ? 10 : 1), false, true);
     };
     const end = () => {
       t.removeEventListener('pointermove', mv);
@@ -161,7 +163,7 @@
       const fine = m.altKey || m.ctrlKey || m.metaKey;
       acc += ((m.clientX - lx) - (m.clientY - ly)) / (fine ? 10 : 1);
       lx = m.clientX; ly = m.clientY;
-      set(v0 + Math.round(acc / 4) * (step || 1) * (m.shiftKey ? 10 : 1), false);
+      set(v0 + Math.round(acc / 4) * (step || 1) * (m.shiftKey ? 10 : 1), false, true);
     };
     const key = (k: KeyboardEvent) => { if (k.key === 'Escape' && active) { k.preventDefault(); set(v0, false); end(null, true); } };
     const end = (u: PointerEvent | null, cancel = false) => {

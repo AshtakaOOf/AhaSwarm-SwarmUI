@@ -22,6 +22,19 @@ export function fitNumber(v: number, step = 0, min = -Infinity, max = Infinity) 
   return clamp(step ? snap(v, step, isFinite(min) ? min : 0) : v, min, max);
 }
 
+// classic SwarmUI util.js formatNumberClean: drop ieee754 residue without snapping to a step
+export function tidyNumber(v: number) {
+  if (!Number.isFinite(v)) return v;
+  return +v.toFixed(10);
+}
+
+// classic SwarmUI ui_improvements.js updateVal / util.js roundToStrAuto (nudge by step, then clean)
+export function stepValue(v: number, step: number, min = -Infinity, max = Infinity) {
+  const n = clamp(v, min, max);
+  if (!step) return tidyNumber(n);
+  return tidyNumber(Math.round(n / step) * step);
+}
+
 export async function copyText(text: string) {
   try {
     await navigator.clipboard.writeText(text);
