@@ -19,7 +19,8 @@
     import { ui } from '../../lib/state/ui.svelte';
     import { presetState } from '../../lib/state/presets.svelte';
     import LCheckP from '@lucide/svelte/icons/check';
-    import { Badge, Button, Dropdown, EmptyState, FileInput, IconButton, Modal, SegmentedControl, VirtualGrid, TextInput, Textarea, Toggle, copyText, type KeyValue } from '../ui';
+    import LChevronDown from '@lucide/svelte/icons/chevron-down';
+    import { Badge, Button, Dropdown, EmptyState, FileInput, Icon, IconButton, Modal, SegmentedControl, VirtualGrid, TextInput, Textarea, Toggle, Menu, copyText, type KeyValue, type MenuItem } from '../ui';
     import { formatOptions, coerceFormat, formatClass, labelFit, formatLayout, isListFormat, loadFormat, saveFormat } from '../../lib/util/browserFormat';
     import BrowserCard from '../browser/BrowserCard.svelte';
     import BrowserSkeleton from '../browser/BrowserSkeleton.svelte';
@@ -75,6 +76,14 @@
     function directApply(p: Preset) {
         const n = presetState.applyOne(p);
         ui.toast(`Applied preset "${p.title}" (${n} params).`, 'success');
+    }
+
+    function manageItems(p: Preset): MenuItem[] {
+        return [
+            { label: 'Duplicate', icon: LCopyPlus, onselect: () => duplicate(p) },
+            { label: 'Edit', icon: LPencilP, onselect: () => openCreate(p) },
+            { label: 'Delete', icon: LTrashP, danger: true, onselect: () => del(p) },
+        ];
     }
 
     function openCreate(p: Preset | null = null) {
@@ -348,27 +357,25 @@
                         {#snippet actions()}
                             {#if viewFormat === 'Small Cards'}
                                 <IconButton variant="default" icon={LCheckP} label="Direct apply {p.title}" onclick={() => directApply(p)} />
-                                {#if canManage}
-                                    <IconButton variant="default" icon={LCopyPlus} label="Duplicate {p.title}" onclick={() => duplicate(p)} />
-                                    <IconButton variant="default" icon={LPencilP} label="Edit {p.title}" onclick={() => openCreate(p)} />
-                                    <IconButton variant="danger" icon={LTrashP} label="Delete {p.title}" onclick={() => del(p)} />
-                                {/if}
                             {:else}
                                 <Button icon={LCheckP} onclick={() => directApply(p)}>Direct Apply</Button>
-                                {#if canManage}
-                                    <Button icon={LCopyPlus} onclick={() => duplicate(p)}>Duplicate</Button>
-                                    <Button icon={LPencilP} onclick={() => openCreate(p)}>Edit</Button>
-                                    <Button variant="danger" icon={LTrashP} onclick={() => del(p)}>Delete</Button>
-                                {/if}
+                            {/if}
+                            {#if canManage}
+                                <Menu items={manageItems(p)} label="Actions for {p.title}">
+                                    {#snippet trigger(t)}
+                                        {#if viewFormat === 'Small Cards'}<IconButton {...t} variant="default" icon={LChevronDown} label="More actions for {p.title}" />
+                                        {:else}<Button {...t}>More <Icon icon={LChevronDown} /></Button>{/if}
+                                    {/snippet}
+                                </Menu>
                             {/if}
                         {/snippet}
                         {#snippet overlay()}
                             {#if !isCards}
                                 <IconButton icon={LCheckP} label="Direct apply {p.title}" onclick={() => directApply(p)} />
                                 {#if canManage}
-                                    <IconButton icon={LCopyPlus} label="Duplicate {p.title}" onclick={() => duplicate(p)} />
-                                    <IconButton icon={LPencilP} label="Edit {p.title}" onclick={() => openCreate(p)} />
-                                    <IconButton icon={LTrashP} variant="danger" label="Delete {p.title}" onclick={() => del(p)} />
+                                    <Menu items={manageItems(p)} label="Actions for {p.title}">
+                                        {#snippet trigger(t)}<IconButton {...t} icon={LChevronDown} label="More actions for {p.title}" />{/snippet}
+                                    </Menu>
                                 {/if}
                             {/if}
                         {/snippet}

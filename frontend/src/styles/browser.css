@@ -74,7 +74,7 @@
   font-size: var(--font-size-label); line-height: 16px; color: var(--color-ink-2); margin-top: var(--space-1); }
 .bf-cards .fname { display: none; }
 .bf .info { position: absolute; top: var(--space-1); right: var(--space-1); z-index: 4; display: flex; gap: 2px; opacity: 0; transition: opacity 100ms; }
-.bf .tile:hover .info, .bf .tile:focus-within .info, .bf .tile:has([aria-pressed="true"]) .info { opacity: 1; }
+.bf .tile:hover .info, .bf .tile:focus-within .info, .bf .tile:has([aria-pressed="true"]) .info, .bf .tile:has([aria-expanded="true"]) .info { opacity: 1; }
 @media (pointer: coarse) { .bf .info { opacity: 1; } }
 .bf .info .ctl { background: var(--color-float-btn); color: var(--color-ink); box-shadow: var(--shadow-float); }
 .bf .info .ctl:hover:not(:active), .bf .info .ctl:focus-visible:not(:active) { background: var(--color-float-btn-hover); }
