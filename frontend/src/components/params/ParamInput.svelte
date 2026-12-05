@@ -109,7 +109,7 @@
 <div class="param" class:stack class:bool={param.type === 'boolean'} class:off={param.toggleable && !st.toggles[param.id]} data-param={param.id}
     onclick={rowClick}
     onfocusin={(e: FocusEvent) => { if (param.toggleable && !st.toggles[param.id] && !(e.target as HTMLElement).closest('.label, .enable')) { st.toggles[param.id] = true; } }}>
-    <div class="label" role="group" oncontextmenu={(e: MouseEvent) => { e.preventDefault(); infoOpen = true; }}>
+    <div class="label" class:changed={changed && !store} role="group" oncontextmenu={(e: MouseEvent) => { e.preventDefault(); infoOpen = true; }}>
         <Field label={param.name} forId={id}>{#snippet children()}{/snippet}</Field>
         <InfoButton bind:open={infoOpen} label={param.name} text={plainDesc} copyId={param.id} resetDisabled={!changed} onreset={() => { st.values[param.id] = defaultFor(param); }}>
             {#snippet actions()}
@@ -182,6 +182,7 @@
 </div>
 
 <style>
+    .changed :global(label) { color: var(--color-ink); }
     .param { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-1); padding: 0 var(--param-row-x, 0px); min-width: 0; cursor: pointer; }
     .param:has(.label:hover) .body > :global(.ctl),
     .param:has(.label:hover) .body > .row > .grow > :global(.ctl) { background: var(--color-hover); }
