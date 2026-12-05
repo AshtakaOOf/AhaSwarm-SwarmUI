@@ -19,7 +19,8 @@
     import { ui } from '../../lib/state/ui.svelte';
     import { presetState } from '../../lib/state/presets.svelte';
     import LCheckP from '@lucide/svelte/icons/check';
-    import { Badge, Button, Dropdown, EmptyState, FileInput, IconButton, Modal, SegmentedControl, VirtualGrid, TextInput, Textarea, Toggle, copyText, type KeyValue } from '../ui';
+    import LEllipsis from '@lucide/svelte/icons/ellipsis';
+    import { Badge, Button, Dropdown, EmptyState, FileInput, IconButton, Modal, SegmentedControl, VirtualGrid, TextInput, Textarea, Toggle, Menu, copyText, type KeyValue, type MenuItem } from '../ui';
     import { formatOptions, coerceFormat, formatClass, labelFit, formatLayout, isListFormat, loadFormat, saveFormat } from '../../lib/util/browserFormat';
     import BrowserCard from '../browser/BrowserCard.svelte';
     import BrowserSkeleton from '../browser/BrowserSkeleton.svelte';
@@ -75,6 +76,14 @@
     function directApply(p: Preset) {
         const n = presetState.applyOne(p);
         ui.toast(`Applied preset "${p.title}" (${n} params).`, 'success');
+    }
+
+    function manageItems(p: Preset): MenuItem[] {
+        return [
+            { label: 'Duplicate', icon: LCopyPlus, onselect: () => duplicate(p) },
+            { label: 'Edit', icon: LPencilP, onselect: () => openCreate(p) },
+            { label: 'Delete', icon: LTrashP, danger: true, onselect: () => del(p) },
+        ];
     }
 
     function openCreate(p: Preset | null = null) {
@@ -346,29 +355,22 @@
                             {#if p.is_starred}<Badge label="Starred" tone="info" />{/if}
                         {/snippet}
                         {#snippet actions()}
-                            {#if viewFormat === 'Small Cards'}
-                                <IconButton variant="default" icon={LCheckP} label="Direct apply {p.title}" onclick={() => directApply(p)} />
+                            <div class="pacts">
+                                <Button icon={LCheckP} title="Direct apply" onclick={() => directApply(p)}><span class="lbl">Direct Apply</span></Button>
                                 {#if canManage}
-                                    <IconButton variant="default" icon={LCopyPlus} label="Duplicate {p.title}" onclick={() => duplicate(p)} />
-                                    <IconButton variant="default" icon={LPencilP} label="Edit {p.title}" onclick={() => openCreate(p)} />
-                                    <IconButton variant="danger" icon={LTrashP} label="Delete {p.title}" onclick={() => del(p)} />
+                                    <Button icon={LCopyPlus} title="Duplicate" onclick={() => duplicate(p)}><span class="lbl">Duplicate</span></Button>
+                                    <Button icon={LPencilP} title="Edit" onclick={() => openCreate(p)}><span class="lbl">Edit</span></Button>
+                                    <Button variant="danger" icon={LTrashP} title="Delete" onclick={() => del(p)}><span class="lbl">Delete</span></Button>
                                 {/if}
-                            {:else}
-                                <Button icon={LCheckP} onclick={() => directApply(p)}>Direct Apply</Button>
-                                {#if canManage}
-                                    <Button icon={LCopyPlus} onclick={() => duplicate(p)}>Duplicate</Button>
-                                    <Button icon={LPencilP} onclick={() => openCreate(p)}>Edit</Button>
-                                    <Button variant="danger" icon={LTrashP} onclick={() => del(p)}>Delete</Button>
-                                {/if}
-                            {/if}
+                            </div>
                         {/snippet}
                         {#snippet overlay()}
                             {#if !isCards}
                                 <IconButton icon={LCheckP} label="Direct apply {p.title}" onclick={() => directApply(p)} />
                                 {#if canManage}
-                                    <IconButton icon={LCopyPlus} label="Duplicate {p.title}" onclick={() => duplicate(p)} />
-                                    <IconButton icon={LPencilP} label="Edit {p.title}" onclick={() => openCreate(p)} />
-                                    <IconButton icon={LTrashP} variant="danger" label="Delete {p.title}" onclick={() => del(p)} />
+                                    <Menu items={manageItems(p)} label="Actions for {p.title}">
+                                        {#snippet trigger(t)}<IconButton {...t} icon={LEllipsis} label="More actions for {p.title}" />{/snippet}
+                                    </Menu>
                                 {/if}
                             {/if}
                         {/snippet}
@@ -436,6 +438,11 @@
     .params { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-1) var(--space-3); max-height: 50vh; overflow-y: auto; }
     .prow { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
     .pval { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pacts { flex: 1; display: flex; justify-content: flex-end; gap: var(--space-1); min-width: 0; container: pacts / inline-size; }
+    @container pacts (max-width: 400px) {
+        .pacts :global(.ctl) { aspect-ratio: 1; padding: 0; }
+        .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    }
     .form > .warn { color: var(--color-danger); }
     @media (max-width: 768px), (max-height: 500px) {
         .list { overflow-x: hidden; overscroll-behavior-x: none; touch-action: pan-y; }
