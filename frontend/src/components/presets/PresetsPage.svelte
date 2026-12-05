@@ -14,7 +14,8 @@
     import type { Preset } from '../../lib/api/types';
     import { resolveUrl } from '../../lib/api/client';
     import { mediaType } from '../../lib/util/metadata';
-    import { paramState } from '../../lib/state/params.svelte';
+    import { paramState, coerce } from '../../lib/state/params.svelte';
+    import ParamInput from '../params/ParamInput.svelte';
     import { gen } from '../../lib/state/gen.svelte';
     import { ui } from '../../lib/state/ui.svelte';
     import { presetState } from '../../lib/state/presets.svelte';
@@ -36,6 +37,17 @@
     let useCurrentImage = $state(true);
     let include = $state<Record<string, boolean>>({});
     let candidate = $state<Record<string, any>>({});
+    const MEDIA = ['image', 'audio', 'video', 'image_list', 'audio_list', 'video_list'];
+    // the panel edits these through the LoRA bar, so ParamInput has no fitting control for them
+    const LORA_PARAMS = ['loras', 'loraweights', 'lorasectionconfinement'];
+    const readOnly = (k: string) => LORA_PARAMS.includes(k) || MEDIA.includes(paramState.byId[k]?.type);
+    // every listed param counts as enabled here; `include` decides what gets saved
+    let editToggles = $state<Record<string, boolean>>({});
+    const editStore = {
+        get values() { return candidate; },
+        get toggles() { return editToggles; },
+        set: (k: string, v: any) => { candidate[k] = v; include[k] = true; },
+    };
 
     async function load() {
         loading = true;
@@ -96,6 +108,13 @@
                 const changed = !!param && `${input[k]}` !== `${param.default}`;
                 return [k, changed && k !== 'seed' && k !== 'images' && !(typeof input[k] === 'string' && input[k].startsWith('data:'))];
             }));
+        }
+        editToggles = Object.fromEntries(Object.keys(candidate).map(k => [k, true]));
+        for (const k of Object.keys(candidate)) {
+            const param = paramState.byId[k];
+            if (param && !readOnly(k)) {
+                candidate[k] = coerce(param, candidate[k]);
+            }
         }
         createOpen = true;
     }
@@ -387,9 +406,15 @@
         <p>Parameters to include (text values may use <code>{'{value}'}</code> to wrap the current value):</p>
         <div class="params">
             {#each candidateKeys as k (k)}
+                {@const param = paramState.byId[k]}
                 <div class="prow">
-                    <Toggle label={paramState.byId[k]?.name ?? k} bind:checked={include[k]} />
-                    <span class="pval">{Array.isArray(candidate[k]) ? candidate[k].join(', ') : `${candidate[k]}`.slice(0, 120)}</span>
+                    {#if readOnly(k)}
+                        <Toggle label={param.name} bind:checked={include[k]} />
+                        <span class="pval">{Array.isArray(candidate[k]) ? candidate[k].join(', ') : `${candidate[k]}`.slice(0, 120)}</span>
+                    {:else}
+                        <Toggle hideLabel label="Include {param.name}" title="Include {param.name}" bind:checked={include[k]} />
+                        <div class="pin" class:off={!include[k]}><ParamInput {param} store={editStore} /></div>
+                    {/if}
                 </div>
             {/each}
         </div>
@@ -433,8 +458,10 @@
     .sel { flex: 0 0 auto; min-width: 150px; }
     .list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--space-2) var(--space-3); }
     .form { display: flex; flex-direction: column; gap: var(--space-2); }
-    .params { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-1) var(--space-3); max-height: 50vh; overflow-y: auto; }
-    .prow { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+    .params { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--space-2) var(--space-4); max-height: 50vh; overflow-y: auto; }
+    .prow { display: flex; align-items: center; gap: var(--space-2); min-width: 0; container: params / inline-size; }
+    .pin { flex: 1; min-width: 0; }
+    .pin.off { opacity: 0.5; }
     .pval { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .form > .warn { color: var(--color-danger); }
     @media (max-width: 768px), (max-height: 500px) {
