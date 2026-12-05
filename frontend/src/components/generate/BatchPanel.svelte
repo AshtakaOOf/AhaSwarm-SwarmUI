@@ -105,7 +105,7 @@
         for (const o of selOuts) {
             await deleteImage(o.src);
         }
-        selected = new Set();
+        setMulti(false);
     }
     const bulkItems = $derived<MenuItem[]>(compactMenuItems([
         { label: 'Select All', onselect: () => (selected = new Set(vis.map(o => o.src))) },
@@ -121,7 +121,7 @@
             { separator: true },
             { label: 'Delete', icon: LTrash2, danger: true, disabled: !selected.size, title: 'Deletes the selected images from the server', onselect: () => bulkDelete() },
         ] : []),
-        ...(imageActionOn('clearFromBatch') ? [clearItem('batch', selOuts.map(o => o.src), () => { selected = new Set(); })] : []),
+        ...(imageActionOn('clearFromBatch') ? [clearItem('batch', selOuts.map(o => o.src), () => setMulti(false))] : []),
     ]));
 
     let menu: Menu | undefined = $state();

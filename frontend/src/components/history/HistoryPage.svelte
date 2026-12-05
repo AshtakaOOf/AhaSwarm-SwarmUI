@@ -333,6 +333,7 @@
         for (const f of selFiles) {
             await deleteImage(fullSrc(f));
         }
+        setMulti(false);
         load();
     }
     const bulkItems = $derived<MenuItem[]>(compactMenuItems([
