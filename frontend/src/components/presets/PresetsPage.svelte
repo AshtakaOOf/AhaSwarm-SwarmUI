@@ -42,7 +42,7 @@
     const LORA_PARAMS = ['loras', 'loraweights', 'lorasectionconfinement'];
     const readOnly = (k: string) => LORA_PARAMS.includes(k) || MEDIA.includes(paramState.byId[k]?.type);
     // every listed param counts as enabled here; `include` decides what gets saved
-    let editToggles = $state<Record<string, boolean>>({});
+    const editToggles = $derived(Object.fromEntries(Object.keys(candidate).map(k => [k, true])));
     const editStore = {
         get values() { return candidate; },
         get toggles() { return editToggles; },
@@ -109,16 +109,18 @@
                 return [k, changed && k !== 'seed' && k !== 'images' && !(typeof input[k] === 'string' && input[k].startsWith('data:'))];
             }));
         }
-        editToggles = Object.fromEntries(Object.keys(candidate).map(k => [k, true]));
         for (const k of Object.keys(candidate)) {
             const param = paramState.byId[k];
-            if (param && !readOnly(k)) {
+            if (param && !readOnly(k) && !`${candidate[k]}`.includes('{value}')) {
                 candidate[k] = coerce(param, candidate[k]);
             }
         }
+        paramFilter = '';
         createOpen = true;
     }
     const candidateKeys = $derived(Object.keys(candidate).filter(k => paramState.byId[k]));
+    let paramFilter = $state('');
+    const shownKeys = $derived(candidateKeys.filter(k => `${k} ${paramState.byId[k].name}`.toLowerCase().includes(paramFilter.trim().toLowerCase())));
 
     async function save() {
         if (!title.trim()) {
@@ -404,8 +406,9 @@
         <Textarea label="Description" rows={2} bind:value={description} />
         <Toggle label={editing ? 'Replace preview with the current image' : 'Use the current image as the preview'} bind:checked={useCurrentImage} />
         <p>Parameters to include (text values may use <code>{'{value}'}</code> to wrap the current value):</p>
+        <TextInput type="search" placeholder="Filter parameters…" aria-label="Filter parameters" bind:value={paramFilter} />
         <div class="params">
-            {#each candidateKeys as k (k)}
+            {#each shownKeys as k (k)}
                 {@const param = paramState.byId[k]}
                 <div class="prow">
                     {#if readOnly(k)}
@@ -413,7 +416,7 @@
                         <span class="pval">{Array.isArray(candidate[k]) ? candidate[k].join(', ') : `${candidate[k]}`.slice(0, 120)}</span>
                     {:else}
                         <Toggle hideLabel label="Include {param.name}" title="Include {param.name}" bind:checked={include[k]} />
-                        <div class="pin" class:off={!include[k]}><ParamInput {param} store={editStore} /></div>
+                        <div class="pin"><ParamInput {param} store={editStore} bare /></div>
                     {/if}
                 </div>
             {/each}
@@ -461,7 +464,6 @@
     .params { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--space-2) var(--space-4); max-height: 50vh; overflow-y: auto; }
     .prow { display: flex; align-items: center; gap: var(--space-2); min-width: 0; container: params / inline-size; }
     .pin { flex: 1; min-width: 0; }
-    .pin.off { opacity: 0.5; }
     .pval { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .form > .warn { color: var(--color-danger); }
     @media (max-width: 768px), (max-height: 500px) {
