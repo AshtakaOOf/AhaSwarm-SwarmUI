@@ -17,8 +17,8 @@
     const session = $derived.by(() => { void sessionTick; return getSessionInfo(); });
     const user = $derived(session?.user_id ?? '');
     const loggedIn = $derived(!!user && user !== 'local');
-    const canReadKeys = hasPermission('read_user_settings');
-    const canEditKeys = hasPermission('edit_user_settings');
+    const canReadKeys = $derived.by(() => { void sessionTick; return hasPermission('read_user_settings'); });
+    const canEditKeys = $derived.by(() => { void sessionTick; return hasPermission('edit_user_settings'); });
     let keys = $state<{ type: string; title: string; link: string; status: string; input: string; busy: boolean }[]>([
         { type: 'civitai_api', title: 'Civitai', link: 'https://civitai.com/user/account', status: '…', input: '', busy: false },
         { type: 'huggingface_api', title: 'Hugging Face', link: 'https://huggingface.co/settings/tokens', status: '…', input: '', busy: false },
@@ -37,7 +37,7 @@
         }
         if (canReadKeys) for (const k of keys) api.getAPIKeyStatus(k.type).then(r => (k.status = r.status), () => (k.status = 'unknown'));
     }
-    $effect(() => { if (open) untrack(load); });
+    $effect(() => { if (open && canReadKeys) untrack(load); });
     $effect(() => { if (!ui.mobile) open = false; });
     $effect(() => { ui.page; open = false; });
     const isSet = (s: string) => s.startsWith('last updated');
