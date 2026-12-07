@@ -124,20 +124,12 @@
         };
     });
 
-    // persist params (debounced) whenever they change
-    const MEDIA_TYPES = ['image', 'image_list', 'audio', 'audio_list', 'video', 'video_list'];
-    let persistTimer: number | undefined;
+    // value changes call schedulePersist(); this watches toggles
     $effect(() => {
-        for (const p of paramState.params) {
-            if (!MEDIA_TYPES.includes(p.type)) {
-                JSON.stringify(paramState.values[p.id]);
-            }
-        }
-        JSON.stringify(paramState.toggles);
-        JSON.stringify(paramState.groupToggles);
-        JSON.stringify(paramState.groupOpen);
-        clearTimeout(persistTimer);
-        persistTimer = window.setTimeout(() => paramState.persist(), 400);
+        for (const k in paramState.toggles) void paramState.toggles[k];
+        for (const k in paramState.groupToggles) void paramState.groupToggles[k];
+        for (const k in paramState.groupOpen) void paramState.groupOpen[k];
+        paramState.schedulePersist();
     });
     $effect(() => {
         void paramState.values['aspectratio'];

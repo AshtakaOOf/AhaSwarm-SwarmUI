@@ -221,6 +221,7 @@ class ParamState {
     groupToggles = $state<Record<string, boolean>>({});
     groupOpen = $state<Record<string, boolean>>({});
     filter = $state('');
+    private persistTimer: ReturnType<typeof setTimeout> | undefined;
     // classic doParamHides
     managedParams = $state<string[]>([]);
     // classic getGenInput hooks, run before overrides
@@ -474,6 +475,7 @@ class ParamState {
             localStorage.setItem('last_comfy_workflow_input', JSON.stringify({ params: built.params, retained: built.retained, paramVal: built.paramVal }));
         }
         catch { }
+        this.schedulePersist();
     }
 
     // classic comfyParamsDisable
@@ -489,6 +491,7 @@ class ParamState {
         this.groups = saved.groups;
         this.values = saved.values;
         this.toggles = saved.toggles;
+        this.schedulePersist();
     }
 
     private restoreComfy(): void {
@@ -521,6 +524,15 @@ class ParamState {
             this.values['model'] = m.name;
         }
         this.applyAspectRatio();
+        this.schedulePersist();
+    }
+
+    schedulePersist(): void {
+        if (!this.loaded) {
+            return;
+        }
+        clearTimeout(this.persistTimer);
+        this.persistTimer = setTimeout(() => this.persist(), 400);
     }
 
     persist(): void {
@@ -623,12 +635,12 @@ class ParamState {
         let f = this.filter.trim().toLowerCase();
         const hideUnaltered = f.includes('<unaltered>');
         f = f.split('<unaltered>').join('').trim();
-        const altered = this.isAltered(p);
-        if (hideUnaltered && !altered) {
-            return false;
-        }
-        if (!showAdvanced && !altered && (p.advanced || (p.group && this.groups[p.group]?.advanced))) {
-            return false;
+        // only call isAltered when it can change visibility
+        const maybeAdvanced = !!(p.advanced || (p.group && this.groups[p.group]?.advanced));
+        if (hideUnaltered || (!showAdvanced && maybeAdvanced)) {
+            if (!this.isAltered(p)) {
+                return false;
+            }
         }
         if (this.dependencyHidden(p)) {
             return false;
@@ -728,11 +740,13 @@ class ParamState {
         if (id === 'aspectratio' || id === 'sidelength') {
             this.applyAspectRatio();
         }
+        this.schedulePersist();
     }
 
     // classic swap_aspectratio_button
     swapResolution(): void {
         [this.values['width'], this.values['height']] = [this.values['height'], this.values['width']];
+        this.schedulePersist();
     }
 
     applyAspectRatio(): void {
@@ -753,6 +767,7 @@ class ParamState {
         const [w, h] = ratio.read(tw, th, this.resolutionPrecision(), alt);
         this.values['width'] = w;
         this.values['height'] = h;
+        this.schedulePersist();
     }
 
     // classic resolution group label: "Resolution: AR (WxH)"
@@ -783,6 +798,7 @@ class ParamState {
             }
             applied.push(key);
         }
+        this.schedulePersist();
         return applied;
     }
 
@@ -802,6 +818,7 @@ class ParamState {
             }
         }
         this.applyAspectRatio();
+        this.schedulePersist();
     }
 
     reuseMetadata(raw: string | Record<string, any>): string[] {
@@ -872,6 +889,7 @@ class ParamState {
                 this.toggles[p.id] = false;
             }
         }
+        this.schedulePersist();
         return applied;
     }
 
@@ -973,6 +991,7 @@ class ParamState {
         if (this.byId['loraweights']?.toggleable) {
             this.toggles['loraweights'] = on;
         }
+        this.schedulePersist();
     }
 
     setLoraWeight(name: string, weight: number): void {

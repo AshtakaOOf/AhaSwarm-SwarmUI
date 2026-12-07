@@ -110,7 +110,7 @@
     onfocusin={(e: FocusEvent) => { if (param.toggleable && !st.toggles[param.id] && !(e.target as HTMLElement).closest('.label, .enable')) { st.toggles[param.id] = true; } }}>
     <div class="label" class:changed={changed && !store} role="group" oncontextmenu={(e: MouseEvent) => { e.preventDefault(); infoOpen = true; }}>
         <Field label={param.name} forId={id}>{#snippet children()}{/snippet}</Field>
-        <InfoButton bind:open={infoOpen} label={param.name} text={param.description || 'No description.'} copyId={param.id} resetDisabled={!changed} onreset={() => { st.values[param.id] = defaultFor(param); }}>
+        <InfoButton bind:open={infoOpen} label={param.name} text={param.description || 'No description.'} copyId={param.id} resetDisabled={!changed} onreset={() => { st.values[param.id] = defaultFor(param); if (!store) paramState.schedulePersist(); }}>
             {#snippet actions()}
                 {#if !store && hasPermission('edit_params')}<Button icon={LStar} fill={starred ? 'currentColor' : 'none'} onclick={() => { infoOpen = false; paramState.toggleStarParam(param.id).catch(e => ui.error(e)); }}>{starred ? 'Unstar' : 'Star'}</Button>{/if}
             {/snippet}
@@ -159,14 +159,14 @@
     {:else if isMedia}
         {@const v = st.values[param.id]}
         {#if param.type.startsWith('image')}
-            <ImageInput src={v?.data ?? ''} onfiles={onFiles} onclear={() => (st.values[param.id] = null)} />
+            <ImageInput src={v?.data ?? ''} onfiles={onFiles} onclear={() => { st.values[param.id] = null; if (!store) paramState.schedulePersist(); }} />
         {:else}
             <div class="row">
                 <div class="grow">
                     <FileInput compact accept={param.type.startsWith('audio') ? 'audio/*' : 'video/*'}
                         label={v?.data ? `Replace ${v.filename ?? ''}` : 'Drop or choose a file'} onfiles={onFiles} />
                 </div>
-                {#if v?.data}<Button variant="danger" icon={LXI} onclick={() => (st.values[param.id] = null)}>Clear</Button>{/if}
+                {#if v?.data}<Button variant="danger" icon={LXI} onclick={() => { st.values[param.id] = null; if (!store) paramState.schedulePersist(); }}>Clear</Button>{/if}
             </div>
         {/if}
     {:else if param.view_type === 'prompt' || param.view_type === 'big'}

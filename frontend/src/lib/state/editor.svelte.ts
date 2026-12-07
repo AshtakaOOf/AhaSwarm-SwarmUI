@@ -56,6 +56,7 @@ class EditorState {
             paramState.values['width'] = w;
             paramState.values['height'] = h;
         }
+        paramState.schedulePersist();
         ui.go('generate');
     }
 
@@ -70,6 +71,7 @@ class EditorState {
                 paramState.values[id] = saved.from[id];
             }
         }
+        paramState.schedulePersist();
     }
 
     private async mayReplace(): Promise<boolean> {

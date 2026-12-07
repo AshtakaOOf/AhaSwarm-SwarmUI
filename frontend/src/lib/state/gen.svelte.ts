@@ -473,6 +473,7 @@ class GenState {
         }
         if (Number(paramState.values['seed']) === -1) {
             paramState.values['seed'] = 1;
+            paramState.schedulePersist();
         }
         this.previewTimer = window.setInterval(() => {
             if (!this.running.length && paramState.loaded) {
