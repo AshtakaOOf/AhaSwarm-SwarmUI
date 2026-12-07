@@ -71,7 +71,6 @@
         img.src = data;
     }
 
-    const plainDesc = $derived((param.description || 'No description.').replace(/<[^>]+>/g, '').trim());
     let infoOpen = $state(false);
     const starred = $derived(paramState.isStarred(param.id));
 
@@ -111,7 +110,7 @@
     onfocusin={(e: FocusEvent) => { if (param.toggleable && !st.toggles[param.id] && !(e.target as HTMLElement).closest('.label, .enable')) { st.toggles[param.id] = true; } }}>
     <div class="label" class:changed={changed && !store} role="group" oncontextmenu={(e: MouseEvent) => { e.preventDefault(); infoOpen = true; }}>
         <Field label={param.name} forId={id}>{#snippet children()}{/snippet}</Field>
-        <InfoButton bind:open={infoOpen} label={param.name} text={plainDesc} copyId={param.id} resetDisabled={!changed} onreset={() => { st.values[param.id] = defaultFor(param); }}>
+        <InfoButton bind:open={infoOpen} label={param.name} text={param.description || 'No description.'} copyId={param.id} resetDisabled={!changed} onreset={() => { st.values[param.id] = defaultFor(param); }}>
             {#snippet actions()}
                 {#if !store && hasPermission('edit_params')}<Button icon={LStar} fill={starred ? 'currentColor' : 'none'} onclick={() => { infoOpen = false; paramState.toggleStarParam(param.id).catch(e => ui.error(e)); }}>{starred ? 'Unstar' : 'Star'}</Button>{/if}
             {/snippet}

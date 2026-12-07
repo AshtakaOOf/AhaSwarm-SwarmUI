@@ -36,12 +36,19 @@ export function safeUrl(url: unknown): string {
 }
 
 export function linkify(raw: unknown): string {
-  let s = `${raw ?? ''}`.replace(/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>[\s\S]*?<\/a>/gi, ' $1 ');
-  s = stripTags(s);
-  return escapeHtml(s).replace(/https?:\/\/(?:(?!&quot;|&#39;|&lt;|&gt;)[^\s<>"'])+/g, (url) => {
+  const held: string[] = [];
+  let s = `${raw ?? ''}`.replace(/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (_m, href, inner) => {
+    const url = safeUrl(decodeEntities(String(href).trim()));
+    if (!url || !/^https?:/i.test(url)) return inner;
+    const label = escapeHtml(stripTags(inner)) || escapeHtml(url);
+    held.push(`<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+    return `\u0001${held.length - 1}\u0001`;
+  });
+  s = escapeHtml(stripTags(s)).replace(/https?:\/\/(?:(?!&quot;|&#39;|&lt;|&gt;)[^\s<>"'])+/g, (url) => {
     const shown = url.replace(/[),.;!?]+$/, '');
     const href = safeUrl(decodeEntities(shown));
     if (!href) return url;
     return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${shown}</a>${url.slice(shown.length)}`;
   }).replace(/\n/g, '<br>');
+  return s.replace(/\u0001(\d+)\u0001/g, (_m, i) => held[+i] ?? '');
 }

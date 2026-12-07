@@ -6,6 +6,7 @@
   import IconButton from './IconButton.svelte';
   import Button from './Button.svelte';
   import Popover from './Popover.svelte';
+  import { linkify } from './sanitize';
 
   type Props = {
     label: string;
@@ -24,6 +25,7 @@
   };
   let { label, text, title = label, placement = 'bottom', wide = false, compact = false, class: cls = '', open = $bindable(false), onreset, resetDisabled = false, copyId, actions, children }: Props = $props();
   const hasActs = $derived(!!actions || !!onreset || copyId != null);
+  const html = $derived(text ? linkify(text) : '');
 </script>
 
 <Popover bind:open {title} label="{label} info" {placement} {wide} {compact} class={cls}>
@@ -35,5 +37,9 @@
       {#if copyId != null}<Button icon={LCopy} onclick={() => { open = false; navigator.clipboard?.writeText(copyId); }}>Copy ID</Button>{/if}
     </div>
   {/if}
-  {#if children}{@render children()}{:else if text}{#each text.split('\n').filter(Boolean) as line, i (i)}<p>{line}</p>{/each}{/if}
+  {#if children}{@render children()}{:else if text}<p>{@html html}</p>{/if}
 </Popover>
+
+<style>
+  p :global(a) { color: var(--color-link); }
+</style>
