@@ -9,14 +9,14 @@ Mobile support is here and also has a PWA mode. Icon is subject to change.
 
 ## Install
 
-1. Copy (or `git clone`) this folder inside `SwarmUI/src/Extensions`.
+1. Copy (or `git clone`) this folder inside `SwarmUI/src/Extensions`. I'd like to at some point include AhaSwarm in the [SwarmUI extension index](https://github.com/mcmonkeyprojects/SwarmUI/blob/master/launchtools/extension_list.fds).
 2. Restart SwarmUI. Swarm builds the C# part of the extension automatically.
 3. Open `http://<swarmui-url>/Aha/`, or click the **AhaSwarm ↗** tab that the extension adds to the classic UI.
 
 Launch mode: to have SwarmUI open AhaSwarm instead of the classic UI when it starts, pick `aha` as the Launch Mode in
 Server Configuration (AhaSwarm: Settings → Server Settings), or start SwarmUI with `--launch_mode aha`.
 
-The built web app (`Assets/app/dist/`) is committed on `master` by a GitHub Action whenever the frontend changes, so a
+The built web app (`Assets/app/dist/`) is committed on `master` by a GitHub Action whenever the version is bumped, so a
 plain clone or update works without Node.js. You only need Node.js to build it yourself. Your own builds go to
 `Assets/app/dev/` (gitignored), and the extension serves whichever of the two was built last `<meta name="aha-build-time" content="timestamp">`. To force one, start SwarmUI
 with `--aha_build dist` or `--aha_build dev`, leave it on `auto` (default) unless you're doing shenanigans.
@@ -50,7 +50,7 @@ if `http://127.0.0.1:7801/Ahadev/` does not load, use the Vite dev URL.
 
 If you encounter a bug please [open an issue](https://github.com/AshtakaOOf/AhaSwarm-SwarmUI/issues/new) and provide a way to reproduce it.
 
-For contributing code please tackle [issues](https://github.com/AshtakaOOf/AhaSwarm-SwarmUI/issues) or features you find broken/missing from the original, if they are related to a SwarmUI extension open an issue first to discuss.
+For contributing code please tackle [issues](https://github.com/AshtakaOOf/AhaSwarm-SwarmUI/issues) or features you find [broken/missing from the original](docs/parity.md), if they are related to a SwarmUI extension open an issue first to discuss.
 
 ## Browser support
 
@@ -70,4 +70,4 @@ The app uses [Svelte](https://svelte.dev) (MIT) and [Lucide](https://lucide.dev)
 
 Theme palettes are adapted from [Catppuccin](https://catppuccin.com), [Gruvbox](https://github.com/morhetz/gruvbox), [Rosé Pine](https://rosepinetheme.com), One Dark, [Adwaita for Steam](https://github.com/tkashkin/Adwaita-for-Steam) (plus [vgui.css](https://github.com/AlpyneDreams/vgui.css)), [MoreThemes](https://github.com/mrblomblo/MoreThemes), [ParaOre-UI](https://github.com/anylyralabs/ParaOre-UI) (OreUI), GNOME [libadwaita](https://gitlab.gnome.org/GNOME/libadwaita) (LGPL-2.1-or-later) and [shadcn/ui](https://ui.shadcn.com).
 
-No fonts are bundled; the UI uses the system font stack. (This might change because I might force everyone to use Inter)
+No fonts are bundled; the UI uses the system fonts. (This might change because I might force everyone to use Inter)
