@@ -54,19 +54,24 @@
     };
 </script>
 
+{#snippet head(j: Job)}
+    <span class="qhead">
+        <span class="tabular-nums">{launched(j)}</span>
+        {#if seedValue(j)}<span><span class="text-ink-3 font-normal">Seed</span> {seedValue(j)}</span>{/if}
+        <span class="qtail">
+            {#if modelName(j)}<span class="qmodel"><span class="text-ink-3 font-normal">Model</span> {modelName(j)}</span>{/if}
+            <span class="qprompt">{j.prompt || '(empty prompt)'}</span>
+        </span>
+    </span>
+{/snippet}
+
 {#if running.length || failed.length}
     <div class="queue" role="list" aria-label="Generation queue">
         {#each running as j (j.id)}
             <div role="listitem">
-                <QueueItem title={title(j)} meta={j.prompt || '(empty prompt)'} detail={stats(j)} status="running"
+                <QueueItem title={title(j)} detail={stats(j)} status="running"
                     progress={jobProgress(j)} dot={false} oncancel={() => gen.interruptJob(j)}>
-                    {#snippet heading()}
-                        <span class="flex min-w-0 items-baseline gap-3">
-                            <span class="tabular-nums">{launched(j)}</span>
-                            {#if seedValue(j)}<span><span class="text-ink-3 font-normal">Seed</span> {seedValue(j)}</span>{/if}
-                            {#if modelName(j)}<span class="min-w-0 truncate"><span class="text-ink-3 font-normal">Model</span> {modelName(j)}</span>{/if}
-                        </span>
-                    {/snippet}
+                    {#snippet heading()}{@render head(j)}{/snippet}
                     {#snippet actions()}
                         <InfoButton label="this generation" title="" wide compact class="bg-base">
                             <MetadataView metadata={j.metadata ?? null} inline />
@@ -77,14 +82,8 @@
         {/each}
         {#each failed as j (j.id)}
             <div role="listitem">
-                <QueueItem title={title(j)} meta={j.prompt || '(empty prompt)'} detail={`Failed${j.error ? `  ${j.error}` : ''}`} status="error">
-                    {#snippet heading()}
-                        <span class="flex min-w-0 items-baseline gap-3">
-                            <span class="tabular-nums">{launched(j)}</span>
-                            {#if seedValue(j)}<span><span class="text-ink-3 font-normal">Seed</span> {seedValue(j)}</span>{/if}
-                            {#if modelName(j)}<span class="min-w-0 truncate"><span class="text-ink-3 font-normal">Model</span> {modelName(j)}</span>{/if}
-                        </span>
-                    {/snippet}
+                <QueueItem title={title(j)} detail={`Failed${j.error ? `  ${j.error}` : ''}`} status="error">
+                    {#snippet heading()}{@render head(j)}{/snippet}
                 </QueueItem>
             </div>
         {/each}
@@ -95,5 +94,19 @@
 
 <style>
     .queue { display: flex; flex-direction: column; gap: var(--space-1); }
+    /* desktop: time, seed, model on one line, prompt on the next */
+    .qhead { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; column-gap: var(--space-3); min-width: 0; }
+    .qtail { display: contents; }
+    /* prompt on its own line under time/seed/model, like the old meta line */
+    .qprompt { grid-column: 1 / -1; font-size: var(--text-small, 12px); font-weight: 400; line-height: 17px; color: var(--color-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .qmodel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 768px) {
+        /* time and seed share the first line; the model wraps below, and the prompt gets its own last row that scrolls sideways */
+        .qhead { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-3); }
+        .qhead > :not(.qtail) { white-space: nowrap; }
+        .qtail { display: block; flex: 1 0 100%; min-width: 0; }
+        .qmodel { display: block; white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+        .qprompt { display: block; overflow-x: auto; text-overflow: clip; pointer-events: auto; scrollbar-width: none; }
+    }
     .hint { margin: 0; padding: var(--space-2) 0; font-size: var(--text-small, 12px); color: var(--color-ink-3); }
 </style>
