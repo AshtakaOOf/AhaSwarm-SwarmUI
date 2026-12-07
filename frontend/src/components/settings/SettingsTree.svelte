@@ -4,7 +4,7 @@
     import { untrack } from 'svelte';
     import LSearchX from '@lucide/svelte/icons/search-x';
     import { ui } from '../../lib/state/ui.svelte';
-    import { Button, Dropdown, EmptyState, Grid, NumberInput, InfoButton, ParamGroup, SettingsSearch, Skeleton, TextInput, Toggle, matchesQuery, queryWords } from '../ui';
+    import { Button, Dropdown, EmptyState, Grid, NumberInput, InfoButton, ParamGroup, SettingsSearch, Skeleton, Textarea, TextInput, Toggle, matchesQuery, queryWords } from '../ui';
 
     let { load, data, save, label }: { load?: () => Promise<Record<string, any>>; data?: Record<string, any> | null; save?: (altered: Record<string, any>) => Promise<any>; label: string } = $props();
     let query = $state('');
@@ -78,6 +78,10 @@
 
     const human = (n: string) => n.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z]{2,})/g, '$1 $2');
     const plain = (d: string) => `${d ?? ''}`.replace(/<[^>]+>/g, '').trim();
+    // long or multiline text settings get the auto-growing textarea used by big text params
+    const BIG_TEXT = /message|notice|template|prompt|list|note|css|html|json|webhook.?data|builder|welcome|format$/i;
+    const bigText = (s: any, key: string) => s.view_type === 'big' || s.view_type === 'prompt' || s.type === 'list'
+        || BIG_TEXT.test(key.split('.').pop() ?? '') || `${s.value ?? ''}`.includes('\n');
     const cur = (key: string) => (key in altered ? altered[key] : known[key]);
     function edit(key: string, v: any) {
         if (!save) return;
@@ -114,6 +118,9 @@
                         <NumberInput ariaLabel={human(s.name)} value={Number(v)} step={s.type === 'integer' ? 1 : 0.01} disabled={!save} onchange={(n: number) => edit(key, n)} />
                     {:else if s.type === 'dropdown' && s.values}
                         <Dropdown ariaLabel={human(s.name)} options={s.values.map((x: string, i: number) => ({ value: x, label: s.value_names?.[i] || x || 'Disabled' }))} value={`${v}`} disabled={!save} onchange={(x: string) => edit(key, x)} />
+                    {:else if !s.is_secret && bigText(s, key)}
+                        <Textarea aria-label={human(s.name)} rows={1} value={Array.isArray(v) ? v.join(', ') : `${v ?? ''}`} disabled={!save}
+                            oninput={(x: string) => edit(key, Array.isArray(known[key]) ? x.split(',').map(t => t.trim()).filter(Boolean) : x)} />
                     {:else}
                         <TextInput aria-label={human(s.name)} type={s.is_secret ? 'password' : 'text'} value={Array.isArray(v) ? v.join(', ') : `${v ?? ''}`} disabled={!save}
                             oninput={(x: string) => edit(key, Array.isArray(known[key]) ? x.split(',').map(t => t.trim()).filter(Boolean) : x)} />

@@ -8,7 +8,8 @@
     import { mediaType, fileName } from '../../lib/util/metadata';
     import { readFileMetadata } from '../../lib/util/fileMeta';
     import { fileToDataUrl } from '../../lib/util/metadata';
-    import { EmptyState, VideoPlayer, AudioPlayer } from '../ui';
+    import { EmptyState, VideoPlayer, AudioPlayer, linkify } from '../ui';
+    import { classicDoc } from '../../lib/api/classicPage';
     import MetadataView from './MetadataView.svelte';
     import ImageActions from './ImageActions.svelte';
     import EditorButton from './EditorButton.svelte';
@@ -20,6 +21,9 @@
     const isData = $derived(!!cur?.src?.startsWith('data:'));
     const showPreview = $derived(!!gen.livePreview && gen.running.length > 0 && (batchSettings.values.autoSwapPreviews || !gen.current));
     const actionsAbove = $derived(ui.mobile || ui.settings.imageActions === 'above-metadata');
+    // classic renders the server's welcome override (or version/experimental notice) into #welcome_message
+    let welcome = $state('');
+    classicDoc().then(d => (welcome = d.getElementById('welcome_message')?.innerHTML.trim() ?? '')).catch(() => {});
     let dropping = $state(false);
     let ar = $state(1), sw = $state(0), sh = $state(0);
     const side = $derived(ar <= 1.2);
@@ -80,9 +84,13 @@
                 <div class="edit">{#if imageActionOn('edit')}<EditorButton icon />{/if}{#if imageActionOn('compare')}<CompareButton icon />{/if}</div>
             {/if}
             {#if !cur && !showPreview}
-                <EmptyState icon={LImage} title="Ready to generate" message="Select a model in the Models tab below, write a prompt and press Generate.">
-                    {#if ui.mobile}<p>Swipe right for Parameters, left for Output, or up to open the bottom drawer.</p>{/if}
-                </EmptyState>
+                {#if welcome}
+                    <EmptyState icon={LImage} title=""><div class="welcome">{@html linkify(welcome)}</div></EmptyState>
+                {:else}
+                    <EmptyState icon={LImage} title="Ready to generate" message="Select a model in the Models tab below, write a prompt and press Generate.">
+                        {#if ui.mobile}<p>Swipe right for Parameters, left for Output, or up to open the bottom drawer.</p>{/if}
+                    </EmptyState>
+                {/if}
             {/if}
         </div>
         {#if cur && !showPreview}
@@ -109,6 +117,8 @@
     .over { position: absolute; z-index: 2; }
     .edit { position: absolute; z-index: 2; top: var(--space-2); right: var(--space-2); display: flex; align-items: center; gap: var(--space-1); }
     .dropping { background: var(--color-control-active); }
+    .welcome { white-space: pre-wrap; }
+    .welcome :global(a) { color: var(--color-link); }
     .meta { min-height: 0; overflow: auto; }
     /* portrait / square image and room for it: metadata column to the right; otherwise (landscape or narrow) below */
     @container (min-width: 440px) {

@@ -7,6 +7,16 @@
 
   // balance: columns are planned once from fully expanded heights, so opening or closing a section never moves anything
   let plan = new Map<Element, { col: number; full: number }>(), planN = 0;
+  // an auto-growing textarea's extra height over its rows size never counts toward the plan, on load or while typing
+  function textareaExtra(c: HTMLElement): number {
+    let extra = 0;
+    for (const ta of c.querySelectorAll('textarea')) {
+      const cs = getComputedStyle(ta);
+      const box = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+      extra += Math.max(0, ta.offsetHeight - ((Number(ta.rows) || 1) * (parseFloat(cs.lineHeight) || 18) + box));
+    }
+    return extra;
+  }
 
   function fullHeight(c: HTMLElement): number {
     let h = c.getBoundingClientRect().height;
@@ -18,7 +28,7 @@
     return h;
   }
   function planCols(items: HTMLElement[]): number[] {
-    const full = items.map(fullHeight);
+    const full = items.map((c) => fullHeight(c) - textareaExtra(c));
     const stale = planN !== n || plan.size !== items.length || items.some((c, i) => {
       const p = plan.get(c);
       return !p || Math.abs(p.full - full[i]) > Math.max(48, p.full * 0.2);
