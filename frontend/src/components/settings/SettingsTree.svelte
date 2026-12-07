@@ -27,14 +27,25 @@
     });
 
     // the top section of each balanced column starts open, once; later toggles and search are left alone
-    let opened = $state<Record<string, boolean>>({});
     let defaulted = false;
+    // remember each section's open state for the browser session, per settings page
+    const openKey = `ahaswarm.settings.open.${label}`;
+    function readOpen(): Record<string, boolean> {
+        try { return JSON.parse(sessionStorage.getItem(openKey) ?? '{}') ?? {}; } catch { return {}; }
+    }
+    let stored = readOpen();
+    let opened = $state<Record<string, boolean>>({ ...stored });
+    function rememberOpen(key: string, o: boolean) {
+        opened = { ...opened, [key]: o };
+        stored = { ...stored, [key]: o };
+        try { sessionStorage.setItem(openKey, JSON.stringify(stored)); } catch { }
+    }
     const leaves = $derived(tree ? Object.fromEntries(Object.entries(tree).filter(([, x]) => x?.type !== 'group')) : {});
     const shownKeys = $derived(tree ? [...(anyShown(leaves, '') ? [''] : []), ...Object.entries(tree).filter(([k, x]) => x?.type === 'group' && anyShown(x.value, `${k}.`)).map(([k]) => k)] : []);
     function onplan(first: number[]) {
         if (defaulted || searching) return;
         defaulted = true;
-        opened = Object.fromEntries(first.map(i => [shownKeys[i], true]));
+        opened = { ...Object.fromEntries(first.map(i => [shownKeys[i], true])), ...stored };
     }
 
     function applyTree(t: Record<string, any>, soft: boolean) {
@@ -103,7 +114,7 @@
         {@const key = `${p}${k}`}
         {#if s?.type === 'group' ? anyShown(s.value, `${key}.`) : leafMatch(s, key)}
         {#if s?.type === 'group'}
-            <ParamGroup title={human(s.name)} open={searching || !!opened[key]}>{@render rows(s.value, `${key}.`)}</ParamGroup>
+            <ParamGroup title={human(s.name)} open={searching || !!opened[key]} ontoggle={(o: boolean) => rememberOpen(key, o)}>{@render rows(s.value, `${key}.`)}</ParamGroup>
         {:else}
             {@const v = cur(key)}
             <div class="row" class:edited={key in altered} data-setting={key}>
@@ -139,7 +150,7 @@
         <SettingsSearch bind:value={query} count={total} label="Search {label.toLowerCase()}" />
         {#if searching && !total}<EmptyState icon={LSearchX} title="No matching settings" message="Nothing in {label.toLowerCase()} matches “{query.trim()}”." />{/if}
         <Grid cols={3} min="340px" balance {onplan} {label}>
-        {#if anyShown(leaves, '')}<ParamGroup title="General" open={searching || !!opened['']}>{@render rows(leaves, '')}</ParamGroup>{/if}
+        {#if anyShown(leaves, '')}<ParamGroup title="General" open={searching || !!opened['']} ontoggle={(o: boolean) => rememberOpen('', o)}>{@render rows(leaves, '')}</ParamGroup>{/if}
         {@render rows(Object.fromEntries(Object.entries(tree).filter(([, x]) => x?.type === 'group')), '')}
         </Grid>
     {/if}
