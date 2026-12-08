@@ -377,6 +377,7 @@
         position: sticky; bottom: 0; z-index: 5;
         margin: auto calc(-1 * var(--param-scroll-x, var(--param-gutter))) 0; padding: 0 var(--param-scroll-x, var(--param-gutter)) var(--param-gutter);
         background: var(--param-panel-bg); box-shadow: var(--shadow-panel);
+        max-width: none; width: calc(100% + 2 * var(--param-scroll-x, var(--param-gutter)));
     }
     .fields { position: relative; display: flex; flex-direction: column; gap: var(--param-row-gap); }
     .drop { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; gap: var(--space-1);
