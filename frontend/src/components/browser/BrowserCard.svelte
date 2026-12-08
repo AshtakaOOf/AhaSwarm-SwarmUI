@@ -28,6 +28,7 @@
         actions,
         detail,
         placeholder,
+        dimmed = false,
     }: {
         src: string;
         alt?: string;
@@ -55,11 +56,12 @@
         // details List cells (instead of the plain `cols` strings)
         detail?: Snippet;
         placeholder?: string;
+        dimmed?: boolean;
     } = $props();
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (list rows: a pointer shortcut, the card button is the keyboard target) -->
-<div class="tile" role="group" aria-label={title} onclick={ontileclick} {oncontextmenu}>
+<div class="tile {dimmed ? 'opacity-45' : ''}" role="group" aria-label={title} onclick={ontileclick} {oncontextmenu}>
     <GalleryCard {src} {alt} {fit} {placeholder} cache {selected} {selectable} {selecting} {checked} {onclick} {oncheck} />
     {#snippet name()}{#if labelFit}<FitTitle text={label} width={labelFit.width} lines={labelFit.lines} sizes={labelFit.lines > 1 ? [12, 11, 10] : [11, 10]} />{:else}{label}{/if}{/snippet}
     {#if ontitleclick}<button type="button" class="fname tbtn" onclick={ontitleclick}><span class="ft">{@render name()}</span></button>

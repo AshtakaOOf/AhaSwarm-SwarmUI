@@ -18,7 +18,7 @@
     import type { ModelInfo } from '../../lib/api/types';
     import { resolveUrl } from '../../lib/api/client';
     import { cleanModelName, paramState } from '../../lib/state/params.svelte';
-    import { modelPreviewSrc, selectModel } from '../../lib/state/models';
+    import { isModelArchCorrect, modelPreviewSrc, selectModel } from '../../lib/state/models';
     import { ui } from '../../lib/state/ui.svelte';
     import { presetState } from '../../lib/state/presets.svelte';
     import { untrack } from 'svelte';
@@ -347,6 +347,7 @@
                             facts={isCards && !wc ? modelFacts(m, subtype, viewFormat.startsWith('Small') ? 'small' : 'card') : []}
                             description={wc ? (isCards ? wildcardPreview(m.raw) : '') : (isCards && strip(m.description) ? descriptionHtml(m.description) : '')} html={!wc}
                             selected={isActive(m)} onclick={() => use(m)}
+                            dimmed={!wc && subtype !== 'Stable-Diffusion' && !isActive(m) && !m.loaded && !isModelArchCorrect(m)}
                             ontitleclick={() => (selected = m)}
                             oncontextmenu={canEditWc ? (e: MouseEvent) => openWcMenu(m, e) : undefined}
                             ontileclick={(e: MouseEvent) => { if (isListFormat(viewFormat) && !(e.target as HTMLElement).closest('button, a, .desc')) use(m); }}>

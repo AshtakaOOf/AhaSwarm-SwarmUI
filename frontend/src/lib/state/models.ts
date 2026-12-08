@@ -67,3 +67,32 @@ export async function ensureCurrentModel(): Promise<void> {
     }
     catch { }
 }
+
+// classic isModelArchCorrect for one current compat class; base models (no '/' in architecture) are never incompatible
+function archCorrect(m: ModelInfo, cur: string | null): boolean {
+    const arch = m.architecture ?? '', compat = m.compat_class;
+    if (compat && cur && arch.includes('/')) {
+        if (arch.endsWith('/vae') && compat.startsWith('stable-diffusion-v3') && cur.startsWith('stable-diffusion-v3')) return true;
+        if (arch.endsWith('/vae') && compat.startsWith('flux-1') && cur.startsWith('hidream-i1')) return true;
+        if (arch.endsWith('/lora') && compat.startsWith('flux-1') && cur.startsWith('chroma')) return true;
+        return compat === cur;
+    }
+    return true;
+}
+
+function compatOfModel(name: string): string | null {
+    const clean = cleanModelName(name);
+    const hit = (paramState.models['Stable-Diffusion'] ?? []).find(([n]) => cleanModelName(n) === clean);
+    return hit ? paramState.modelClasses[hit[1]]?.compat_class ?? null : null;
+}
+
+// classic greys sub-models (loras, vaes, embeddings, controlnets) that fit none of the enabled base-model params
+export function isModelArchCorrect(m: ModelInfo): boolean {
+    for (const p of paramState.params) {
+        if (p.type !== 'model' || p.subtype !== 'Stable-Diffusion' || !paramState.isEnabled(p)) continue;
+        const v = `${paramState.values[p.id] ?? ''}`;
+        const compat = v ? compatOfModel(v) : null;
+        if (compat && archCorrect(m, compat)) return true;
+    }
+    return archCorrect(m, paramState.model?.compat || null);
+}
