@@ -23,7 +23,13 @@
     const actionsAbove = $derived(ui.mobile || ui.settings.imageActions === 'above-metadata');
     // classic renders the server's welcome override (or version/experimental notice) into #welcome_message
     let welcome = $state('');
-    classicDoc().then(d => (welcome = d.getElementById('welcome_message')?.innerHTML.trim() ?? '')).catch(() => {});
+    // classic inserts #extra_welcome_message (ExtraWelcomeInfo plus the admin-set-password warning) into its automatic welcome
+    let extraWelcome = $state('');
+    const defaultMessage = 'Select a model in the Models tab below, write a prompt and press Generate.';
+    classicDoc().then(d => {
+        welcome = d.getElementById('welcome_message')?.innerHTML.trim() ?? '';
+        extraWelcome = d.getElementById('extra_welcome_message')?.innerHTML.trim() ?? '';
+    }).catch(() => {});
     let dropping = $state(false);
     let ar = $state(1), sw = $state(0), sh = $state(0);
     const side = $derived(ar <= 1.2);
@@ -87,7 +93,14 @@
                 {#if welcome}
                     <EmptyState icon={LImage} title=""><div class="welcome">{@html linkify(welcome)}</div></EmptyState>
                 {:else}
-                    <EmptyState icon={LImage} title="Ready to generate" message="Select a model in the Models tab below, write a prompt and press Generate.">
+                    <EmptyState icon={LImage} title={extraWelcome ? '' : 'Ready to generate'} message={extraWelcome ? '' : defaultMessage}>
+                        {#if extraWelcome}
+                            <div class="extra flex basis-full flex-col items-center">
+                                <div class="welcome">{@html linkify(extraWelcome)}</div>
+                                <p class="text-body text-ink">Ready to generate</p>
+                                <p class="mt-1 text-ui leading-[19px]">{defaultMessage}</p>
+                            </div>
+                        {/if}
                         {#if ui.mobile}<p>Swipe right for Parameters, left for Output, or up to open the bottom drawer.</p>{/if}
                     </EmptyState>
                 {/if}
