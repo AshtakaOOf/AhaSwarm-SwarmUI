@@ -14,7 +14,7 @@
     import { userSettings } from './lib/state/usersettings.svelte';
     import { startSettingsSync } from './lib/state/settingsSync';
     import { presetState } from './lib/state/presets.svelte';
-    import { ensureCurrentModel } from './lib/state/models';
+    import { checkIncompatibleEnabled, ensureCurrentModel } from './lib/state/models';
     import type { Component } from 'svelte';
     import type { Page } from './lib/state/ui.svelte';
     import { installNavGuard } from './lib/util/navGestures';
@@ -123,6 +123,8 @@
             stopSync?.();
         };
     });
+
+    $effect(() => { checkIncompatibleEnabled(); });
 
     // value changes call schedulePersist(); this watches toggles
     $effect(() => {

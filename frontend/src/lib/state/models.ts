@@ -80,10 +80,55 @@ function archCorrect(m: ModelInfo, cur: string | null): boolean {
     return true;
 }
 
-function compatOfModel(name: string): string | null {
+function archOfModel(subtype: string, name: string): string | null {
     const clean = cleanModelName(name);
-    const hit = (paramState.models['Stable-Diffusion'] ?? []).find(([n]) => cleanModelName(n) === clean);
-    return hit ? paramState.modelClasses[hit[1]]?.compat_class ?? null : null;
+    return (paramState.models[subtype] ?? []).find(([n]) => cleanModelName(n) === clean)?.[1] ?? null;
+}
+
+function compatOfModel(name: string): string | null {
+    const arch = archOfModel('Stable-Diffusion', name);
+    return arch ? paramState.modelClasses[arch]?.compat_class ?? null : null;
+}
+
+const NONE = new Set(['', 'none', '(none)', 'automatic']);
+const PROMPT_TAG = /<(lora|embedding|embed):([^>:]+)/gi;
+
+// sub-models in use: enabled loras, vae and controlnet params, plus <lora:>/<embed:> tags in the prompts
+function enabledSubModels(): ModelInfo[] {
+    const out: ModelInfo[] = [];
+    const add = (subtype: string, name: string) => {
+        const architecture = archOfModel(subtype, name);
+        if (architecture) out.push({ name: cleanModelName(name), architecture, compat_class: paramState.modelClasses[architecture]?.compat_class });
+    };
+    for (const l of paramState.byId['loras'] ? paramState.loras : []) add('LoRA', l.name);
+    for (const p of paramState.params) {
+        if (p.type !== 'model' || (p.subtype !== 'VAE' && p.subtype !== 'ControlNet') || !paramState.isEnabled(p)) continue;
+        const v = `${paramState.values[p.id] ?? ''}`.trim();
+        if (!NONE.has(v.toLowerCase())) add(p.subtype, v);
+    }
+    for (const key of ['prompt', 'negativeprompt']) {
+        for (const [, kind, name] of `${paramState.values[key] ?? ''}`.matchAll(PROMPT_TAG)) {
+            add(kind.toLowerCase() === 'lora' ? 'LoRA' : 'Embedding', name.trim());
+        }
+    }
+    return out;
+}
+
+// warn when the user enables an incompatible sub-model, or switches the main model while incompatible ones are enabled
+let compatWatch: { main: string; bad: Set<string> } | null = null;
+export function checkIncompatibleEnabled(): void {
+    const main = paramState.model?.name ?? '';
+    // skip until loaded, and while the main model's class info is still being fetched
+    const m = paramState.model;
+    if (!paramState.loaded || (main && m?.width == null && m?.arch == null && m?.compat == null)) return;
+    const bad = new Set(enabledSubModels().filter(m => !isModelArchCorrect(m)).map(m => m.name));
+    const prev = compatWatch;
+    compatWatch = { main, bad };
+    if (!prev) return; // initial load
+    const fresh = [...bad].filter(n => prev.main !== main || !prev.bad.has(n));
+    if (!fresh.length) return;
+    const names = fresh.map(n => n.split('/').pop()).join(', ');
+    ui.toast(`${names} ${fresh.length > 1 ? "aren't" : "isn't"} compatible with ${main || 'the current model'}`, 'warning');
 }
 
 // classic greys sub-models (loras, vaes, embeddings, controlnets) that fit none of the enabled base-model params
