@@ -73,15 +73,29 @@
             cancelAnimationFrame(raf);
         };
     }
+    // mobile: mount the current tab while closed (hidden) once idle, so the first open doesn't build it
+    let warm = $state(false);
+    $effect(() => {
+        if (!ui.mobile || ui.page !== 'generate') return;
+        const go = () => (warm = true);
+        if (typeof requestIdleCallback === 'function') {
+            const id = requestIdleCallback(go, { timeout: 3000 });
+            return () => cancelIdleCallback(id);
+        }
+        const t = window.setTimeout(go, 800);
+        return () => clearTimeout(t);
+    });
     $effect(() => {
         const tab = ui.bottomTab;
         const isOpen = open;
         const defer = ui.mobile;
         const busy = dragging;
+        const warmed = warm;
         return untrack(() => {
             if (!isOpen) {
                 opened = false;
                 sawBusy = false;
+                if (defer && warmed && !held.includes(tab)) hold(tab);
                 return;
             }
             if (held.includes(tab)) {
@@ -157,7 +171,7 @@
     <div class="loras"><LoraBar /></div>
 {/snippet}
 
-<section class="bottom" class:open style:min-height={open && openHeight > 0 ? `${openHeight}px` : undefined} aria-label="Browsers">
+<section class="bottom" class:open style:min-height={(open || held.length > 0) && openHeight > 0 ? `${openHeight}px` : undefined} aria-label="Browsers">
     {#if ui.mobile}
         <div class="strip mob" bind:this={stripEl} use:swipe={{ only: 'y', onmove: ondrag, onend: (info) => onYEnd(info, true) }}>
             <div class="rail" role="group" aria-label="Model and presets">{@render selectors()}</div>
@@ -217,6 +231,7 @@
     .content { flex: 1; min-height: 0; min-width: 0; overflow: hidden; overscroll-behavior-x: none; position: relative; }
     .hold { height: 100%; min-height: 0; min-width: 0; overflow: hidden; }
     .hold:not(.on) { visibility: hidden; position: absolute; inset: 0; pointer-events: none; content-visibility: hidden; }
+    .bottom:not(.open) .content { content-visibility: hidden; }
     @media (max-width: 768px) {
         .bottom { height: 100%; min-height: 0; }
         .bottom:not(.open) .content { visibility: hidden; pointer-events: none; content-visibility: hidden; }

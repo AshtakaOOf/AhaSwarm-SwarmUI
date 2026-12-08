@@ -66,7 +66,8 @@
       if (!sc.clientHeight) return;
       if (!sc.scrollTop && viewTop > 0 && !viewH) sc.scrollTop = viewTop;
       viewTop = sc.scrollTop;
-      viewH = sc.clientHeight;
+      // a collapsed drawer shrinks its scroller; keep the tallest viewport so closing doesn't unmount rows that reopening would mount again
+      viewH = Math.max(viewH, sc.clientHeight);
       offset = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop;
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
