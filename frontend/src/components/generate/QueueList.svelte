@@ -1,6 +1,7 @@
 <script lang="ts">
     import { gen, type Job } from '../../lib/state/gen.svelte';
     import { batchSettings } from '../../lib/state/batch.svelte';
+    import { ui } from '../../lib/state/ui.svelte';
     import { cleanModelName } from '../../lib/state/params.svelte';
     import { parseMetadata } from '../../lib/util/metadata';
     import { QueueItem, InfoButton } from '../ui';
@@ -70,7 +71,7 @@
         {#each running as j (j.id)}
             <div role="listitem">
                 <QueueItem title={title(j)} detail={stats(j)} status="running"
-                    progress={jobProgress(j)} dot={false} oncancel={() => gen.interruptJob(j)}>
+                    progress={jobProgress(j)} dot={false} oncancel={() => gen.interruptJob(j)} cancelDisabled={ui.settings.queueMode === 'server'}>
                     {#snippet heading()}{@render head(j)}{/snippet}
                     {#snippet actions()}
                         <InfoButton label="this generation" title="" wide compact class="bg-base">

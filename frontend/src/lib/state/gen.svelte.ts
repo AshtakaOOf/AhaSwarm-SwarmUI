@@ -102,6 +102,9 @@ export interface Job {
     intermediates: number;
     error?: string;
     handle?: WSHandle;
+    // held on the client until the job before it ends, so cancelling it never reaches the server
+    connect?: (onMessage: (m: GenWSMessage) => void) => WSHandle;
+    preview?: boolean;
 }
 
 let jobCounter = 0;
@@ -332,6 +335,39 @@ class GenState {
         this.schedulePoll(2000);
         this.refreshStatus();
         const live = this.jobs[0];
+        live.connect = connect;
+        live.preview = isPreview;
+        this.pump();
+    }
+
+    // one job on the server at a time: the next held job starts when the one before it ends or is cancelled
+    private interrupting = false;
+
+    private pump(): void {
+        if (this.interrupting) {
+            return;
+        }
+        const waiting = this.jobs.filter(j => j.state === 'running' && j.connect);
+        if (ui.settings.queueMode === 'server') {
+            // server-side queue: every gen goes to the server at once, as before
+            for (const j of [...waiting].reverse()) {
+                this.launch(j);
+            }
+            return;
+        }
+        if (this.running.some(j => j.handle)) {
+            return;
+        }
+        const next = waiting[waiting.length - 1];
+        if (next) {
+            this.launch(next);
+        }
+    }
+
+    private launch(live: Job): void {
+        const connect = live.connect!;
+        live.connect = undefined;
+        const images = live.images;
         const slot = (bi: string): Slot => {
             const key = `${live.id}-${bi}`;
             if (!live.slots[key]) {
@@ -381,11 +417,11 @@ class GenState {
                     if (out.intermediate) {
                         live.intermediates++;
                     }
-                    if (!isPreview) {
+                    if (!live.preview) {
                         this.outputs = capOutputs([out, ...this.outputs]);
                     }
                     // classic gotImageResult: swap unless Auto Swap To Images is off and something is shown
-                    if (isPreview || batchSettings.values.autoSwapImages || !this.current) {
+                    if (live.preview || batchSettings.values.autoSwapImages || !this.current) {
                         this.current = out;
                     }
                     this.livePreview = null;
@@ -407,6 +443,8 @@ class GenState {
                 ui.error(e);
             }
         }).finally(() => {
+            live.handle = undefined;
+            this.pump();
             for (const s of Object.values(live.slots)) {
                 s.done = true;
             }
@@ -575,7 +613,21 @@ class GenState {
         }
         job.state = 'interrupted';
         noteJobCompletion(job);
+        job.connect = undefined;
+        const launched = !!job.handle;
         job.handle?.close();
+        if (launched) {
+            // only this job is on the server, so interrupting the session stops just it
+            this.interrupting = true;
+            try {
+                await api.interruptAll(false);
+            }
+            catch (e) {
+                ui.error(e);
+            }
+            this.interrupting = false;
+        }
+        this.pump();
         this.refreshStatus();
     }
 
@@ -597,6 +649,7 @@ class GenState {
         }
         for (const j of jobs) {
             noteJobCompletion(j);
+            j.connect = undefined;
             j.handle?.close();
         }
         this.livePreview = null;

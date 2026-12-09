@@ -117,6 +117,7 @@ export interface LocalSettings {
     lastCustomAccent: string;
     historyThumbSize: number;
     ctrlEnterGenerates: boolean;
+    queueMode: 'client' | 'server';
     modelPlaceholder: 'icon' | 'swarm';
     imageActions: 'overlay' | 'above-metadata';
     hiddenImageActions: string[];
@@ -138,6 +139,7 @@ const defaults: LocalSettings = {
     keepTabAwake: false,
     historyThumbSize: 104,
     ctrlEnterGenerates: true,
+    queueMode: 'client',
     modelPlaceholder: 'icon',
     imageActions: 'overlay',
     hiddenImageActions: ['upscale2x'],
