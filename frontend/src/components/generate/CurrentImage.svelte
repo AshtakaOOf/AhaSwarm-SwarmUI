@@ -41,12 +41,12 @@
     });
     async function ondrop(e: DragEvent) {
         dropping = false;
+        e.preventDefault();
+        e.stopPropagation();
         const file = e.dataTransfer?.files?.[0];
         if (!file) {
             return;
         }
-        e.preventDefault();
-        e.stopPropagation();
         const isJson = file.name.endsWith('.json') || file.type === 'application/json';
         if (!isJson && !/^(image|video|audio)\//.test(file.type)) {
             return;
