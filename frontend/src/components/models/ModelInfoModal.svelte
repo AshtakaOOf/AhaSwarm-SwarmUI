@@ -10,6 +10,7 @@
     import LPencil from '@lucide/svelte/icons/pencil';
     import LHistory from '@lucide/svelte/icons/history';
     import LFileCode from '@lucide/svelte/icons/file-code';
+    import LBookOpen from '@lucide/svelte/icons/book-open';
     import LTextCursor from '@lucide/svelte/icons/text-cursor';
     import LTrash2 from '@lucide/svelte/icons/trash-2';
     import type { ModelInfo } from '../../lib/api/types';
@@ -26,7 +27,7 @@
     import { fileToDataUrl } from '../../lib/util/metadata';
     import { modelFacts, stripHtml } from '../../lib/util/modelInfo';
     import { getCivitaiMetadata, imageToData, parseCivitaiUrl, searchCivitaiForHash } from '../../lib/util/civitai';
-    import { Button, Dropdown, FormRow, GalleryCard, Icon, ImageInput, KeyValueList, Menu, Modal, TextInput, Textarea, Toggle, copyText, type MenuItem } from '../ui';
+    import { Button, Dropdown, FormRow, GalleryCard, Icon, ImageInput, KeyValueList, Menu, Modal, TextInput, Textarea, Toggle, copyText, safeUrl, type MenuItem } from '../ui';
 
     const PREDICTION_TYPES = [
         { value: '', label: 'Unspecified' },
@@ -82,11 +83,14 @@
             ui.error(e);
         }
     }
+    // classic: docs link of the model's class, shared by its compat class
+    const docsUrl = $derived(safeUrl(`${paramState.modelClasses[m.architecture ?? '']?.docs_url ?? ''}`));
     const moreItems = $derived<MenuItem[]>([
         { label: 'Copy path', icon: LCopy, onselect: () => copyText(m.name) },
         ...(m.trigger_phrase ? [{ label: 'Add trigger', icon: LText, onselect: () => append('prompt', `${m.trigger_phrase}`) }] : []),
         ...(subtype === 'LoRA' ? [{ label: 'Add to prompt', icon: LPlus, onselect: () => append('prompt', `<lora:${name}>`) }] : []),
         ...(canBrowseModelHistory(subtype) ? [{ label: 'Browse history', icon: LHistory, onselect: () => { browseModelHistory(subtype, m.name); onclose(); } }] : []),
+        ...(docsUrl ? [{ label: 'View Model Type Docs', icon: LBookOpen, onselect: () => window.open(docsUrl, '_blank', 'noopener') }] : []),
         ...(canEdit ? [{ label: 'View raw header', icon: LFileCode, onselect: () => (viewingHeader = true) }] : []),
         ...(canManage ? [
             { label: 'Rename', icon: LTextCursor, onselect: () => (renaming = true) },

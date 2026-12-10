@@ -30,7 +30,7 @@
     const can = hasPermission;
     const TABS = subPages('utilities');
     $effect(() => { if (!TABS.some(t => t.id === ui.sub.utilities)) ui.setSub('utilities', 'info'); });
-    const TYPES = [{ value: 'Stable-Diffusion', label: 'Base Model' }, { value: 'LoRA', label: 'LoRA' }, { value: 'VAE', label: 'VAE' }, { value: 'Embedding', label: 'Embedding' }, { value: 'ControlNet', label: 'ControlNet' }];
+    const TYPES = [{ value: 'Stable-Diffusion', label: 'Base Model' }, { value: 'Diffusion-Models', label: 'Diffusion_Models Folder' }, { value: 'LoRA', label: 'LoRA' }, { value: 'VAE', label: 'VAE' }, { value: 'Embedding', label: 'Embedding' }, { value: 'ControlNet', label: 'ControlNet' }];
     const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
     const names = (t: string) => (paramState.models[t] ?? []).map(m => m[0]);
 

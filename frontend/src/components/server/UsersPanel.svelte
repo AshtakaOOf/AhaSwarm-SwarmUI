@@ -53,6 +53,15 @@
 
 
     let info = $state<any>(null), oauth = $state('');
+    // classic durationStringify
+    function duration(sec: number): string {
+        let s = Number(sec) || 0;
+        const h = Math.floor(s / 3600);
+        s -= h * 3600;
+        const m = Math.floor(s / 60);
+        s -= m * 60;
+        return `${h > 0 ? `${h}h ` : ''}${m > 0 ? `${m}m ` : ''}${h === 0 ? `${Math.floor(s)}s` : ''}`;
+    }
     async function confirmDiscardRole(): Promise<boolean> {
         if (view?.kind !== 'role' || edits <= 0) return true;
         return ui.ask('Discard unsaved role changes?', 'Your unsaved edits to this role will be lost.', { confirmLabel: 'Discard' });
@@ -222,7 +231,7 @@
             <Section icon={LUser} plain title="User: {name}">
                 {#if name === LOCAL_USER}
                     <p class="note"><LLock size={14} aria-hidden="true" />This is SwarmUI's built-in local user, used for accountless and local access. It can't be edited or deleted here, since changing it can lock you out of the server.</p>
-                    {#if info}<KeyValueList dense label="User info" items={[{ key: 'Password was set by', value: info.password_set_by_admin ? 'Admin' : 'User' }]} />{/if}
+                    {#if info}<KeyValueList dense label="User info" items={[{ key: 'Password was set by', value: info.password_set_by_admin ? 'Admin' : 'User' }, { key: 'Total generation time', value: duration(info.total_gen_time_seconds) }]} />{/if}
                 {:else}
                     {#if name === me}
                         <p class="note"><LInfo size={14} aria-hidden="true" />This is you! You shouldn't admin-edit yourself.</p>
@@ -239,6 +248,9 @@
                             </FormRow>
                             <FormRow label="OAuth email" info="The OAuth email linked to this user. Leave empty to clear it.">
                                 <div class="inline field"><TextInput aria-label="OAuth email" type="email" bind:value={oauth} /><Button icon={LMail} disabled={oauth === (info.oauth_email ?? '')} onclick={() => applyOAuth(name)}>Apply</Button></div>
+                            </FormRow>
+                            <FormRow label="Total generation time" info="Total backend generation time for this user, excluding model loading.">
+                                <b>{duration(info.total_gen_time_seconds)}</b>
                             </FormRow>
                         </div>
                     {:else}<Skeleton lines={2} label="Loading user" />{/if}

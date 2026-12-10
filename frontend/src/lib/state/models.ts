@@ -75,6 +75,7 @@ function archCorrect(m: ModelInfo, cur: string | null): boolean {
         if (arch.endsWith('/vae') && compat.startsWith('stable-diffusion-v3') && cur.startsWith('stable-diffusion-v3')) return true;
         if (arch.endsWith('/vae') && compat.startsWith('flux-1') && cur.startsWith('hidream-i1')) return true;
         if (arch.endsWith('/lora') && compat.startsWith('flux-1') && cur.startsWith('chroma')) return true;
+        if (arch.endsWith('/lora') && compat === 'minimax-h3' && cur === 'minimax-h3-image') return true;
         return compat === cur;
     }
     return true;
