@@ -1,5 +1,6 @@
 <script lang="ts">
-    import { hasPermission } from '../../lib/api/swarm';
+    import { api, hasPermission } from '../../lib/api/swarm';
+    import type { ModelInfo } from '../../lib/api/types';
     import { ui, type BottomTab } from '../../lib/state/ui.svelte';
     import { swipe, type SwipeInfo } from '../../lib/util/swipe';
     import { toolState } from '../../lib/state/tools.svelte';
@@ -17,6 +18,22 @@
 
     const loadPresets = lazy(() => import('../presets/PresetsPage.svelte'));
     const loadModels = lazy(() => import('../models/ModelsPage.svelte'));
+    const loadModelInfo = lazy(() => import('../models/ModelInfoDialog.svelte'));
+    let modelInfo = $state<ModelInfo | null>(null);
+    // right-click the model selector: same info modal as the models browser
+    async function openModelInfo(e: MouseEvent) {
+        e.preventDefault();
+        const name = paramState.values['model'];
+        if (!name) {
+            return;
+        }
+        try {
+            modelInfo = (await api.describeModel(name)).model;
+        }
+        catch (e) {
+            ui.error(e);
+        }
+    }
     $effect(() => {
         if (!ui.mobile || ui.page !== 'generate') return;
         const go = () => { loadPresets(); loadModels(); };
@@ -157,7 +174,8 @@
 
 {#snippet selectors()}
     <span class="lbl">Model:</span>
-    <div class="model">
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="model" oncontextmenu={openModelInfo}>
         <Dropdown searchable id="model-select" ariaLabel="Model" options={modelOpts} value={paramState.values['model']} placeholder="Select a model…"
             onchange={(v: string) => selectModel(v)} />
     </div>
@@ -170,6 +188,11 @@
     {/if}
     <div class="loras"><LoraBar /></div>
 {/snippet}
+
+{#if modelInfo}
+    {#await loadModelInfo() then ModelInfoDialog}<ModelInfoDialog model={modelInfo} subtype="Stable-Diffusion" onclose={() => (modelInfo = null)} />{/await}
+{/if}
+
 
 <section class="bottom" class:open style:min-height={(open || held.length > 0) && openHeight > 0 ? `${openHeight}px` : undefined} aria-label="Browsers">
     {#if ui.mobile}

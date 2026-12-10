@@ -1,7 +1,6 @@
 <script lang="ts">
     import LStar from '@lucide/svelte/icons/star';
-    import LPlay from '@lucide/svelte/icons/play';
-    import LLayers from '@lucide/svelte/icons/layers';
+    import LCheck from '@lucide/svelte/icons/check';
     import LPlus from '@lucide/svelte/icons/plus';
     import LMinus from '@lucide/svelte/icons/minus';
     import LText from '@lucide/svelte/icons/text-cursor-input';
@@ -95,7 +94,7 @@
             { label: 'Delete', icon: LTrash2, danger: true, onselect: deleteModel },
         ] : []),
     ]);
-    const actionIcon = $derived(subtype === 'LoRA' ? (active ? LMinus : LPlus) : LPlay);
+    const actionIcon = $derived(subtype === 'LoRA' ? (active ? LMinus : LPlus) : LCheck);
     const archOptions = $derived(Object.entries(paramState.modelClasses).map(([id, c]: [string, any]) => ({ value: id, label: c.name ?? id })));
 
     let editing = $state(false);
@@ -211,7 +210,7 @@
     </div>
     {#snippet footer()}
         <Button icon={LStar} fill={starred ? 'currentColor' : 'none'} aria-pressed={starred} onclick={onstar}>{starred ? 'Unstar' : 'Star'}</Button>
-        {#if subtype === 'Stable-Diffusion'}<Button icon={LLayers} onclick={setRefiner}>Set as refiner</Button>{/if}
+        {#if subtype === 'Stable-Diffusion'}<Button onclick={setRefiner}>Set as refiner</Button>{/if}
         {#if subtype === 'Embedding'}
             <Button icon={LPlus} onclick={() => append('prompt', `<embed:${name}>`)}>Add to prompt</Button>
             <Button icon={LMinus} onclick={() => append('negativeprompt', `<embed:${name}>`)}>Add to negative</Button>

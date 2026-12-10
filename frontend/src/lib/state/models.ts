@@ -2,6 +2,8 @@ import { api } from '../api/swarm';
 import type { ModelInfo } from '../api/types';
 import { paramState, cleanModelName } from './params.svelte';
 import { ui } from './ui.svelte';
+import { presetState } from './presets.svelte';
+import { promptHasWildcard, toggleWildcardInPrompt } from '../util/wildcard';
 import { resolveUrl } from '../api/client';
 
 export const SWARM_MODEL_PLACEHOLDER = 'imgs/model_placeholder.jpg';
@@ -141,4 +143,87 @@ export function isModelArchCorrect(m: ModelInfo): boolean {
         if (compat && archCorrect(m, compat)) return true;
     }
     return archCorrect(m, paramState.model?.compat || null);
+}
+
+// shared by the models browser and the model selector's right-click info modal
+export const modelFoldersOf = (files: { name: string }[]) =>
+    [...new Set(files.map(f => f.name.includes('/') ? f.name.substring(0, f.name.lastIndexOf('/')) : ''))].filter(Boolean).sort();
+
+export const isModelStarred = (subtype: string, m: ModelInfo) => (presetState.userData?.starred_models?.[subtype] ?? []).includes(m.name);
+
+export async function toggleModelStar(subtype: string, m: ModelInfo): Promise<void> {
+    const all: Record<string, string[]> = { ...($state.snapshot(presetState.userData?.starred_models) ?? {}) };
+    const list = (all[subtype] ?? []).filter(n => n !== m.name);
+    if (!isModelStarred(subtype, m)) {
+        list.push(m.name);
+    }
+    if (list.length) {
+        all[subtype] = list;
+    }
+    else {
+        delete all[subtype];
+    }
+    if (presetState.userData) {
+        presetState.userData.starred_models = all;
+    }
+    try {
+        await api.setStarredModels(all);
+    }
+    catch (e) {
+        ui.error(e);
+    }
+}
+
+const embedChunk = (m: ModelInfo) => `<embed:${cleanModelName(m.name)}>`;
+
+export function isModelActive(subtype: string, m: ModelInfo): boolean {
+    switch (subtype) {
+        case 'Stable-Diffusion':
+        case 'VAE': {
+            const v = subtype === 'Stable-Diffusion' ? paramState.values['model'] : paramState.values['vae'];
+            return v === cleanModelName(m.name) || v === m.name;
+        }
+        case 'LoRA': return paramState.loras.some(l => l.name === cleanModelName(m.name));
+        case 'Embedding': return `${paramState.values['prompt'] ?? ''} ${paramState.values['negativeprompt'] ?? ''}`.includes(embedChunk(m));
+        case 'Wildcards': return promptHasWildcard(`${paramState.values['prompt'] ?? ''}`, m.name);
+        default: return false;
+    }
+}
+
+export function modelActionLabel(subtype: string, m: ModelInfo): string {
+    switch (subtype) {
+        case 'Stable-Diffusion': return 'Use model';
+        case 'VAE': return 'Use VAE';
+        case 'LoRA': return isModelActive(subtype, m) ? 'Remove LoRA' : 'Add LoRA';
+        case 'Embedding': return isModelActive(subtype, m) ? 'Remove from prompt' : (m.is_negative_embedding ? 'Add to negative' : 'Add to prompt');
+        case 'Wildcards': return isModelActive(subtype, m) ? 'Remove wildcard' : 'Add wildcard';
+        default: return '';
+    }
+}
+
+// classic browser click callbacks; false if the subtype has no action
+export function useBrowserModel(subtype: string, m: ModelInfo): boolean {
+    switch (subtype) {
+        case 'Stable-Diffusion':
+            selectModel(cleanModelName(m.name), { ...m, name: cleanModelName(m.name) });
+            return true;
+        case 'VAE':
+            paramState.set('vae', cleanModelName(m.name));
+            return true;
+        case 'LoRA':
+            paramState.toggleLora(m.name, m as any);
+            return true;
+        case 'Embedding': {
+            const key = m.is_negative_embedding ? 'negativeprompt' : 'prompt';
+            const chunk = embedChunk(m);
+            const cur = `${paramState.values[key] ?? ''}`;
+            paramState.set(key, cur.endsWith(chunk) ? cur.slice(0, -chunk.length).trim() : `${cur} ${chunk}`.trim());
+            return true;
+        }
+        case 'Wildcards':
+            toggleWildcardInPrompt(m.name); // classic wildcardHelpers.selectWildcard
+            return true;
+        default:
+            return false;
+    }
 }
