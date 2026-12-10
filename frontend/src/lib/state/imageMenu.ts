@@ -13,8 +13,9 @@ import { copyText, type MenuItem } from '$ahakit';
 import { editorState } from './editor.svelte';
 import { compare } from './compare.svelte';
 import { gen } from './gen.svelte';
+import { paramState } from './params.svelte';
 import { ui } from './ui.svelte';
-import { confirmAndDelete, historyPath, openInFolder, refineImage, reuseParams, toggleStar, upscale2x, useAsImagePrompt, useAsInit, viewInHistory } from './actions';
+import { confirmAndDelete, historyPath, openInFolder, refineImage, reuseParams, runSeedVR, toggleStar, upscale2x, useAsImagePrompt, useAsInit, viewInHistory } from './actions';
 
 export interface ImageRef { src: string; metadata: string | null }
 
@@ -28,6 +29,7 @@ export const IMAGE_ACTIONS = [
     { id: 'compare', label: 'Compare' },
     { id: 'upscale2x', label: 'Upscale 2x' },
     { id: 'refine', label: 'Refine Image' },
+    { id: 'seedvr', label: 'Run SeedVR' },
     { id: 'viewInHistory', label: 'View In History' },
     { id: 'copyMetadata', label: 'Copy Raw Metadata' },
     { id: 'copyPath', label: 'Copy Path' },
@@ -105,6 +107,9 @@ export function imageMoreItems(c: ImageRef, ondone?: () => void): MenuItem[] {
     }
     if (kind === 'image' && imageActionOn('refine')) {
         items.push({ label: 'Refine Image', title: 'Runs an instant generation with Refine / Upscale turned on', onselect: go(() => refineImage(c.src, c.metadata)) });
+    }
+    if ((kind === 'image' || kind === 'video') && paramState.byId['seedvrmodel'] && imageActionOn('seedvr')) {
+        items.push({ label: 'Run SeedVR', title: 'Runs SeedVR on this image or video with the current SeedVR settings', onselect: go(() => runSeedVR(c.src, c.metadata)) });
     }
     if (!isData && imageActionOn('viewInHistory')) {
         items.push({ label: 'View In History', icon: LFolder, title: 'Jumps the History browser to where this file is at.', onselect: go(() => viewInHistory(c.src)) });

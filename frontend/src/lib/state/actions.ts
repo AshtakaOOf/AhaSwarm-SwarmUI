@@ -55,6 +55,13 @@ async function toDataUrl(src: string): Promise<string> {
 
 function naturalSize(dataUrl: string): Promise<[number, number]> {
     return new Promise((resolve) => {
+        if (dataUrl.startsWith('data:video')) {
+            const v = document.createElement('video');
+            v.onloadedmetadata = () => resolve([v.videoWidth, v.videoHeight]);
+            v.onerror = () => resolve([0, 0]);
+            v.src = dataUrl;
+            return;
+        }
         const img = new Image();
         img.onload = () => resolve([img.naturalWidth, img.naturalHeight]);
         img.onerror = () => resolve([0, 0]);
@@ -186,6 +193,22 @@ export async function refineImage(src: string, metadata: string | null): Promise
     try {
         const data = await toDataUrl(src);
         const overrides: Record<string, any> = { initimage: data, initimagecreativity: 0, images: 1 };
+        // classic user setting RefineImageStartSize
+        const startSize = `${userSettings.get('ui.refineimagestartsize', 'Image Aspect, User Size')}`;
+        if (startSize !== 'User Size' && paramState.byId['width'] && paramState.byId['height']) {
+            let [w, h] = await naturalSize(data);
+            if (w && h) {
+                if (startSize === 'Image Aspect, User Size') {
+                    const scale = Math.sqrt(Number(paramState.values['width']) * Number(paramState.values['height']) / (w * h));
+                    w *= scale;
+                    h *= scale;
+                }
+                const precision = paramState.resolutionPrecision();
+                overrides['aspectratio'] = 'Custom';
+                overrides['width'] = Math.round(w / precision) * precision;
+                overrides['height'] = Math.round(h / precision) * precision;
+            }
+        }
         const params = parseMetadata(metadata)?.params ?? {};
         if ('seed' in params && !('refinercontrolpercentage' in params)) {
             overrides['seed'] = params['seed'];
@@ -204,6 +227,52 @@ export async function refineImage(src: string, metadata: string | null): Promise
                 paramState.groupToggles['initimage'] = initOrig;
             }
             paramState.groupToggles['refineupscale'] = refineOrig;
+        }
+    }
+    catch (e) {
+        ui.error(e);
+    }
+}
+
+// classic "Run SeedVR": only the SeedVR group's params (plus a few always kept) go to the server
+export async function runSeedVR(src: string, metadata: string | null): Promise<void> {
+    const model = paramState.values['seedvrmodel'];
+    if (!model || model === 'None') {
+        ui.toast('Select a SeedVR Model before using SeedVR.', 'error');
+        return;
+    }
+    try {
+        const data = await toDataUrl(src);
+        const [width, height] = await naturalSize(data);
+        const overrides: Record<string, any> = { model, seedvronly: true, noloadmodels: true, images: 1, width, height, initimage: data };
+        const source = parseMetadata(metadata)?.params;
+        overrides['prompt'] = source?.['prompt'] ?? '';
+        overrides['negativeprompt'] = source?.['negativeprompt'] ?? '';
+        if (source?.['seed'] != null && !('seedvrmodel' in source)) {
+            overrides['seed'] = source['seed'];
+        }
+        const retained = new Set([...Object.keys(overrides), 'prompt', 'negativeprompt', 'seed', 'videoformat', 'colordepth', 'preferreddtype', 'modelattentionbackend', 'vaetilesize', 'vaetileoverlap', 'vaetemporaltilesize', 'vaetemporaltileoverlap']);
+        for (const p of Object.values(paramState.byId)) {
+            if (p.always_retain || paramState.groupChain((p as any).original_group || p.group).some(g => g.id === 'seedvr')) {
+                retained.add(p.id);
+            }
+        }
+        const original = paramState.groupToggles['seedvr'];
+        paramState.groupToggles['seedvr'] = true;
+        try {
+            gen.generate(overrides, true, (input) => {
+                for (const key of Object.keys(input)) {
+                    if (!retained.has(key)) {
+                        delete input[key];
+                    }
+                }
+                if (source) {
+                    input['extra_metadata'] = { seedvr_source_metadata: metadata };
+                }
+            });
+        }
+        finally {
+            paramState.groupToggles['seedvr'] = original;
         }
     }
     catch (e) {

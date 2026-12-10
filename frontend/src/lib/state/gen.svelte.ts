@@ -281,6 +281,7 @@ class GenState {
         if (withPresets && presetState.current.length) {
             input['presets'] = [...presetState.current]; // classic getGenInput: server applies the current preset stack
         }
+        post?.(input); // classic postCollectRun
         if (!input['model']) {
             ui.toast('Pick a model first (Models tab or the model selector).', 'warning');
             return;
