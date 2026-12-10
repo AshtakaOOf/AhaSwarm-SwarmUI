@@ -45,12 +45,13 @@ export function imageSets(outputs: OutputImage[]): OutputImage[][] {
     return [...sets.values()].map(s => (s.length > 1 ? [...s.filter(o => !o.intermediate), ...s.filter(o => o.intermediate)] : s));
 }
 
-const MAX_OUTPUTS = 300;
 const MAX_DATA_OUTPUTS = 30;
 function capOutputs(list: OutputImage[]): OutputImage[] {
     let data = 0;
     const kept = list.filter(o => !o.src.startsWith('data:') || ++data <= MAX_DATA_OUTPUTS);
-    return kept.length > MAX_OUTPUTS ? kept.slice(0, MAX_OUTPUTS) : kept;
+    // classic user setting MaxBatchRetain
+    const max = Math.max(1, parseInt(`${userSettings.get('ui.maxbatchretain', 10000)}`) || 10000);
+    return kept.length > max ? kept.slice(0, max) : kept;
 }
 
 function requestedRatio(input: Record<string, unknown>): string | undefined {
@@ -272,7 +273,7 @@ class GenState {
         }
     }
 
-    generate(overrides: Record<string, any> = {}, withPresets = true): void {
+    generate(overrides: Record<string, any> = {}, withPresets = true, post?: (input: Record<string, any>) => void): void {
         if (!paramState.loaded) {
             ui.toast('Parameters are still loading.', 'warning');
             return;
