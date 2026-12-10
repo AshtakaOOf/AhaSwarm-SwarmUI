@@ -73,6 +73,7 @@
     const posTok = tokenCounter('prompt');
     const negTok = tokenCounter('negativeprompt');
     import { Chip, IconButton, Menu, ParamGroup, Suggestions, Textarea, type MenuItem } from '../ui';
+    import { longPress } from '$ahakit';
     import GenerateControls from './GenerateControls.svelte';
     import { lazy } from '../../lib/util/lazy';
     const mq = typeof matchMedia === 'function' ? matchMedia('(max-width: 760px)') : null;
@@ -116,6 +117,24 @@
             any = true;
         }
         return any;
+    }
+    // classic prompt image menu: resolution buttons + remove
+    let mediaMenu: ReturnType<typeof Menu> | undefined = $state();
+    let mediaItems = $state<MenuItem[]>([]);
+    function openMediaMenu(x: { key: string; i: number; m: any }, px: number, py: number) {
+        const img = new Image();
+        img.onload = () => {
+            const w = img.naturalWidth, h = img.naturalHeight;
+            mediaItems = [
+                { label: 'Use Closest Aspect Ratio', title: "Sets the Aspect Ratio parameter to whatever's closest, avoiding 'Custom'", onselect: () => paramState.useImageResolution('closest', w, h) },
+                { label: 'Use Exact Aspect Ratio', title: 'Sets the Aspect Ratio to Custom, and resolution to a perfectly matched aspect ratio for this image (rounded to x32 pixels)', onselect: () => paramState.useImageResolution('ratio', w, h) },
+                { label: 'Use Resolution', title: "Sets the Aspect Ratio to Custom, and resolution to exactly this image's resolution, with rounding to x32 pixels to avoid errors", onselect: () => paramState.useImageResolution('rounded', w, h) },
+                { label: 'Use Exact Aspect Resolution', title: "Sets the Aspect Ratio to Custom, and resolution to exactly this image's resolution, without any rounding", onselect: () => paramState.useImageResolution('exact', w, h) },
+                { label: 'Remove', onselect: () => removeMedia(x.key, x.i) },
+            ];
+            mediaMenu?.openAt(px, py);
+        };
+        img.src = x.m.data;
     }
     function removeMedia(key: string, i: number) {
         const list = [...(paramState.values[key] ?? [])];
@@ -338,7 +357,8 @@
             <div class="chips">
                 {#if media.length}<div class="chipset" role="group" aria-label="Prompt media">{#each media as x (x.key + x.i)}{@const name = x.m.filename ?? 'pasted media'}
                     {#snippet thumb()}<img src={x.m.data} alt="" class="pm-thumb" />{/snippet}
-                    <Chip size="lg" media={x.key === 'promptimages' ? thumb : undefined} maxChars={24} label={name} title={name} removeLabel="Remove {name}" onclick={() => (ui.fullView = { src: x.m.data, metadata: null })} onremove={() => removeMedia(x.key, x.i)} />{/each}</div>{/if}
+                    <!-- svelte-ignore a11y_no_static_element_interactions --><span class="pm-wrap" oncontextmenu={(e: MouseEvent) => { if (x.key === 'promptimages') { e.preventDefault(); openMediaMenu(x, e.clientX, e.clientY); } }} use:longPress={{ onlong: (px: number, py: number) => { if (x.key === 'promptimages') { openMediaMenu(x, px, py); } } }}><Chip size="lg" media={x.key === 'promptimages' ? thumb : undefined} maxChars={24} label={name} title={name} removeLabel="Remove {name}" onclick={() => (ui.fullView = { src: x.m.data, metadata: null })} onremove={() => removeMedia(x.key, x.i)} /></span>{/each}</div>{/if}
+                <Menu bind:this={mediaMenu} items={mediaItems} label="Prompt image actions" />
             </div>
         {/if}
         <input bind:this={fileInput} type="file" accept={acceptKind} multiple hidden onchange={(e) => { addFiles([...(e.currentTarget.files ?? [])]); e.currentTarget.value = ''; }} />
@@ -396,6 +416,7 @@
     .tokens { position: absolute; right: 10px; bottom: 6px; line-height: 19px; pointer-events: none; }
     .chips { display: flex; flex-direction: column; gap: var(--space-1); }
     .chipset { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+    .pm-wrap { display: contents; }
     .pm-thumb { align-self: stretch; height: 100%; aspect-ratio: 1; object-fit: cover; }
     .toolbar { display: flex; align-items: center; gap: var(--space-1); margin-top: var(--space-1); }
 </style>

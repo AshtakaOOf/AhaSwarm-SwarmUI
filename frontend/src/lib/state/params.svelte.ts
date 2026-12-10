@@ -744,6 +744,31 @@ class ParamState {
         this.schedulePersist();
     }
 
+    // classic prompt image resolution buttons
+    useImageResolution(mode: 'closest' | 'ratio' | 'rounded' | 'exact', w: number, h: number): void {
+        if (mode === 'closest') {
+            let best = '1:1', diff = Infinity;
+            for (const ar of ASPECT_RATIOS) {
+                const d = Math.abs(ar.width / ar.height - w / h);
+                if (d < diff) {
+                    best = ar.id;
+                    diff = d;
+                }
+            }
+            this.set('aspectratio', best);
+            return;
+        }
+        this.set('aspectratio', 'Custom');
+        if (mode === 'ratio') {
+            const width = Math.round(Math.sqrt(512 * 512 * (w / h)));
+            const height = Math.round(512 * 512 / width);
+            this.set('width', roundTo(width * (this.model?.width || 512) / 512, 32));
+            this.set('height', roundTo(height * (this.model?.height || 512) / 512, 32));
+            return;
+        }
+        this.set('width', mode === 'rounded' ? roundTo(w, 32) : w);
+        this.set('height', mode === 'rounded' ? roundTo(h, 32) : h);
+    }
     // classic swap_aspectratio_button
     swapResolution(): void {
         [this.values['width'], this.values['height']] = [this.values['height'], this.values['width']];

@@ -5,7 +5,7 @@
 
     let { open = $bindable(false), oninsert }: { open?: boolean; oninsert: (text: string) => void } = $props();
 
-    const TYPES = [{ value: 'region', label: 'Classic Regions' }, { value: 'ideogram', label: 'Ideogram JSON Elements' }];
+    const TYPES = [{ value: 'region', label: 'Classic Regions' }, { value: 'ideogram', label: 'JSON Bounding Box Elements' }];
     let type = $state(localStorage.getItem('ahaswarm.region.type') === 'ideogram' ? 'ideogram' : 'region');
     let x = $state(0.25), y = $state(0.25), w = $state(0.5), h = $state(0.5);
     let strength = $state(0.5);
@@ -78,7 +78,8 @@
         const text = prompt.trim();
         open = false;
         if (type === 'ideogram') {
-            oninsert(`{"type": "obj", "bbox": [${Math.round(cy * 1000)}, ${Math.round(cx * 1000)}, ${Math.round((cy + ch) * 1000)}, ${Math.round((cx + cw) * 1000)}], "desc": "${text}"}`);
+            const f = (v: number) => (Math.round(v / 0.001) * 0.001).toFixed(3);
+            oninsert(`<bbox[${f(cx)},${f(cy)},${f(cx + cw)},${f(cy + ch)}]:${text}>`);
             return;
         }
         const key = inpaint ? 'object' : 'region';
@@ -90,7 +91,7 @@
     <p class="aha-muted">Gives a box of the image its own prompt during generation, optionally auto-inpainting it after. Add <code>&lt;region:background&gt;</code> to also prompt the background only.
         <a href="https://github.com/mcmonkeyprojects/SwarmUI/blob/master/docs/Features/Prompt%20Syntax.md#regional-prompting" target="_blank" rel="noreferrer noopener">Swarm docs</a></p>
     <div class="aha-form ui-dense">
-        <FormRow label="Region Type" info={'Classic Regions writes <region:…> (or <object:…> when inpainting).\nIdeogram JSON Elements writes a bbox element for Ideogram-style JSON prompts.'}><Dropdown ariaLabel="Region type" options={TYPES} bind:value={type} /></FormRow>
+        <FormRow label="Region Type" info={'Classic Regions writes <region:…> (or <object:…> when inpainting).\nJSON Bounding Box Elements writes a <bbox[x1,y1,x2,y2]:…> element in the current model\'s prompt format. Only some models support it.'}><Dropdown ariaLabel="Region type" options={TYPES} bind:value={type} /></FormRow>
     </div>
     <div class="layout">
         <div class="frame" style:width="{frameW}px" style:height="{frameH}px">
