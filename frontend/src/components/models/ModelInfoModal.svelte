@@ -82,7 +82,17 @@
     }
     // classic: docs link of the model's class, shared by its compat class
     const docsUrl = $derived(safeUrl(`${paramState.modelClasses[m.architecture ?? '']?.docs_url ?? ''}`));
+    // stacked (mobile) layout: "set as refiner" moves into more
+    let stacked = $state(typeof matchMedia === 'function' && matchMedia('(max-width: 560px)').matches);
+    $effect(() => {
+        const mq = matchMedia('(max-width: 560px)');
+        const on = () => (stacked = mq.matches);
+        mq.addEventListener('change', on);
+        return () => mq.removeEventListener('change', on);
+    });
+    const refinerInMore = $derived(stacked && subtype === 'Stable-Diffusion');
     const moreItems = $derived<MenuItem[]>([
+        ...(refinerInMore ? [{ label: 'Set as refiner', onselect: setRefiner }] : []),
         { label: 'Copy path', icon: LCopy, onselect: () => copyText(m.name) },
         ...(m.trigger_phrase ? [{ label: 'Add trigger', icon: LText, onselect: () => append('prompt', `${m.trigger_phrase}`) }] : []),
         ...(subtype === 'LoRA' ? [{ label: 'Add to prompt', icon: LPlus, onselect: () => append('prompt', `<lora:${name}>`) }] : []),
@@ -197,7 +207,7 @@
     }
 </script>
 
-<Modal bind:open title={m.title || name.split('/').pop()} subtitle={m.author ? `by ${m.author}` : undefined} onsubtitleclick={searchAuthor} size="lg" onclose={onclose}>
+<Modal bind:open title={m.title || name.split('/').pop()} subtitle={m.author ? `by ${m.author}` : undefined} onsubtitleclick={searchAuthor} size="lg" class="mi-modal" onclose={onclose}>
     <div class="mi">
         <div class="pv">
             <GalleryCard src={modelPreviewSrc(m.preview_image)} placeholder="No preview" alt={hasModelPreview(m.preview_image) ? `Set ${m.title || name} as current image` : m.title || name} aspect="auto" fit="contain"
@@ -209,19 +219,20 @@
         </div>
     </div>
     {#snippet footer()}
-        <Button icon={LStar} fill={starred ? 'currentColor' : 'none'} aria-pressed={starred} onclick={onstar}>{starred ? 'Unstar' : 'Star'}</Button>
-        {#if subtype === 'Stable-Diffusion'}<Button onclick={setRefiner}>Set as refiner</Button>{/if}
-        {#if subtype === 'Embedding'}
-            <Button icon={LPlus} onclick={() => append('prompt', `<embed:${name}>`)}>Add to prompt</Button>
-            <Button icon={LMinus} onclick={() => append('negativeprompt', `<embed:${name}>`)}>Add to negative</Button>
-        {/if}
-        {#if canEdit}<Button icon={LPencil} onclick={startEdit}>Edit</Button>{/if}
+        <!-- reversed so wrapped rows fill the bottom row first, overflow top right; row-reverse restores left-to-right order -->
+        {#if actionLabel}<Button variant={active && subtype !== 'Stable-Diffusion' && subtype !== 'VAE' ? 'danger' : 'primary'} icon={actionIcon} onclick={() => { onuse(); if (subtype === 'Stable-Diffusion' || subtype === 'VAE') open = false; }}>{actionLabel}</Button>{/if}
         {#if moreItems.length}
             <Menu items={moreItems} label="More model actions">
                 {#snippet trigger(p)}<Button {...p}>More <Icon icon={LChevronDown} /></Button>{/snippet}
             </Menu>
         {/if}
-        {#if actionLabel}<Button variant={active && subtype !== 'Stable-Diffusion' && subtype !== 'VAE' ? 'danger' : 'primary'} icon={actionIcon} onclick={() => { onuse(); if (subtype === 'Stable-Diffusion' || subtype === 'VAE') open = false; }}>{actionLabel}</Button>{/if}
+        {#if canEdit}<Button icon={LPencil} onclick={startEdit}>Edit</Button>{/if}
+        {#if subtype === 'Embedding'}
+            <Button icon={LMinus} onclick={() => append('negativeprompt', `<embed:${name}>`)}>Add to negative</Button>
+            <Button icon={LPlus} onclick={() => append('prompt', `<embed:${name}>`)}>Add to prompt</Button>
+        {/if}
+        {#if subtype === 'Stable-Diffusion' && !refinerInMore}<Button onclick={setRefiner}>Set as refiner</Button>{/if}
+        <Button icon={LStar} fill={starred ? 'currentColor' : 'none'} aria-pressed={starred} onclick={onstar}>{starred ? 'Unstar' : 'Star'}</Button>
     {/snippet}
 </Modal>
 
@@ -294,7 +305,14 @@
 
     .pv { flex: 0 0 220px; min-width: 0; }
     .facts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+    /* footer overlays the scrolling content; its fade sits above the text but below the buttons */
+    :global(.mi-modal > footer) { position: absolute; inset: auto 0 0; z-index: 1; pointer-events: none;
+        flex-flow: row-reverse wrap-reverse; justify-content: flex-start; }
+    :global(.mi-modal > footer > *) { pointer-events: auto; }
+    :global(.mi-modal > footer)::before { content: ""; position: absolute; inset: -56px 0 0; z-index: -1; pointer-events: none;
+        background: linear-gradient(to top, var(--param-panel-bg) 40%, transparent); }
+    :global(.mi-modal > .body) { padding-bottom: 64px; }
     .desc { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--color-ink-2); font-size: var(--text-ui); line-height: 1.5; }
-    @container (max-width: 560px) { .mi { flex-direction: column; } .pv { flex: none; width: 180px; max-width: 100%; margin-inline: auto; } }
-    @media (max-width: 560px) { .mi { flex-direction: column; } .pv { flex: none; width: 180px; max-width: 100%; margin-inline: auto; } }
+    @container (max-width: 560px) { .mi { flex-direction: column; align-items: stretch; } .pv { flex: none; width: 180px; max-width: 100%; margin-inline: auto; } }
+    @media (max-width: 560px) { .mi { flex-direction: column; align-items: stretch; } .pv { flex: none; width: 180px; max-width: 100%; margin-inline: auto; } }
 </style>
