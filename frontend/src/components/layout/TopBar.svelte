@@ -60,6 +60,18 @@
     let queueOpen = $state(false);
     let navOpen = $state(false);
     let accountOpen = $state(false);
+    // close open menus/panels/drawers in order, then go back to generate from other pages
+    const overlayOpen = $derived(navOpen || queueOpen || accountOpen || ui.paramsOpen || ui.batchOpen || ui.bottomOpen);
+    const canGoBack = $derived(overlayOpen || ui.page !== 'generate');
+    function goBack() {
+        if (navOpen) { navOpen = false; return; }
+        if (queueOpen) { queueOpen = false; return; }
+        if (accountOpen) { accountOpen = false; return; }
+        if (ui.paramsOpen) { ui.paramsOpen = false; return; }
+        if (ui.batchOpen) { ui.batchOpen = false; return; }
+        if (ui.bottomOpen) { ui.bottomOpen = false; return; }
+        if (ui.page !== 'generate') ui.go('generate');
+    }
     const keepBrand = $derived(ui.page === 'generate' || ui.page === 'simple');
     const tabTitle = $derived(keepBrand ? null : (ALL_TABS.find(t => t.id === ui.page)?.label ?? ''));
     const showBrand = $derived(!ui.settings.hideTitle);
@@ -139,7 +151,7 @@
         <span class="brand inline-flex h-8 shrink-0 items-center font-semibold tracking-tight">Aha<span class="font-normal text-ink-3">Swarm</span></span>
     {:else}
     {#if ui.mobile}
-        <IconButton class="back" icon={LUndo2} label="Back to Generate" disabled={ui.page === 'generate'} onclick={() => { if (ui.page !== 'generate') ui.go('generate'); }} />
+        <IconButton class="back" icon={LUndo2} label={overlayOpen ? 'Back' : 'Back to Generate'} disabled={!canGoBack} onclick={goBack} />
         <Menu bind:open={navOpen} items={pageMenu} label="Pages" dense holdOpen>
             {#snippet trigger(p)}<IconButton {...p} icon={LMenu} label="Pages" pressed={navOpen} />{/snippet}
         </Menu>
