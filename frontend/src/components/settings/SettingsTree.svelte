@@ -46,16 +46,16 @@
     // the top section of each balanced column starts open, once; later toggles and search are left alone
     let defaulted = false;
     // remember each section's open state for the browser session, per settings page
-    const openKey = `ahaswarm.settings.open.${label}`;
+    const openKey = () => `ahaswarm.settings.open.${label}`;
     function readOpen(): Record<string, boolean> {
-        try { return JSON.parse(sessionStorage.getItem(openKey) ?? '{}') ?? {}; } catch { return {}; }
+        try { return JSON.parse(sessionStorage.getItem(openKey()) ?? '{}') ?? {}; } catch { return {}; }
     }
     let stored = readOpen();
     let opened = $state<Record<string, boolean>>({ ...stored });
     function rememberOpen(key: string, o: boolean) {
         opened = { ...opened, [key]: o };
         stored = { ...stored, [key]: o };
-        try { sessionStorage.setItem(openKey, JSON.stringify(stored)); } catch { }
+        try { sessionStorage.setItem(openKey(), JSON.stringify(stored)); } catch { }
     }
     const leaves = $derived(shownTree ? Object.fromEntries(Object.entries(shownTree).filter(([, x]) => x?.type !== 'group')) : {});
     const shownKeys = $derived(tree ? [...(anyShown(leaves, '') ? [''] : []), ...Object.entries(shownTree ?? {}).filter(([k, x]) => x?.type === 'group' && anyShown(x.value, `${k}.`)).map(([k]) => k)] : []);
