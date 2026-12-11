@@ -461,7 +461,7 @@
                 {#snippet item(f: HistoryFile, i: number)}
                     {@const inf = info(f)}
                     <div class="cell" data-hist-i={i}>
-                    <BrowserCard labelFit={labelFit(viewFormat)} src={thumb(f)} alt={fileName(f.src)} title={fileName(f.src)} facts={facts(inf)} description={inf.prompt}
+                    <BrowserCard thumb={0} labelFit={labelFit(viewFormat)} src={thumb(f)} alt={fileName(f.src)} title={fileName(f.src)} facts={facts(inf)} description={inf.prompt}
                         cols={[inf.prompt, inf.model, inf.res, inf.seed]}
                         selectable={multi} selecting={multi} checked={selected.has(f.src)} selected={!multi && gen.current?.src === fullSrc(f)}
                         onclick={(e: MouseEvent) => clickFile(f, i, e)}

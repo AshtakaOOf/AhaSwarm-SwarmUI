@@ -29,6 +29,7 @@
         detail,
         placeholder,
         dimmed = false,
+        thumb = 384,
     }: {
         src: string;
         alt?: string;
@@ -57,12 +58,14 @@
         detail?: Snippet;
         placeholder?: string;
         dimmed?: boolean;
+        // longest edge the preview is shrunk to before it is shown (0 = as served)
+        thumb?: number;
     } = $props();
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions (list rows: a pointer shortcut, the card button is the keyboard target) -->
 <div class="tile {dimmed ? 'opacity-45' : ''}" role="group" aria-label={title} onclick={ontileclick} {oncontextmenu}>
-    <GalleryCard {src} {alt} {fit} {placeholder} cache {selected} {selectable} {selecting} {checked} {onclick} {oncheck} />
+    <GalleryCard {src} {alt} {fit} {placeholder} cache {thumb} {selected} {selectable} {selecting} {checked} {onclick} {oncheck} />
     {#snippet name()}{#if labelFit}<FitTitle text={label} width={labelFit.width} lines={labelFit.lines} sizes={labelFit.lines > 1 ? [12, 11, 10] : [11, 10]} />{:else}{label}{/if}{/snippet}
     {#if ontitleclick}<button type="button" class="fname tbtn" onclick={ontitleclick}><span class="ft">{@render name()}</span></button>
     {:else}<span class="fname"><span class="ft">{@render name()}</span></span>{/if}

@@ -270,7 +270,7 @@
                 <VirtualGrid items={ordered} key={(m: ModelInfo) => m.name} {...layout} class={formatClass(viewFormat)} label={subtype}>
                     {#snippet item(m: ModelInfo)}
                         {@const wc = subtype === 'Wildcards'}
-                        <BrowserCard labelFit={labelFit(viewFormat)} src={modelPreviewSrc(m.preview_image || m.image)} placeholder="No preview"
+                        <BrowserCard thumb={isListFormat(viewFormat) ? 96 : layout.rowHeight * 2} labelFit={labelFit(viewFormat)} src={modelPreviewSrc(m.preview_image || m.image)} placeholder="No preview"
                             title={wc ? (m.name.split('/').pop() ?? m.name) : (m.title || clean(m.name.split('/').pop() ?? m.name))}
                             subtitle={wc ? (m.name.includes('/') ? m.name.slice(0, m.name.lastIndexOf('/')) : '') : (m.author ? `by ${m.author}` : '')}
                             facts={isCards && !wc ? modelFacts(m, subtype, viewFormat.startsWith('Small') ? 'small' : 'card') : []}
