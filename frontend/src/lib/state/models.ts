@@ -152,7 +152,7 @@ export const modelFoldersOf = (files: { name: string }[]) =>
 export const isModelStarred = (subtype: string, m: ModelInfo) => (presetState.userData?.starred_models?.[subtype] ?? []).includes(m.name);
 
 export async function toggleModelStar(subtype: string, m: ModelInfo): Promise<void> {
-    const all: Record<string, string[]> = { ...($state.snapshot(presetState.userData?.starred_models) ?? {}) };
+    const all: Record<string, string[]> = JSON.parse(JSON.stringify(presetState.userData?.starred_models ?? {}));
     const list = (all[subtype] ?? []).filter(n => n !== m.name);
     if (!isModelStarred(subtype, m)) {
         list.push(m.name);
