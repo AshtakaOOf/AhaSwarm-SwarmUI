@@ -106,6 +106,6 @@
   .time { flex: none; padding: 0 4px; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ui-video:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
   @media (max-width: 480px) { .dur, .vol { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
+  :global(:root[data-motion="reduce"]) .bar { transition: none; }
   @media (forced-colors: active) { .bar { background: Canvas; } }
 </style>

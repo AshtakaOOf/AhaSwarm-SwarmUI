@@ -8,7 +8,7 @@
     import { presetState } from '../../lib/state/presets.svelte';
     import { selectModel } from '../../lib/state/models';
     import LMenu from '@lucide/svelte/icons/menu';
-    import { Tabs, Dropdown, Chip, Menu, Button, IconButton, type MenuItem } from '../ui';
+    import { Tabs, Dropdown, Chip, Menu, Button, IconButton, reducedMotion, type MenuItem } from '../ui';
     import LoraBar from './LoraBar.svelte';
     import GenerateControls from './GenerateControls.svelte';
     import HistoryPage from '../history/HistoryPage.svelte';
@@ -80,7 +80,7 @@
     const OPEN_ANIM_MS = 210;
     let sawBusy = false;
     function afterOpen(fn: () => void) {
-        const ms = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : OPEN_ANIM_MS;
+        const ms = reducedMotion() ? 0 : OPEN_ANIM_MS;
         let raf = 0;
         const to = window.setTimeout(() => {
             raf = requestAnimationFrame(fn);

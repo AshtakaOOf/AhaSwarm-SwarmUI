@@ -78,10 +78,8 @@
       opacity: 0;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .running .dot::after {
-      animation: none;
-    }
+  :global(:root[data-motion="reduce"]) .running .dot::after {
+    animation: none;
   }
   @media (forced-colors: active) {
     .dot { forced-color-adjust: none; }

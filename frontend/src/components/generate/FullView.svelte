@@ -103,7 +103,7 @@
 <style>
     .viewer { position: fixed; inset: 0; z-index: 45; isolation: isolate; display: flex; flex-direction: column; animation: vin 160ms ease-out; }
     @keyframes vin { from { opacity: 0; } }
-    @media (prefers-reduced-motion: reduce) { .viewer { animation: none; } }
+    :global(:root[data-motion="reduce"]) .viewer { animation: none; }
     .backdrop { position: absolute; inset: 0; background: var(--color-backdrop-strong); }
     .stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 5vh; touch-action: none; user-select: none; cursor: zoom-in; }
     .stage.zoomed { cursor: grab; }

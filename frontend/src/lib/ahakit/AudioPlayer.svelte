@@ -123,6 +123,6 @@
   .vol::-moz-range-track { height: 4px; border-radius: 999px; background: linear-gradient(to right, var(--color-accent) var(--v), var(--color-active) var(--v)); }
   .vol::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; margin-top: -3px; border: 0; border-radius: 50%; background: var(--color-ink); }
   .vol::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--color-ink); }
-  @media (prefers-reduced-motion: reduce) { .play { transition: none; } }
+  :global(:root[data-motion="reduce"]) .play { transition: none; }
   @media (forced-colors: active) { canvas { forced-color-adjust: none; color: Highlight; --wave-rest: GrayText; } }
 </style>

@@ -29,7 +29,7 @@ export { default as ProgressBar } from './ProgressBar.svelte';
 export { default as GalleryCard } from './GalleryCard.svelte';
 export { default as ImageGrid } from './ImageGrid.svelte';
 export * from './types';
-export { uid, clamp, snap, scrollHint, setContrast, applyContrastMode, systemWantsContrast, type ContrastMode, setAccent, accentTokens, onAccent, contrast, luminance } from './util';
+export { uid, clamp, snap, scrollHint, setContrast, applyContrastMode, systemWantsContrast, type ContrastMode, setReducedMotion, applyMotionMode, reducedMotion, type MotionMode, setAccent, accentTokens, onAccent, contrast, luminance } from './util';
 export { THEMES, themeDef, themeAccentOptions, themeLabel, registerCustomTheme, setTheme, loadTheme, type ThemeDef, type ThemeAccent } from './themes';
 export { default as FitTitle } from './FitTitle.svelte';
 export { cleanTitle, breakParts, fitTitle, middleEllipsis, type FitOptions, type FitResult } from './fitTitle';

@@ -5,7 +5,7 @@
     import ConfirmHost from './components/layout/ConfirmHost.svelte';
     import LoginView from './components/layout/LoginView.svelte';
     import FullView from './components/generate/FullView.svelte';
-    import { ToastContainer, ProgressBar, Button, setTheme, applyContrastMode, setAccent } from './components/ui';
+    import { ToastContainer, ProgressBar, Button, setTheme, applyContrastMode, applyMotionMode, setAccent } from './components/ui';
     import { ui } from './lib/state/ui.svelte';
     import { paramState } from './lib/state/params.svelte';
     import { gen } from './lib/state/gen.svelte';
@@ -40,6 +40,7 @@
     });
     $effect(() => { setTheme(ui.settings.theme); });
     $effect(() => applyContrastMode(ui.settings.contrast));
+    $effect(() => applyMotionMode(ui.settings.motion));
     $effect(() => setAccent(ui.settings.accents[ui.settings.theme] ?? ''));
 
     let bootError = $state<string | null>(null);

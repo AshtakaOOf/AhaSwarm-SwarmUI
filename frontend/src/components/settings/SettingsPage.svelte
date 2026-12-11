@@ -6,7 +6,7 @@
     import { presetState } from '../../lib/state/presets.svelte';
     import { getSessionInfo, swarmRoot } from '../../lib/api/client';
     import { prehashPassword } from '../../lib/util/password';
-    import { Button, ColorSwatches, FormRow, Grid, Icon, Modal, Menu, SegmentedControl, Dropdown, EmptyState, Field, InfoButton, KeyValueList, ParamGroup, SearchGroup, SearchItem, SearchScope, SettingsSearch, Tabs, TextInput, Toggle, provideSearch, THEMES, setTheme, themeAccentOptions, themeLabel, type ContrastMode } from '../ui';
+    import { Button, ColorSwatches, FormRow, Grid, Icon, Modal, Menu, SegmentedControl, Dropdown, EmptyState, Field, InfoButton, KeyValueList, ParamGroup, SearchGroup, SearchItem, SearchScope, SettingsSearch, Tabs, TextInput, Toggle, provideSearch, THEMES, setTheme, themeAccentOptions, themeLabel, type ContrastMode, type MotionMode } from '../ui';
     import LSearchX from '@lucide/svelte/icons/search-x';
     import { api, hasPermission } from '../../lib/api/swarm';
     import { userSettings } from '../../lib/state/usersettings.svelte';
@@ -125,6 +125,7 @@
             <SearchItem text={THEME_SEARCH}><div class="w"><Dropdown label="Theme" options={THEME_OPTIONS} bind:value={ui.settings.theme} onchange={save} /></div></SearchItem>
             <SearchItem text="Accent colour color primary highlight swatch custom"><Field label="Accent colour"><ColorSwatches label="Accent colour" options={accentOptions} recent={ui.settings.lastCustomAccent} value={ui.settings.accents[ui.settings.theme] ?? ''} onchange={setAccentChoice} /></Field></SearchItem>
             <SearchItem text="High contrast borders accessibility theme auto system forced colors"><Field label="High contrast"><SegmentedControl label="High contrast" value={ui.settings.contrast} onchange={(v: string) => { ui.settings.contrast = v as ContrastMode; save(); }} options={CONTRAST_OPTIONS} /></Field></SearchItem>
+            <SearchItem text="Reduce motion animations transitions accessibility auto system"><Field label="Reduce motion"><SegmentedControl label="Reduce motion" value={ui.settings.motion} onchange={(v: string) => { ui.settings.motion = v as MotionMode; save(); }} options={CONTRAST_OPTIONS} /></Field></SearchItem>
             <SearchItem text="Hide Classic UI button navbar top bar link"><span class="depth-toggle"><Toggle label="Hide the Classic UI button" bind:checked={ui.settings.hideClassicButton} onchange={save} /><InfoButton label="Hide the Classic UI button" text="Hides the Classic UI button in the AhaSwarm navbar. It doesn't hide the “AhaSwarm ↗” button in SwarmUI's original frontend." /></span></SearchItem>
             <SearchItem text="Hide title in the navbar brand name AhaSwarm top bar"><Toggle label="Hide the title in the navbar" bind:checked={ui.settings.hideTitle} onchange={save} /></SearchItem>
             <SearchItem text="Hide folder depth History Models browser levels"><span class="depth-toggle"><Toggle label="Hide folder depth" bind:checked={ui.settings.hideFolderDepth} onchange={save} /><InfoButton label="Hide folder depth" text="How many folder levels deep the browser lists items from the selected folder. When this is on, the depth control is hidden and the maximum depth is used." /></span></SearchItem>

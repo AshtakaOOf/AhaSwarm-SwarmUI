@@ -63,12 +63,10 @@
       transform: translateX(300%);
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .indeterminate .fill {
-      width: 100%;
-      animation: none;
-      opacity: var(--opacity-disabled);
-    }
+  :global(:root[data-motion="reduce"]) .indeterminate .fill {
+    width: 100%;
+    animation: none;
+    opacity: var(--opacity-disabled);
   }
   @media (forced-colors: active) {
     .track { outline: 1px solid CanvasText; outline-offset: -1px; }

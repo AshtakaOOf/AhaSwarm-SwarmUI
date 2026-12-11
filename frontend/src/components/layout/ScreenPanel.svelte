@@ -1,7 +1,7 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
     import { tick } from 'svelte';
-    import { portal } from '../ui';
+    import { portal, reducedMotion } from '../ui';
     import { swipe, type SwipeInfo } from '../../lib/util/swipe';
 
     let {
@@ -32,7 +32,7 @@
     let enter = false;
     let leaving = $state(false);
     const off = $derived(side === 'left' ? -100 : 100);
-    const reduce = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reducedMotion;
     const tx = $derived(shift ?? self ?? off);
     const live = $derived(open || shift != null);
 
@@ -146,7 +146,5 @@
     .left .edge-bar { left: 100%; }
     .edge-bar.show { opacity: 1; }
     .body { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; overscroll-behavior: contain; overscroll-behavior-x: none; }
-    @media (prefers-reduced-motion: reduce) {
-        .panel, .panel:not(.dragging) { transition: none; }
-    }
+    :global(:root[data-motion="reduce"]) .panel, :global(:root[data-motion="reduce"]) .panel:not(.dragging) { transition: none; }
 </style>

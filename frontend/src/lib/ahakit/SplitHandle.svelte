@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { clamp } from './util';
+  import { clamp, reducedMotion } from './util';
   import { swipe, type SwipeInfo } from '../util/swipe';
 
   type Props = {
@@ -100,7 +100,7 @@
     oncollapse?.(c);
   }
 
-  const reduce = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = reducedMotion;
   let animT = 0;
   function animateTo(fromV: number, to: number, done?: () => void) {
     clearTimeout(animT);

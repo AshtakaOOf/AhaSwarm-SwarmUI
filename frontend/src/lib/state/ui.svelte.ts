@@ -1,7 +1,7 @@
 import { load, save } from '../util/storage';
 import { api, hasPermission } from '../api/swarm';
 import { canOpenPage, subFromHash, subHash, subPages } from '../nav';
-import { toast as uiToast, dismiss as uiDismiss, THEMES, type ContrastMode } from '$ahakit';
+import { toast as uiToast, dismiss as uiDismiss, THEMES, type ContrastMode, type MotionMode } from '$ahakit';
 import { pwa } from '../pwa.svelte';
 
 function migrate(s: LocalSettings): LocalSettings {
@@ -31,6 +31,9 @@ function migrate(s: LocalSettings): LocalSettings {
     }
     if (!['auto', 'on', 'off'].includes(s.contrast)) {
         s.contrast = 'auto';
+    }
+    if (!['auto', 'on', 'off'].includes(s.motion)) {
+        s.motion = 'auto';
     }
     if (![80, 104, 160, 240].includes(s.historyThumbSize)) {
         s.historyThumbSize = defaults.historyThumbSize;
@@ -109,6 +112,7 @@ export interface LocalSettings {
     browserFit: 'contain' | 'cover';
     theme: string;
     contrast: ContrastMode;
+    motion: MotionMode;
     hideClassicButton: boolean;
     hideTitle: boolean;
     hideFolderDepth: boolean;
@@ -131,6 +135,7 @@ const defaults: LocalSettings = {
     browserFit: 'contain',
     theme: 'dark',
     contrast: 'auto',
+    motion: 'auto',
     accents: {},
     lastCustomAccent: '',
     hideClassicButton: false,

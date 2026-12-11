@@ -6,13 +6,13 @@
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import { fade } from 'svelte/transition';
   import { safeUrl } from './sanitize';
+  import { reducedMotion } from './util';
   import { dismiss, pause, resume, toasts } from './toasts.svelte';
   import type { ToastPosition } from './types';
 
   let { position = 'bottom-right', anchor }: { position?: ToastPosition; anchor?: string } = $props();
   const GAP = 8, EDGE = 8;
   let box = $state<{ right: number; bottom: number; width: number } | null>(null);
-  const reduce = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
   function place(r: DOMRect) {
     if (innerWidth < 480) return { right: EDGE, bottom: innerHeight - r.top + GAP, width: innerWidth - 2 * EDGE };
@@ -61,7 +61,7 @@
   style:right={box ? `${box.right}px` : undefined} style:bottom={box ? `${box.bottom}px` : undefined} style:width={box ? `${box.width}px` : undefined}>
   {#each toasts as t (t.id)}
     <div class="toast {t.kind}" role={t.kind === 'error' ? 'alert' : 'status'} aria-live={t.kind === 'error' ? 'assertive' : 'polite'} data-toast={t.kind}
-      onpointerenter={() => pause(t.id)} onpointerleave={() => resume(t.id)} out:fade={{ duration: reduce?.matches ? 0 : 150 }}>
+      onpointerenter={() => pause(t.id)} onpointerleave={() => resume(t.id)} out:fade={{ duration: reducedMotion() ? 0 : 150 }}>
       {#if t.kind === 'error' || t.kind === 'warning'}<TriangleAlert size={16} class="ti shrink-0" aria-hidden="true" />{:else if t.kind === 'success'}<Check size={16} class="ti shrink-0" aria-hidden="true" />{:else}<Info size={16} class="ti shrink-0" aria-hidden="true" />{/if}
       <div class="msg">
         {#if t.title}<strong>{t.title}</strong>{/if}
@@ -207,9 +207,7 @@
       transform: translateX(20px);
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .toast {
-      animation: none;
-    }
+  :global(:root[data-motion="reduce"]) .toast {
+    animation: none;
   }
 </style>

@@ -98,9 +98,7 @@ button, a, input, textarea, label, summary, [role="button"] { touch-action: mani
 .shim:has(> img.fade-img:not(.ld):not(.x)), .shim.is-loading { overflow: hidden; }
 .shim:has(> img.fade-img:not(.ld):not(.x))::before, .shim.is-loading::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, transparent 0, var(--color-skeleton-wave) 50%, transparent 100%); transform: translateX(-100%); animation: wave 1.4s ease-in-out infinite; will-change: transform; }
 @keyframes wave { to { transform: translateX(100%); } }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
+:root[data-motion="reduce"] *, :root[data-motion="reduce"] *::before, :root[data-motion="reduce"] *::after { animation: none !important; transition: none !important; }
 
 /* Chromium uses ::-webkit-scrollbar only when scrollbar-width/color are auto */
 .scroll-main { scrollbar-width: auto; scrollbar-color: auto; }

@@ -9,7 +9,7 @@
     import EdgeToggle from '../layout/EdgeToggle.svelte';
     import { ui } from '../../lib/state/ui.svelte';
     import { gen } from '../../lib/state/gen.svelte';
-    import { Splitter } from '../ui';
+    import { Splitter, reducedMotion } from '../ui';
     import { swipe, type SwipeInfo } from '../../lib/util/swipe';
     import { onMount, untrack } from 'svelte';
     import { onGenerateKeys } from '../../lib/util/keys';
@@ -138,7 +138,7 @@
     const FLING = 0.3;
     const SNAP_PX = 40;
     const SNAP_FRAC = 0.15;
-    const reduce = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduce = reducedMotion;
 
     type Sheet = 'params' | 'batch' | 'bottom';
     let midAxis = $state<Sheet | null>(null);

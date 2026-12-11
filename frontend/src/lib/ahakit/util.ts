@@ -220,6 +220,32 @@ export function applyContrastMode(mode: ContrastMode): () => void {
   return () => { for (const l of lists) l.removeEventListener('change', update); };
 }
 
+// reduce motion setting: same auto/on/off pattern as contrast
+export type MotionMode = 'auto' | 'on' | 'off';
+
+export function setReducedMotion(reduce: boolean) {
+  const root = document.documentElement;
+  if (reduce) root.dataset.motion = 'reduce';
+  else delete root.dataset.motion;
+}
+
+export function applyMotionMode(mode: MotionMode): () => void {
+  if (mode !== 'auto' || typeof matchMedia !== 'function') {
+    setReducedMotion(mode === 'on');
+    return () => {};
+  }
+  const list = matchMedia('(prefers-reduced-motion: reduce)');
+  const update = () => setReducedMotion(list.matches);
+  update();
+  list.addEventListener('change', update);
+  return () => list.removeEventListener('change', update);
+}
+
+// JS-driven motion: the reduce motion setting (data-motion), not the raw system preference
+export function reducedMotion(): boolean {
+  return typeof document !== 'undefined' && document.documentElement.dataset.motion === 'reduce';
+}
+
 type RGB = [number, number, number];
 const toRgb = (hex: string): RGB | null => {
   const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex.trim());
