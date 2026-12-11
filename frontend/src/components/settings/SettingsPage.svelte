@@ -38,6 +38,13 @@
     const tabs = $derived(subPages('settings'));
 
     const session = getSessionInfo();
+    // on the fly only, not saved
+    let hideClassicOnly = $state(true);
+    // classic ui-only user settings ahaswarm never reads
+    const UNUSED_SWARM_SETTINGS = ['theme', 'hintformat', 'hoverdelayseconds', 'language', 'maxpromptlines', 'centerimagealwaysgrow', 'autoswapimagesincludesfullview', 'buttonsundermainimages', 'imagemetadataformat', 'imagehistoryserverfilter', 'ui.presetlistdetailsfields', 'ui.copytriggerphrasewithtrailingcomma', 'ui.hideerrormessages', 'ui.imageshiftingcycles', 'ui.defaulthidemetadatainfullview', 'ui.interpretedpromptontop', 'audio.videoaudiobehavior'];
+    // classic-only server settings ahaswarm never shows (login/register pages, classic tab title)
+    // the default user section repeats the user settings, so hide the same classic-only ones there
+    const UNUSED_SERVER_SETTINGS = ['userauthorization.instancetitle', 'userauthorization.loginnotice', 'userauthorization.registration.registernotice', ...UNUSED_SWARM_SETTINGS.map(k => `defaultuser.${k}`)];
     function save() { ui.saveSettings(); }
 
     let queueKey = $state(0);
@@ -105,14 +112,15 @@
     <div class="settings-tabs">
         <Tabs {tabs} value={mode === 'aha' ? 'aha' : swarmTab} onchange={(id: string) => ui.setSub('settings', id)} label="Settings sections" />
         <InfoButton label="Settings tabs" text={"AhaSwarm is this frontend's own preferences, kept in this browser and saved with the account.\nUser Settings are per-account SwarmUI settings saved on the server.\nServer Settings are the server-wide SwarmUI config; changing them affects everyone."} />
+        {#if mode === 'swarm'}<Toggle size="sm" label="Hide classic only settings" title="Hide SwarmUI settings that only affect the classic UI" bind:checked={hideClassicOnly} />{/if}
     </div>
     <div class="aha-body aha-secs">
     {#if mode === 'swarm'}
         <div class="swarm">
             {#if swarmTab === 'server' && canServer}
-                {#key 'server'}<SettingsTree label="Server settings" load={async () => (await api.listServerSettings()).settings} save={hasPermission('edit_server_settings') ? (a: Record<string, any>) => api.changeServerSettings(a) : undefined} />{/key}
+                {#key 'server'}<SettingsTree label="Server settings" hide={hideClassicOnly ? UNUSED_SERVER_SETTINGS : undefined} load={async () => (await api.listServerSettings()).settings} save={hasPermission('edit_server_settings') ? (a: Record<string, any>) => api.changeServerSettings(a) : undefined} />{/key}
             {:else}
-                {#key 'user'}<SettingsTree label="User settings" data={userSettings.tree} save={hasPermission('edit_user_settings') ? async (a: Record<string, any>) => { await api.changeUserSettings(a); await userSettings.load().catch(() => {}); await noteSettingsSaved(); } : undefined} />{/key}
+                {#key 'user'}<SettingsTree label="User settings" data={userSettings.tree} hide={hideClassicOnly ? UNUSED_SWARM_SETTINGS : undefined} save={hasPermission('edit_user_settings') ? async (a: Record<string, any>) => { await api.changeUserSettings(a); await userSettings.load().catch(() => {}); await noteSettingsSaved(); } : undefined} />{/key}
             {/if}
         </div>
     {:else}

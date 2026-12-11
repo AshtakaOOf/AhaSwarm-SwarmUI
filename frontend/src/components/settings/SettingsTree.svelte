@@ -6,9 +6,26 @@
     import { ui } from '../../lib/state/ui.svelte';
     import { Button, Dropdown, EmptyState, Grid, NumberInput, InfoButton, ParamGroup, SettingsSearch, Skeleton, Textarea, TextInput, Toggle, matchesQuery, queryWords } from '../ui';
 
-    let { load, data, save, label }: { load?: () => Promise<Record<string, any>>; data?: Record<string, any> | null; save?: (altered: Record<string, any>) => Promise<any>; label: string } = $props();
+    let { load, data, save, label, hide }: { load?: () => Promise<Record<string, any>>; data?: Record<string, any> | null; save?: (altered: Record<string, any>) => Promise<any>; label: string; hide?: string[] } = $props();
+    // classic-only settings, dropped with their group when nothing is left
+    const prune = (o: Record<string, any>, p: string): Record<string, any> => {
+        if (!hide?.length) return o;
+        const out: Record<string, any> = {};
+        for (const [k, v] of Object.entries(o)) {
+            const key = `${p}${k}`;
+            if (v?.type === 'group') {
+                const inner = prune(v.value, `${key}.`);
+                if (Object.keys(inner).length) out[k] = { ...v, value: inner };
+            }
+            else if (!hide.includes(key)) {
+                out[k] = v;
+            }
+        }
+        return out;
+    };
     let query = $state('');
     let tree = $state<Record<string, any> | null>(null);
+    const shownTree = $derived(tree ? prune(tree, '') : null);
     let err = $state<string | null>(null);
     let known: Record<string, any> = {};
     let altered = $state<Record<string, any>>({});
@@ -19,10 +36,10 @@
     const anyShown = (o: Record<string, any>, p: string): boolean =>
         Object.entries(o).some(([k, v]) => (v?.type === 'group' ? anyShown(v.value, `${p}${k}.`) : leafMatch(v, `${p}${k}`)));
     const total = $derived.by(() => {
-        if (!tree || !searching) return 0;
+        if (!shownTree || !searching) return 0;
         let n = 0;
         const walk = (o: Record<string, any>, p: string) => { for (const [k, v] of Object.entries(o)) { if (v?.type === 'group') walk(v.value, `${p}${k}.`); else if (leafMatch(v, `${p}${k}`)) n++; } };
-        walk(tree, '');
+        walk(shownTree, '');
         return n;
     });
 
@@ -40,8 +57,8 @@
         stored = { ...stored, [key]: o };
         try { sessionStorage.setItem(openKey, JSON.stringify(stored)); } catch { }
     }
-    const leaves = $derived(tree ? Object.fromEntries(Object.entries(tree).filter(([, x]) => x?.type !== 'group')) : {});
-    const shownKeys = $derived(tree ? [...(anyShown(leaves, '') ? [''] : []), ...Object.entries(tree).filter(([k, x]) => x?.type === 'group' && anyShown(x.value, `${k}.`)).map(([k]) => k)] : []);
+    const leaves = $derived(shownTree ? Object.fromEntries(Object.entries(shownTree).filter(([, x]) => x?.type !== 'group')) : {});
+    const shownKeys = $derived(tree ? [...(anyShown(leaves, '') ? [''] : []), ...Object.entries(shownTree ?? {}).filter(([k, x]) => x?.type === 'group' && anyShown(x.value, `${k}.`)).map(([k]) => k)] : []);
     function onplan(first: number[]) {
         if (defaulted || searching) return;
         defaulted = true;
@@ -151,7 +168,7 @@
         {#if searching && !total}<EmptyState icon={LSearchX} title="No matching settings" message="Nothing in {label.toLowerCase()} matches “{query.trim()}”." />{/if}
         <Grid cols={3} min="340px" balance {onplan} {label}>
         {#if anyShown(leaves, '')}<ParamGroup title="General" open={searching || !!opened['']} ontoggle={(o: boolean) => rememberOpen('', o)}>{@render rows(leaves, '')}</ParamGroup>{/if}
-        {@render rows(Object.fromEntries(Object.entries(tree).filter(([, x]) => x?.type === 'group')), '')}
+        {@render rows(Object.fromEntries(Object.entries(shownTree ?? {}).filter(([, x]) => x?.type === 'group')), '')}
         </Grid>
     {/if}
 </div>
