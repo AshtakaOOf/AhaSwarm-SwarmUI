@@ -1,7 +1,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
+/* ios can rubber-band the root after the keyboard closes */
+html, body { overflow: hidden; overscroll-behavior: none; }
 body { overflow: hidden; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: var(--font-size-md); }
-#app { height: 100%; }
+#app { position: fixed; inset: 0; height: 100dvh; }
 img, video { max-width: 100%; }
 #app p { margin: var(--space-1) 0; }
 #app h2 { margin: 0 0 var(--space-1); }
