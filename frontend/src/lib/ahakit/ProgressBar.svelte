@@ -48,7 +48,7 @@
   }
   .fill {
     height: 100%;
-    background: var(--color-progress);
+    background: var(--color-accent);
     transition: width var(--motion-base);
   }
   .indeterminate .fill {
