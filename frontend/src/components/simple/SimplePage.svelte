@@ -12,7 +12,7 @@
     import { formatOptions, coerceFormat, formatClass, labelFit, loadFormat, saveFormat } from '../../lib/util/browserFormat';
     import GenerateControls from '../generate/GenerateControls.svelte';
     import ParamInput from '../params/ParamInput.svelte';
-    import { AudioPlayer, Button, Dropdown, EmptyState, GalleryCard, VideoPlayer, IconButton, ParamGroup, ProgressPair, Skeleton, TextInput, Toggle } from '../ui';
+    import { AudioPlayer, Button, Dropdown, EmptyState, GalleryCard, VideoPlayer, IconButton, ParamGroup, ProgressPair, Skeleton, TextInput } from '../ui';
     import BrowserCard from '../browser/BrowserCard.svelte';
     import BrowserSkeleton from '../browser/BrowserSkeleton.svelte';
 
@@ -77,10 +77,11 @@
         catch (e) { ui.error(e); back(); }
     }
     function back() { sock?.close?.(); selected = null; ui.setSimpleTarget(null); }
-    const advCount = $derived(params.filter(p => p.visible !== false && p.advanced).length);
+    // an input's own advanced flag used to sit behind the toggle, so it stays on the form. a group marked advanced is the workflow hiding that set on purpose, including the raw node dump.
+    const showParam = (p: any) => p.visible !== false && !p.extra_hidden && !p.group?.advanced;
     const groups = $derived.by(() => {
         const g: { id: string; name: string; desc?: string; open: boolean; toggles: boolean; items: any[] }[] = [];
-        for (const p of params.filter(p => p.visible !== false && (!p.advanced || ui.settings.showAdvanced))) {
+        for (const p of params.filter(showParam)) {
             const id = p.group?.id ?? '_';
             let e = g.find(x => x.id === id);
             if (!e) g.push((e = { id, name: p.group?.name ?? 'Inputs', desc: p.group?.description, open: (localStorage.getItem(`ahaswarm.simple.open.${id}`) ?? (p.group?.open !== false ? 'open' : 'closed')) === 'open', toggles: !!p.group?.toggles, items: [] }));
@@ -173,7 +174,6 @@
                 <div class="intro">
                     <h2>{selected.name}</h2>
                     {#if selected.description}<p class="wdesc">{selected.description}</p>{/if}
-                    {#if advCount}<Toggle size="sm" label="Display advanced options ({advCount})" bind:checked={ui.settings.showAdvanced} onchange={() => ui.saveSettings()} />{/if}
                 </div>
                 <div class="scroll">
                     {#if !wf}<Skeleton lines={6} label="Loading workflow" />{/if}
