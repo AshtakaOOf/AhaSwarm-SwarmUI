@@ -32,6 +32,7 @@
     let sock: { close?: () => void } | null = null;
     let genToken = 0;
     const store = { values, toggles, set: (id: string, v: any) => { values[id] = v; toggles[id] = true; if (selected) sessionStorage.setItem(key(selected.name, id), JSON.stringify(v instanceof Object && v?.data ? null : v)); } };
+    const stripThumb = Math.round(72 * (globalThis.devicePixelRatio || 1)); // 72px slot, in device pixels
 
     if (!(globalThis as any).__ahaSimpleVisited) {
         (globalThis as any).__ahaSimpleVisited = true;
@@ -201,7 +202,7 @@
                 {#if batch.length}
                     <div class="strip ui-dense">
                         <IconButton class="clear" variant="danger" icon={LEraser} label="Clear results" title="Clear this workflow's results" onclick={clearBatch} />
-                        {#each batch as b, i (b.src + i)}<div class="th">{#if isVideo(b.src) || isAudio(b.src)}<button class="media" class:on={b.src === current} onclick={() => (current = b.src)}>{isVideo(b.src) ? 'Video' : 'Audio'} {batch.length - i}</button>{:else}<GalleryCard src={resolveUrl(b.src)} alt="Result {i + 1}" selected={b.src === current} onclick={() => (current = b.src)} />{/if}</div>{/each}
+                        {#each batch as b, i (b.src + i)}<div class="th">{#if isVideo(b.src) || isAudio(b.src)}<button class="media" class:on={b.src === current} onclick={() => (current = b.src)}>{isVideo(b.src) ? 'Video' : 'Audio'} {batch.length - i}</button>{:else}<GalleryCard cache thumb={stripThumb} area src={resolveUrl(b.src)} alt="Result {i + 1}" selected={b.src === current} onclick={() => (current = b.src)} />{/if}</div>{/each}
                     </div>
                 {/if}
             </section>

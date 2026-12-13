@@ -27,6 +27,8 @@
     cache?: boolean;
     // with `cache`: shrink the image to this many px on its longest edge
     thumb?: number;
+    // with `thumb`: box-filter the shrink (large reductions stay sharp)
+    area?: boolean;
     selectable?: boolean;
     checked?: boolean;
     selecting?: boolean;
@@ -36,19 +38,19 @@
     overlay?: Snippet;
     placeholder?: string;
   };
-  let { src, alt = '', title, caption, badge, rowHeight, ratio, selected = false, aspect = '1 / 1', fit = 'cover', eager = false, video = false, autoplay = true, live = false, busy = false, cache = false, thumb = 0, selectable = false, checked = $bindable(false), selecting = false, onclick, oncontextmenu, oncheck, overlay, placeholder }: Props = $props();
+  let { src, alt = '', title, caption, badge, rowHeight, ratio, selected = false, aspect = '1 / 1', fit = 'cover', eager = false, video = false, autoplay = true, live = false, busy = false, cache = false, thumb = 0, area = false, selectable = false, checked = $bindable(false), selecting = false, onclick, oncontextmenu, oncheck, overlay, placeholder }: Props = $props();
 
   let img: HTMLImageElement | undefined = $state();
   const useCache = $derived(cache && !video && !live);
-  let cachedSrc = $state<string | undefined>(untrack(() => (useCache ? cachedImage(src, thumb) : undefined)));
+  let cachedSrc = $state<string | undefined>(untrack(() => (useCache ? cachedImage(src, thumb, area) : undefined)));
   const shownSrc = $derived(useCache ? cachedSrc ?? '' : src);
   $effect(() => {
     if (!useCache || !src) return;
     let alive = true;
     let release = () => {};
-    const hit = cachedImage(src, thumb);
-    if (hit) { cachedSrc = hit; release = holdImage(src, thumb); }
-    else loadImage(src, thumb).then((u) => { if (!alive) return; cachedSrc = u; release = holdImage(src, thumb); });
+    const hit = cachedImage(src, thumb, area);
+    if (hit) { cachedSrc = hit; release = holdImage(src, thumb, area); }
+    else loadImage(src, thumb, area).then((u) => { if (!alive) return; cachedSrc = u; release = holdImage(src, thumb, area); });
     return () => { alive = false; release(); };
   });
   let vid: HTMLVideoElement | undefined = $state();
