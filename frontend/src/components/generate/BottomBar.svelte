@@ -11,11 +11,11 @@
     import { Tabs, Dropdown, Chip, Menu, Button, IconButton, reducedMotion, type MenuItem } from '../ui';
     import LoraBar from './LoraBar.svelte';
     import GenerateControls from './GenerateControls.svelte';
-    import HistoryPage from '../history/HistoryPage.svelte';
     import ToolsPanel from './ToolsPanel.svelte';
     import { untrack } from 'svelte';
     import { lazy } from '../../lib/util/lazy';
 
+    const loadHistory = lazy(() => import('../history/HistoryPage.svelte'));
     const loadPresets = lazy(() => import('../presets/PresetsPage.svelte'));
     const loadModels = lazy(() => import('../models/ModelsPage.svelte'));
     const loadModelInfo = lazy(() => import('../models/ModelInfoDialog.svelte'));
@@ -36,7 +36,7 @@
     }
     $effect(() => {
         if (!ui.mobile || ui.page !== 'generate') return;
-        const go = () => { loadPresets(); loadModels(); };
+        const go = () => { loadHistory(); loadPresets(); loadModels(); };
         if (typeof requestIdleCallback === 'function') {
             const id = requestIdleCallback(go, { timeout: 1500 });
             return () => cancelIdleCallback(id);
@@ -224,7 +224,7 @@
         {#each held as tab (tab)}
             <div class="hold" class:on={tab === ui.bottomTab} inert={tab !== ui.bottomTab || !open}>
                 {#if tab === 'history'}
-                    <HistoryPage />
+                    {#await loadHistory() then HistoryPage}<HistoryPage />{/await}
                 {:else if tab === 'presets'}
                     {#await loadPresets() then PresetsPage}<PresetsPage />{/await}
                 {:else if tab === 'tools'}
