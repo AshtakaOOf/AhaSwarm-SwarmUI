@@ -85,4 +85,8 @@ These are general, not Generate-only:
 
 In-app hash navigation and native undo in the prompt box are left alone.
 
+## Simple tab
+
+The Simple tab still needs its own mobile overhaul: use the sidebars and their gestures (the `ScreenPanel`s, edge chevrons, and swipes above) for the inputs and the result. Below 760px `SimplePage.svelte` currently stacks the input column above the result and scrolls the page. The workflow-list filter row already scrolls on one line, same as History and Models.
+
 Installed as a PWA, the app never writes to the URL: `ui.syncHash()` keeps the hash in `localStorage` instead of pushing history entries (so there is nothing to go back or forward to), and `openExternal()` opens Classic UI in a new tab. Sign in, sign out and impersonate stay in the app (the original SwarmUI `/Login` page is unchanged). `parseHash()` reads the stored hash on boot.
