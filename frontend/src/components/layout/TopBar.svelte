@@ -3,6 +3,7 @@
     import LMenu from '@lucide/svelte/icons/menu';
     import LUndo2 from '@lucide/svelte/icons/undo-2';
     import LExternalLink from '@lucide/svelte/icons/external-link';
+    import LLoader from '@lucide/svelte/icons/loader-circle';
     import { ui, type Page } from '../../lib/state/ui.svelte';
     import { gen } from '../../lib/state/gen.svelte';
     import { swarmRoot, onSession } from '../../lib/api/client';
@@ -11,7 +12,7 @@
     import { canOpenPage, subPages } from '../../lib/nav';
     import { Tabs, Button, IconButton, Popover, ProgressBar, StatusDot, Menu, type Status, type MenuItem } from '../ui';
     import QueueList from '../generate/QueueList.svelte';
-    let { brandOnly = false }: { brandOnly?: boolean } = $props();
+    let { brandOnly = false, loading = false }: { brandOnly?: boolean; loading?: boolean } = $props();
 
     let sessionTick = $state(0);
     onSession(() => sessionTick++);
@@ -172,6 +173,7 @@
         <span class="grow"></span>
     {/if}
     <span class="status" role="status">
+        {#if loading}<LLoader size={15} class="shrink-0 animate-spin text-ink-2" aria-hidden="true" />{/if}
         <Popover bind:open={queueOpen} label="Backend status and generation queue" class="as-modal" compact flush wide placement="bottom" pin={ui.mobile ? 'top' : undefined} pinHeight={ui.mobile ? '65dvh' : undefined}>
             {#snippet trigger(p)}<Button {...p} variant="ghost" title={statusText} aria-label="Queue: {gen.running.length ? `${gen.running.length} generating` : shortText}">{@render queueLabel()}</Button>{/snippet}
             {@render queueBody()}
@@ -195,7 +197,7 @@
     .brand.clickable { cursor: pointer; }
     .brand:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
     .nav { flex: 1; min-width: 0; overflow-x: auto; }
-    .status { max-width: 360px; min-width: 0; }
+    .status { max-width: 360px; min-width: 0; gap: var(--space-2); }
     .st { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-ink-2); }
     .st.bad { color: var(--color-danger-text); }
     .n { font-variant-numeric: tabular-nums; color: var(--color-ink-3); }

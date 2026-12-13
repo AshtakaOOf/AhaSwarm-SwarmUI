@@ -144,7 +144,7 @@
 
 <div class="app" style="--thumb: {ui.settings.historyThumbSize}px">
     <div class="top" bind:this={topEl}>
-        <TopBar brandOnly={needsLogin} />
+        <TopBar brandOnly={needsLogin} loading={!needsLogin && !bootError && !booted} />
         {#if booted && impersonating}
             <div class="imp ui-dense" role="status"><LVenetian size={14} aria-hidden="true" /><span>You are impersonating user: <b>{getSessionInfo()?.user_id ?? impersonating}</b></span><Button size="sm" onclick={stopImpersonating}>Stop impersonating</Button></div>
         {/if}
