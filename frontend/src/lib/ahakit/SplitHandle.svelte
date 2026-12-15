@@ -30,6 +30,8 @@
     hideToggle?: boolean;
     // size to use when expanding from collapsed (otherwise the last/persisted size)
     expandTo?: number;
+    // the handle takes no pointer input (touches reach what is under its hit area)
+    inert?: boolean;
     onYMove?: (info: SwipeInfo) => void;
     onYEnd?: (info: SwipeInfo) => void;
   };
@@ -57,6 +59,7 @@
     toggleAlign = 'center',
     hideToggle = false,
     expandTo,
+    inert = false,
     onYMove,
     onYEnd,
   }: Props = $props();
@@ -287,6 +290,7 @@
 <div
   bind:this={el}
   class="ui-split-handle {direction}"
+  class:inert
   class:dragging
   class:collapsed
   role="separator"
@@ -443,6 +447,7 @@
     height: var(--size-split);
     cursor: row-resize;
   }
+  .ui-split-handle.inert, .ui-split-handle.inert::after { pointer-events: none; }
   .ui-split-handle::after {
     content: '';
     position: absolute;

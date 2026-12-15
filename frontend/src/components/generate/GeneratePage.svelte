@@ -454,7 +454,7 @@
 <!-- bottom region: edge → model bar → tabs → content -->
 <div class="gen" bind:this={genEl} style:--strip-h="{stripH}px">
     {#if ui.mobile}
-        <Splitter class="mob-browser" direction="vertical" persistKey="ahaswarm.split.browser.mobile" label="Resize browser panel" dragFloor={stripH} reverse defaultSize={browserMax} min={Math.max(10, stripPct + 5)} max={browserMax} unit="%" collapsible collapseTo={stripPct} paneOverflow="hidden" toggleAlign="start" hideToggle={atTop || hasImage} expandTo={browserMax} bind:size={mobileBrowserSize} bind:collapsed={browserCollapsed} bind:preview={browserPreview} bind:animating={splitAnimating} oncollapse={(c) => { ui.bottomOpen = !c; }} onYMove={onBottomMove} onYEnd={onBottomEnd} avoid={AVOID}>
+        <Splitter class="mob-browser" direction="vertical" persistKey="ahaswarm.split.browser.mobile" label="Resize browser panel" inertHandle dragFloor={stripH} reverse defaultSize={browserMax} min={Math.max(10, stripPct + 5)} max={browserMax} unit="%" collapsible collapseTo={stripPct} paneOverflow="hidden" toggleAlign="start" hideToggle={atTop || hasImage} expandTo={browserMax} bind:size={mobileBrowserSize} bind:collapsed={browserCollapsed} bind:preview={browserPreview} bind:animating={splitAnimating} oncollapse={(c) => { ui.bottomOpen = !c; }} onYMove={onBottomMove} onYEnd={onBottomEnd} avoid={AVOID}>
             {#snippet first()}{@render top()}{/snippet}
             {#snippet second()}<BottomBar bind:stripEl open={!browserCollapsed} dragging={drawerBusy} openHeight={openPaneH} onopen={() => { closeOthers('bottom'); expandBrowser(); }} onclose={animateCollapse} ondrag={onBottomMove} ondragend={onBottomEnd} />{/snippet}
         </Splitter>

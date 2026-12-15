@@ -1,12 +1,12 @@
 <script lang="ts">
     import LSave from '@lucide/svelte/icons/save';
     import LUndo from '@lucide/svelte/icons/undo-2';
-    import { untrack } from 'svelte';
+    import { untrack, type Snippet } from 'svelte';
     import LSearchX from '@lucide/svelte/icons/search-x';
     import { ui } from '../../lib/state/ui.svelte';
     import { Button, Dropdown, EmptyState, Grid, NumberInput, InfoButton, ParamGroup, SettingsSearch, Skeleton, Textarea, TextInput, Toggle, matchesQuery, queryWords } from '../ui';
 
-    let { load, data, save, label, hide }: { load?: () => Promise<Record<string, any>>; data?: Record<string, any> | null; save?: (altered: Record<string, any>) => Promise<any>; label: string; hide?: string[] } = $props();
+    let { load, data, save, label, hide, searchEnd, belowSearch }: { load?: () => Promise<Record<string, any>>; data?: Record<string, any> | null; save?: (altered: Record<string, any>) => Promise<any>; label: string; hide?: string[]; searchEnd?: Snippet; belowSearch?: Snippet } = $props();
     // classic-only settings, dropped with their group when nothing is left
     const prune = (o: Record<string, any>, p: string): Record<string, any> => {
         if (!hide?.length) return o;
@@ -164,7 +164,11 @@
     {#if err}<EmptyState title="Couldn't load {label.toLowerCase()}" message={err} />
     {:else if !tree}<Skeleton lines={6} label="Loading {label}" />
     {:else}
-        <SettingsSearch bind:value={query} count={total} label="Search {label.toLowerCase()}" />
+        <div class="search-row">
+            <SettingsSearch bind:value={query} count={total} label="Search {label.toLowerCase()}" />
+            {@render searchEnd?.()}
+        </div>
+        {@render belowSearch?.()}
         {#if searching && !total}<EmptyState icon={LSearchX} title="No matching settings" message="Nothing in {label.toLowerCase()} matches “{query.trim()}”." />{/if}
         <Grid cols={3} min="340px" balance {onplan} {label}>
         {#if anyShown(leaves, '')}<ParamGroup title="General" open={searching || !!opened['']} ontoggle={(o: boolean) => rememberOpen('', o)}>{@render rows(leaves, '')}</ParamGroup>{/if}
@@ -183,6 +187,8 @@
 
 <style>
     .tree { display: flex; flex-direction: column; gap: var(--space-1); }
+    .search-row { display: flex; align-items: center; gap: var(--space-1); }
+    .search-row > :global(:first-child) { flex: 1; min-width: 0; }
     .tree :global(.ui-group .ui-group) { background: none; padding: 0 0 0 var(--space-2); }
     .row { display: flex; align-items: center; gap: var(--space-2); min-height: 24px; }
     .label { display: flex; align-items: center; gap: 2px; min-width: 0; }

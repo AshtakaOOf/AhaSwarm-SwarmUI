@@ -108,23 +108,31 @@
     });
 </script>
 
+{#snippet tabsInfo()}
+    <InfoButton label="Settings tabs" text={"AhaSwarm is this frontend's own preferences, kept in this browser and saved with the account.\nUser Settings are per-account SwarmUI settings saved on the server.\nServer Settings are the server-wide SwarmUI config; changing them affects everyone."} />
+{/snippet}
+{#snippet hideToggle()}
+    <div><Toggle size="sm" label="Hide classic only settings" title="Hide SwarmUI settings that only affect the classic UI" bind:checked={hideClassicOnly} /></div>
+{/snippet}
+
 <div class="aha-page">
     <div class="settings-tabs">
         <Tabs {tabs} value={mode === 'aha' ? 'aha' : swarmTab} onchange={(id: string) => ui.setSub('settings', id)} label="Settings sections" />
-        <InfoButton label="Settings tabs" text={"AhaSwarm is this frontend's own preferences, kept in this browser and saved with the account.\nUser Settings are per-account SwarmUI settings saved on the server.\nServer Settings are the server-wide SwarmUI config; changing them affects everyone."} />
-        {#if mode === 'swarm'}<Toggle size="sm" label="Hide classic only settings" title="Hide SwarmUI settings that only affect the classic UI" bind:checked={hideClassicOnly} />{/if}
     </div>
     <div class="aha-body aha-secs">
     {#if mode === 'swarm'}
         <div class="swarm">
             {#if swarmTab === 'server' && canServer}
-                {#key 'server'}<SettingsTree label="Server settings" hide={hideClassicOnly ? UNUSED_SERVER_SETTINGS : undefined} load={async () => (await api.listServerSettings()).settings} save={hasPermission('edit_server_settings') ? (a: Record<string, any>) => api.changeServerSettings(a) : undefined} />{/key}
+                {#key 'server'}<SettingsTree searchEnd={tabsInfo} belowSearch={hideToggle} label="Server settings" hide={hideClassicOnly ? UNUSED_SERVER_SETTINGS : undefined} load={async () => (await api.listServerSettings()).settings} save={hasPermission('edit_server_settings') ? (a: Record<string, any>) => api.changeServerSettings(a) : undefined} />{/key}
             {:else}
-                {#key 'user'}<SettingsTree label="User settings" data={userSettings.tree} hide={hideClassicOnly ? UNUSED_SWARM_SETTINGS : undefined} save={hasPermission('edit_user_settings') ? async (a: Record<string, any>) => { await api.changeUserSettings(a); await userSettings.load().catch(() => {}); await noteSettingsSaved(); } : undefined} />{/key}
+                {#key 'user'}<SettingsTree searchEnd={tabsInfo} belowSearch={hideToggle} label="User settings" data={userSettings.tree} hide={hideClassicOnly ? UNUSED_SWARM_SETTINGS : undefined} save={hasPermission('edit_user_settings') ? async (a: Record<string, any>) => { await api.changeUserSettings(a); await userSettings.load().catch(() => {}); await noteSettingsSaved(); } : undefined} />{/key}
             {/if}
         </div>
     {:else}
-    <SettingsSearch scope={search} label="Search AhaSwarm settings" />
+    <div class="search-row">
+        <SettingsSearch scope={search} label="Search AhaSwarm settings" />
+        {@render tabsInfo()}
+    </div>
     {#if search.active && !search.count}<EmptyState icon={LSearchX} title="No matching settings" message="Nothing in AhaSwarm settings matches “{search.query.trim()}”." />{/if}
     <Grid cols={3} min="340px" balance label="AhaSwarm settings">
     <SearchGroup title="Interface">{#snippet children(searching)}
@@ -231,6 +239,8 @@
     .act-menu :global(span.inline-flex) { width: 100%; }
     .about { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
     .depth-toggle { display: inline-flex; align-items: center; gap: var(--space-1); }
+    .search-row { display: flex; align-items: center; gap: var(--space-1); }
+    .search-row > :global(:first-child) { flex: 1; min-width: 0; }
     .settings-tabs { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
     .settings-tabs > :first-child { flex: 1; min-width: 0; }
     .logo { flex: none; width: 36px; height: 36px; }

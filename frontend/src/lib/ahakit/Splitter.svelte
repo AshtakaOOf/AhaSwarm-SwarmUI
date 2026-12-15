@@ -28,6 +28,7 @@
     toggleAlign?: 'start' | 'center';
     hideToggle?: boolean;
     expandTo?: number;
+    inertHandle?: boolean;
     first: Snippet;
     second: Snippet;
     onYMove?: (info: SwipeInfo) => void;
@@ -58,6 +59,7 @@
     toggleAlign,
     hideToggle = false,
     expandTo,
+    inertHandle = false,
     first,
     second,
     onYMove,
@@ -79,7 +81,7 @@
   <div class="pane" class:sized={!reverse} class:fill={reverse} id={reverse ? undefined : id} class:anim={animating} style:flex-basis={reverse ? undefined : basis} style:overflow={paneOverflow} hidden={!reverse && hide}>
     {@render first()}
   </div>
-  <SplitHandle bind:size bind:collapsed {direction} {min} {max} {defaultSize} {unit} {step} {reverse} {collapsible} {persistKey} {label} controls={id} {onresize} {oncollapse} {avoid} {dragFloor} collapseTo={collapseSize} {toggleAlign} {hideToggle} {expandTo} {onYMove} {onYEnd} bind:preview bind:animating />
+  <SplitHandle bind:size bind:collapsed {direction} {min} {max} {defaultSize} {unit} {step} {reverse} {collapsible} {persistKey} {label} controls={id} {onresize} {oncollapse} {avoid} {dragFloor} collapseTo={collapseSize} {toggleAlign} {hideToggle} {expandTo} inert={inertHandle} {onYMove} {onYEnd} bind:preview bind:animating />
   <div class="pane" class:sized={reverse} class:fill={!reverse} id={reverse ? id : undefined} class:anim={animating} style:flex-basis={reverse ? basis : undefined} style:overflow={paneOverflow} hidden={reverse && hide}>
     {@render second()}
   </div>

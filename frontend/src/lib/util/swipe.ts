@@ -69,6 +69,15 @@ function dirOf(dx: number, dy: number, axis?: 'x' | 'y' | null): SwipeDir {
 
 const EDGE = 32;
 
+// leave touches alone while text is being selected, or where it can be (metadata viewer)
+function selecting(t: Element | null): boolean {
+    const sel = document.getSelection();
+    if (sel && !sel.isCollapsed) {
+        return true;
+    }
+    return !!t && getComputedStyle(t).userSelect === 'text';
+}
+
 // horizontal / vertical swipes, ignored on inputs, editors, and matching scroll
 export function swipe(node: HTMLElement, opts: SwipeOptions = {}) {
     let current = opts;
@@ -177,6 +186,9 @@ export function swipe(node: HTMLElement, opts: SwipeOptions = {}) {
         if (t?.closest?.(IGNORE)) {
             return false;
         }
+        if (selecting(t)) {
+            return false;
+        }
         pid = id;
         x0 = x1 = x;
         y0 = y1 = y;
@@ -208,6 +220,11 @@ export function swipe(node: HTMLElement, opts: SwipeOptions = {}) {
             const dir = dirOf(dx, dy);
             axis = adx > ady ? 'x' : 'y';
             if (current.only && current.only !== axis) {
+                reset();
+                return;
+            }
+            const sel = document.getSelection();
+            if (sel && !sel.isCollapsed) {
                 reset();
                 return;
             }
