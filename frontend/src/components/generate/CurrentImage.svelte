@@ -19,7 +19,10 @@
     const src = $derived(cur ? resolveUrl(cur.src) : '');
     const kind = $derived(cur ? mediaType(cur.src) : 'image');
     const isData = $derived(!!cur?.src?.startsWith('data:'));
-    const showPreview = $derived(!!gen.livePreview && gen.running.length > 0 && (batchSettings.values.autoSwapPreviews || !gen.current));
+    const picked = $derived(gen.previewPick ? gen.pickedPreview : null);
+    const showPreview = $derived(!!picked || (!!gen.livePreview && gen.running.length > 0 && (batchSettings.values.autoSwapPreviews || !gen.current)));
+    // a picked preview that has no frame yet shows the model placeholder, like a classic placeholder block
+    const previewSrc = $derived(picked ? (picked.src ?? resolveUrl('imgs/model_placeholder.jpg')) : gen.livePreview);
     const actionsAbove = $derived(ui.mobile || ui.settings.imageActions === 'above-metadata');
     // classic renders the server's welcome override (or version/experimental notice) into #welcome_message
     let welcome = $state('');
@@ -73,7 +76,7 @@
     <div class="body" class:side>
         <div class="stage" class:cover={ui.settings.imageFit === 'cover'} class:idle={!cur && !showPreview} bind:clientWidth={sw} bind:clientHeight={sh}>
             {#if showPreview}
-                <img src={gen.livePreview} alt="Live preview" />
+                <img src={previewSrc} alt="Live preview" />
             {:else if cur}
                 {#if kind === 'video'}
                     <VideoPlayer {src} muted label={fileName(cur.src)} />

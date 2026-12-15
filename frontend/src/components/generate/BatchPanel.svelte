@@ -135,7 +135,27 @@
         ]);
         menu?.openAt(x, y);
     }
+    // mobile option: go to the current image after picking one
+    function showCurrent() {
+        if (ui.mobile && opts.switchToCurrent) {
+            ui.batchOpen = false;
+        }
+    }
+    function pickPreview(jobId: number, index: number) {
+        const p = gen.previewPick;
+        if (p?.jobId === jobId && p.index === index) {
+            const src = gen.pickedPreview?.src;
+            if (src) {
+                ui.fullView = { src, metadata: null }; // second click opens it, like finished images
+            }
+            return;
+        }
+        gen.pickPreview(jobId, index);
+        showCurrent();
+    }
     function pick(o: OutputImage) {
+        gen.previewPick = null;
+        showCurrent();
         if (gen.current?.src === o.src) {
             ui.fullView = { src: o.src, metadata: o.metadata }; // classic clickImageInBatch: a second click opens it
         }
@@ -165,7 +185,7 @@
 {#snippet output(o: OutputImage)}
     <GalleryCard src={resolveUrl(o.src)} video={mediaType(o.src) === 'video'} autoplay={opts.playVideos} aspect="auto" ratio={o.ratio} rowHeight={ui.portrait ? undefined : 'var(--batch-row)'}
         alt={o.intermediate ? 'Intermediate output' : o.grid ? 'Grid' : `Output ${o.batch}`} badge={o.intermediate ? 'Intermediate' : o.grid ? 'Grid' : undefined}
-        selectable={multi} selecting={multi} checked={selected.has(o.src)} selected={!multi && gen.current?.src === o.src}
+        selectable={multi} selecting={multi} checked={selected.has(o.src)} selected={!multi && !gen.previewPick && gen.current?.src === o.src}
         onclick={(e: MouseEvent) => clickOut(o, e)}
         oncheck={(_c: boolean, e: MouseEvent) => clickOut(o, { shiftKey: e.shiftKey, ctrlKey: true, metaKey: false } as MouseEvent)}
         oncontextmenu={(e: MouseEvent) => { if (e.shiftKey || e.ctrlKey) return; e.preventDefault(); openMenu(o, e.clientX, e.clientY); }}>
@@ -191,7 +211,9 @@
                         value={batchSettings.imageSize} oninput={(v) => batchSettings.setImageSize(v)} onchange={(v) => batchSettings.setImageSize(v)} />
                 </div>
                 {#each BATCH_OPTIONS as o (o.key)}
-                    <SwitchRow label={o.label} info={o.description} checked={opts[o.key]} onchange={(v) => batchSettings.set(o.key, v)} />
+                    {#if !o.mobileOnly || ui.mobile}
+                        <SwitchRow label={o.label} info={o.description} checked={opts[o.key]} onchange={(v) => batchSettings.set(o.key, v)} />
+                    {/if}
                 {/each}
             </div>
         </Popover>
@@ -205,7 +227,9 @@
         {#each groups as g (g.jobId)}
             <div class="grid" class:sep={opts.separateBatches} class:cols-2={ui.portrait && batchSettings.imageSize >= 160}>
                 {#each g.pending as p (p.slot.key)}
-                    <GalleryCard src={p.slot.preview ?? ''} live busy={opts.showSpinners} alt="Generating" aspect="auto" ratio={p.ratio} rowHeight={ui.portrait ? undefined : 'var(--batch-row)'} badge="{Math.round(p.slot.overall * 100)}%" />
+                    {@const jobId = Number(p.slot.key.split('-')[0])}
+                    <GalleryCard src={p.slot.preview ?? ''} live busy={opts.showSpinners} alt="Generating" aspect="auto" ratio={p.ratio} rowHeight={ui.portrait ? undefined : 'var(--batch-row)'} badge="{Math.round(p.slot.overall * 100)}%"
+                        selected={!multi && gen.previewPick?.jobId === jobId && gen.previewPick?.index === p.slot.index} onclick={() => { if (!multi) pickPreview(jobId, p.slot.index); }} />
                 {/each}
                 {#each g.sets as s (s[0].set ?? s[0].src + s[0].jobId)}
                     {#if s.length > 1}

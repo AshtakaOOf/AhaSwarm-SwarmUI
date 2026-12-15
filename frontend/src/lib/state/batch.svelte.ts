@@ -9,6 +9,7 @@ interface BatchOption {
     label: string;
     description: string;
     default: boolean;
+    mobileOnly?: boolean;
 }
 
 export const BATCH_OPTIONS: BatchOption[] = [
@@ -24,6 +25,8 @@ export const BATCH_OPTIONS: BatchOption[] = [
         description: 'Keep the images of each generation together, so concurrent generations do not mix.' },
     { key: 'playVideos', storage: 'playBatchVideos', label: 'Play videos', default: true,
         description: 'Play video outputs in the batch (muted). Otherwise they stay paused.' },
+    { key: 'switchToCurrent', storage: 'ahaSwitchToCurrent', label: 'Switch to current image on select', default: false, mobileOnly: true,
+        description: 'Close the Output panel and show the current image when you select an image in the batch.' },
 ];
 
 export const BATCH_SIZE = { min: 48, max: 320, step: 8, default: 104 };
@@ -48,6 +51,7 @@ function normalize(raw: Partial<OutputOptions> | undefined): OutputOptions {
         showSpinners: flag(raw?.showSpinners, OUTPUT_DEFAULTS.showSpinners),
         separateBatches: flag(raw?.separateBatches, OUTPUT_DEFAULTS.separateBatches),
         playVideos: flag(raw?.playVideos, OUTPUT_DEFAULTS.playVideos),
+        switchToCurrent: flag(raw?.switchToCurrent, OUTPUT_DEFAULTS.switchToCurrent),
     };
 }
 
@@ -79,6 +83,7 @@ class BatchSettings {
         return {
             autoClear: o.autoClear, autoSwapPreviews: o.autoSwapPreviews, autoSwapImages: o.autoSwapImages,
             showSpinners: o.showSpinners, separateBatches: o.separateBatches, playVideos: o.playVideos,
+            switchToCurrent: o.switchToCurrent,
         };
     });
 

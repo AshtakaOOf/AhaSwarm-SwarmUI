@@ -142,8 +142,25 @@ class GenState {
     jobs = $state<Job[]>([]);
     // newest first
     outputs = $state.raw<OutputImage[]>([]);
-    current = $state.raw<OutputImage | null>(null); // swapped whole, never mutated
+    #current = $state.raw<OutputImage | null>(null); // swapped whole, never mutated
+    get current(): OutputImage | null {
+        return this.#current;
+    }
+    set current(v: OutputImage | null) {
+        this.#current = v;
+        this.previewPick = null; // choosing an image leaves a picked preview
+    }
     livePreview = $state<string | null>(null);
+    // batch preview picked into the current image, until its final image arrives
+    previewPick = $state.raw<{ jobId: number; index: number } | null>(null);
+    pickedPreview = $derived.by(() => {
+        const p = this.previewPick;
+        if (!p) return null;
+        const job = this.jobs.find(j => j.id === p.jobId);
+        const slot = job?.slots[`${p.jobId}-${p.index}`];
+        if (!job || job.state !== 'running' || !slot || slot.done) return null;
+        return { src: slot.preview, ratio: job.ratio };
+    });
     status = $state<CurrentStatus | null>(null);
     statusError = $state<string | null>(null);
     updating = $state(false);
@@ -422,8 +439,14 @@ class GenState {
                     if (!live.preview) {
                         this.outputs = capOutputs([out, ...this.outputs]);
                     }
+                    const pick = this.previewPick;
+                    if (pick && !out.intermediate && pick.jobId === live.id && pick.index === Number(m.image.batch_index)) {
+                        // the picked preview finished: show its result
+                        this.previewPick = null;
+                        this.current = out;
+                    }
                     // classic gotImageResult: swap unless Auto Swap To Images is off and something is shown
-                    if (live.preview || batchSettings.values.autoSwapImages || !this.current) {
+                    else if (!pick && (live.preview || batchSettings.values.autoSwapImages || !this.current)) {
                         this.current = out;
                     }
                     this.livePreview = null;
@@ -449,6 +472,9 @@ class GenState {
             this.pump();
             for (const s of Object.values(live.slots)) {
                 s.done = true;
+            }
+            if (this.previewPick?.jobId === live.id) {
+                this.previewPick = null; // ended without a result (interrupted or failed)
             }
             if (!this.running.length) {
                 this.livePreview = null;
@@ -564,7 +590,19 @@ class GenState {
         }
     }
 
+    pickPreview(jobId: number, index: number): void {
+        this.previewPick = { jobId, index };
+    }
+
+    // running queue item: its first unfinished image, else the first one
+    pickJobPreview(job: Job): void {
+        const slots = Object.values(job.slots).filter(s => s.index >= 0).sort((a, b) => a.index - b.index);
+        const slot = slots.find(s => !s.done) ?? slots[0];
+        this.previewPick = { jobId: job.id, index: slot?.index ?? 0 };
+    }
+
     setCurrent(src: string, metadata: string | null, batch = 'history'): void {
+        this.previewPick = null;
         this.current = { src, metadata, batch, jobId: 0, time: Date.now() };
         this.livePreview = null;
     }

@@ -144,7 +144,7 @@
 
 {#snippet queueBody()}
     <div class="qstate" title={statusText}><StatusDot status={dot === 'running' ? 'success' : dot} label="Backend status" /><span class="qt">Backend status: {shortText}</span></div>
-    <div class="queue-pop"><QueueList empty="Nothing is generating." /></div>
+    <div class="queue-pop"><QueueList empty="Nothing is generating." onpick={() => (queueOpen = false)} /></div>
 {/snippet}
 
 <header class="top" class:brand-only={brandOnly}>

@@ -7,7 +7,17 @@
     import { QueueItem, InfoButton } from '../ui';
     import MetadataView from './MetadataView.svelte';
 
-    let { empty = '' }: { empty?: string } = $props();
+    let { empty = '', onpick }: { empty?: string; onpick?: () => void } = $props();
+
+    // show this generation's live preview in the current image
+    function pick(j: Job) {
+        gen.pickJobPreview(j);
+        ui.batchOpen = false;
+        ui.paramsOpen = false;
+        ui.bottomOpen = false;
+        ui.go('generate');
+        onpick?.();
+    }
 
     const realSlots = (j: Job) => Object.values(j.slots).filter(s => s.index >= 0);
 
@@ -71,7 +81,7 @@
         {#each running as j (j.id)}
             <div role="listitem">
                 <QueueItem title={title(j)} detail={stats(j)} status="running"
-                    progress={jobProgress(j)} dot={false} oncancel={() => gen.interruptJob(j)} cancelDisabled={ui.settings.queueMode === 'server'}>
+                    progress={jobProgress(j)} dot={false} onclick={() => pick(j)} oncancel={() => gen.interruptJob(j)} cancelDisabled={ui.settings.queueMode === 'server'}>
                     {#snippet heading()}{@render head(j)}{/snippet}
                     {#snippet actions()}
                         <InfoButton label="this generation" title="" wide compact class="bg-base">

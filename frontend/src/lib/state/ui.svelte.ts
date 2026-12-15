@@ -104,6 +104,7 @@ export interface OutputOptions {
     showSpinners: boolean;
     separateBatches: boolean;
     playVideos: boolean;
+    switchToCurrent: boolean;
 }
 
 export interface LocalSettings {
