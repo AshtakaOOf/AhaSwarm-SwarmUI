@@ -466,8 +466,8 @@
     {/if}
 </div>
 
-{#if ui.mobile && ui.page === 'generate'}
-    {#if !ui.paramsOpen && !ui.batchOpen && !ui.bottomOpen && !hasImage}
+{#if ui.mobile}
+    {#if ui.page === 'generate' && !ui.paramsOpen && !ui.batchOpen && !ui.bottomOpen && !hasImage}
         <EdgeToggle side="left" open={false} label="parameters panel" onclick={() => { closeOthers('params'); ui.paramsOpen = true; }} />
         <EdgeToggle side="right" open={false} label="batch panel" onclick={() => { closeOthers('batch'); ui.batchOpen = true; }} />
     {/if}
