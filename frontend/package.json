@@ -20,13 +20,13 @@
     "Samsung >= 9"
   ],
   "devDependencies": {
-    "@lucide/svelte": "^1.59.0",
+    "@lucide/svelte": "^1.92.0",
     "@sveltejs/vite-plugin-svelte": "^5.1.1",
     "@tailwindcss/vite": "4.1.17",
-    "@tsconfig/svelte": "^5.0.8",
+    "@tsconfig/svelte": "^5.0.9",
     "@vitejs/plugin-legacy": "^6.1.1",
-    "svelte": "^5.57.3",
-    "svelte-check": "^4.7.8",
+    "svelte": "^5.61.1",
+    "svelte-check": "^4.8.1",
     "tailwindcss": "4.1.17",
     "terser": "^5.51.2",
     "typescript": "^5.9.3",
