@@ -127,7 +127,9 @@
 <style>
     .md { display: flex; flex-direction: column; gap: var(--space-2); font-size: var(--text-ui); color: var(--color-ink); min-width: 0; padding-bottom: calc(var(--space-6) + var(--space-3)); }
     /* text can be selected and copied on touch, unlike the rest of the app */
-    .md, .md :global(*) { -webkit-user-select: text; user-select: text; }
+    @media (max-width: 768px) {
+        .md, .md :global(*) { -webkit-user-select: text; user-select: text; }
+    }
 
     .block { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
     .lbl { display: flex; align-items: center; gap: var(--space-1); height: 20px; font-size: var(--text-small); color: var(--color-ink-3); text-transform: uppercase; }

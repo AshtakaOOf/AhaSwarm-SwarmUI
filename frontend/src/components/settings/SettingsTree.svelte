@@ -164,10 +164,14 @@
     {#if err}<EmptyState title="Couldn't load {label.toLowerCase()}" message={err} />
     {:else if !tree}<Skeleton lines={6} label="Loading {label}" />
     {:else}
-        <div class="search-row">
+        {#if searchEnd}
+            <div class="search-row">
+                <SettingsSearch bind:value={query} count={total} label="Search {label.toLowerCase()}" />
+                {@render searchEnd()}
+            </div>
+        {:else}
             <SettingsSearch bind:value={query} count={total} label="Search {label.toLowerCase()}" />
-            {@render searchEnd?.()}
-        </div>
+        {/if}
         {@render belowSearch?.()}
         {#if searching && !total}<EmptyState icon={LSearchX} title="No matching settings" message="Nothing in {label.toLowerCase()} matches “{query.trim()}”." />{/if}
         <Grid cols={3} min="340px" balance {onplan} {label}>

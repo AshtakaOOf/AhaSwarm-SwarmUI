@@ -118,21 +118,29 @@
 <div class="aha-page">
     <div class="settings-tabs">
         <Tabs {tabs} value={mode === 'aha' ? 'aha' : swarmTab} onchange={(id: string) => ui.setSub('settings', id)} label="Settings sections" />
+        {#if !ui.mobile}
+            {@render tabsInfo()}
+            {#if mode === 'swarm'}<Toggle size="sm" label="Hide classic only settings" title="Hide SwarmUI settings that only affect the classic UI" bind:checked={hideClassicOnly} />{/if}
+        {/if}
     </div>
     <div class="aha-body aha-secs">
     {#if mode === 'swarm'}
         <div class="swarm">
             {#if swarmTab === 'server' && canServer}
-                {#key 'server'}<SettingsTree searchEnd={tabsInfo} belowSearch={hideToggle} label="Server settings" hide={hideClassicOnly ? UNUSED_SERVER_SETTINGS : undefined} load={async () => (await api.listServerSettings()).settings} save={hasPermission('edit_server_settings') ? (a: Record<string, any>) => api.changeServerSettings(a) : undefined} />{/key}
+                {#key 'server'}<SettingsTree searchEnd={ui.mobile ? tabsInfo : undefined} belowSearch={ui.mobile ? hideToggle : undefined} label="Server settings" hide={hideClassicOnly ? UNUSED_SERVER_SETTINGS : undefined} load={async () => (await api.listServerSettings()).settings} save={hasPermission('edit_server_settings') ? (a: Record<string, any>) => api.changeServerSettings(a) : undefined} />{/key}
             {:else}
-                {#key 'user'}<SettingsTree searchEnd={tabsInfo} belowSearch={hideToggle} label="User settings" data={userSettings.tree} hide={hideClassicOnly ? UNUSED_SWARM_SETTINGS : undefined} save={hasPermission('edit_user_settings') ? async (a: Record<string, any>) => { await api.changeUserSettings(a); await userSettings.load().catch(() => {}); await noteSettingsSaved(); } : undefined} />{/key}
+                {#key 'user'}<SettingsTree searchEnd={ui.mobile ? tabsInfo : undefined} belowSearch={ui.mobile ? hideToggle : undefined} label="User settings" data={userSettings.tree} hide={hideClassicOnly ? UNUSED_SWARM_SETTINGS : undefined} save={hasPermission('edit_user_settings') ? async (a: Record<string, any>) => { await api.changeUserSettings(a); await userSettings.load().catch(() => {}); await noteSettingsSaved(); } : undefined} />{/key}
             {/if}
         </div>
     {:else}
-    <div class="search-row">
+    {#if ui.mobile}
+        <div class="search-row">
+            <SettingsSearch scope={search} label="Search AhaSwarm settings" />
+            {@render tabsInfo()}
+        </div>
+    {:else}
         <SettingsSearch scope={search} label="Search AhaSwarm settings" />
-        {@render tabsInfo()}
-    </div>
+    {/if}
     {#if search.active && !search.count}<EmptyState icon={LSearchX} title="No matching settings" message="Nothing in AhaSwarm settings matches “{search.query.trim()}”." />{/if}
     <Grid cols={3} min="340px" balance label="AhaSwarm settings">
     <SearchGroup title="Interface">{#snippet children(searching)}
