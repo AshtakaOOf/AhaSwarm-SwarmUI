@@ -442,7 +442,7 @@
             <div class="grow"><TextInput type="search" placeholder="Filter by file name or metadata…" aria-label="Filter history" value={filter} oninput={onFilter} /></div>
             <div class="sel"><Dropdown ariaLabel="Display format" options={formatOptions(ui.portrait)} value={viewFormat} onchange={(v: string) => { format = v; saveFormat('history', v); }} /></div>
             {#if !ui.settings.hideFolderDepth}<span class="lbl">Depth</span><div class="num"><NumberInput ariaLabel="Folder depth" min={1} max={DEPTH_MAX} bind:value={depth} /></div>{/if}
-            <span class="lbl">Sort</span><div class="sel"><Dropdown ariaLabel="Sort by" options={[{ value: 'Name', label: 'Name' }, { value: 'Date', label: 'Date' }]} bind:value={sort} /></div>
+            <span class="lbl">Sort</span><div class="sel"><Dropdown ariaLabel="Sort by" options={[{ value: 'Name', label: 'Name' }, { value: 'Date', label: 'Date' }, { value: 'Random', label: 'Random' }]} bind:value={sort} /></div>
             <Toggle label="Reverse" bind:checked={reverse} />
             <Toggle label="Infinite scroll" checked={infinite} onchange={setInfinite} />
             <Button onclick={load}>Refresh</Button>
