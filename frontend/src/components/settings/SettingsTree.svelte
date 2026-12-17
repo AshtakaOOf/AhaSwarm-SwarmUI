@@ -4,6 +4,7 @@
     import { untrack, type Snippet } from 'svelte';
     import LSearchX from '@lucide/svelte/icons/search-x';
     import { ui } from '../../lib/state/ui.svelte';
+    import { paramState } from '../../lib/state/params.svelte';
     import { Button, Dropdown, EmptyState, Grid, NumberInput, InfoButton, ParamGroup, SettingsSearch, Skeleton, Textarea, TextInput, Toggle, matchesQuery, queryWords } from '../ui';
 
     let { load, data, save, label, hide, searchEnd, belowSearch }: { load?: () => Promise<Record<string, any>>; data?: Record<string, any> | null; save?: (altered: Record<string, any>) => Promise<any>; label: string; hide?: string[]; searchEnd?: Snippet; belowSearch?: Snippet } = $props();
@@ -145,7 +146,9 @@
                     {:else if s.type === 'integer' || s.type === 'decimal'}
                         <NumberInput ariaLabel={human(s.name)} value={Number(v)} step={s.type === 'integer' ? 1 : 0.01} disabled={!save} onchange={(n: number) => edit(key, n)} />
                     {:else if s.type === 'dropdown' && s.values}
-                        <Dropdown ariaLabel={human(s.name)} options={s.values.map((x: string, i: number) => ({ value: x, label: s.value_names?.[i] || x || 'Disabled' }))} value={`${v}`} disabled={!save} onchange={(x: string) => edit(key, x)} />
+                        {@const vae = /^vaes\.default.*vae$/i.test(key)}
+                        {@const vals = vae ? ['None', ...(paramState.models['VAE'] ?? []).map(m => m[0]).filter(n => n !== 'None')] : s.values}
+                        <Dropdown ariaLabel={human(s.name)} options={vals.map((x: string, i: number) => ({ value: x, label: vae ? x : s.value_names?.[i] || x || 'Disabled' }))} value={vae && `${v}` === 'None' ? undefined : `${v}`} disabled={!save} onchange={(x: string) => edit(key, x)} />
                     {:else if !s.is_secret && bigText(s, key)}
                         <Textarea aria-label={human(s.name)} rows={1} value={Array.isArray(v) ? v.join(', ') : `${v ?? ''}`} disabled={!save}
                             oninput={(x: string) => edit(key, Array.isArray(known[key]) ? x.split(',').map(t => t.trim()).filter(Boolean) : x)} />

@@ -36,7 +36,6 @@
     const canSave = hasPermission('gridgen_save_grids');
     const excluded = new Set(['images', 'batchsize', 'refinersavebeforerefine']);
     const paramOptions = $derived([
-        { value: '', label: 'Parameter…' },
         ...paramState.params.filter(p => !p.extra_hidden && !excluded.has(p.id)).map(p => ({ value: p.id, label: p.name })),
     ]);
 
