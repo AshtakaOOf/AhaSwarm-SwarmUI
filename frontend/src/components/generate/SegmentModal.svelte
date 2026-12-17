@@ -3,6 +3,7 @@
     import { untrack } from 'svelte';
     import { paramState } from '../../lib/state/params.svelte';
     import { Button, Dropdown, FormRow, Modal, NumberInput, Slider, TextInput, Textarea, Toggle } from '../ui';
+    import PromptComplete from './PromptComplete.svelte';
 
     let { open = $bindable(false), oninsert }: { open?: boolean; oninsert: (text: string) => void } = $props();
 
@@ -81,7 +82,7 @@
         <Slider label="Creativity" info={'How creative the model should be when rebuilding this segment (denoising strength).\n0 makes no changes, 1 completely replaces the area.'} bind:value={creativity} min={0} max={1} step={0.05} defaultValue={0.6} />
         <Slider label="Threshold" info={'The minimum match quality for the model to consider this segment matched.\nAt 0 this includes too much, at 1 too little or nothing.'} bind:value={threshold} min={0} max={1} step={0.05} defaultValue={0.5} />
         <FormRow label="Invert Mask" info="Select everything except what the model matched."><Toggle hideLabel label="Invert mask" bind:checked={invert} /></FormRow>
-        <FormRow label="Generation Prompt" info={'The prompt to use when regenerating the matched area.\nShould be a full text on its own; a subset of prompt syntax works.'}><Textarea bind:value={prompt} aria-label="Generation prompt" rows={2} placeholder="Type your generation prompt here..." onsubmit={submit} /></FormRow>
+        <FormRow label="Generation Prompt" info={'The prompt to use when regenerating the matched area.\nShould be a full text on its own; a subset of prompt syntax works.'}><Textarea bind:value={prompt} aria-label="Generation prompt" rows={2} placeholder="Type your generation prompt here..." onsubmit={submit} /><PromptComplete /></FormRow>
         {#if samplers.length}
             <FormRow label="Sampler" info={'Optional alternate sampler for regenerating the matched area.\nIf off, the main sampler param is used.'}><div class="opt"><Toggle hideLabel label="Use a segment sampler" bind:checked={useSampler} /><Dropdown ariaLabel="Segment sampler" options={samplers} bind:value={sampler} disabled={!useSampler} searchable /></div></FormRow>
         {/if}

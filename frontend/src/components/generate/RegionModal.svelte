@@ -2,6 +2,7 @@
     import LSquareDashed from '@lucide/svelte/icons/square-dashed';
     import { paramState } from '../../lib/state/params.svelte';
     import { Button, Dropdown, FormRow, Modal, Slider, Textarea, Toggle } from '../ui';
+    import PromptComplete from './PromptComplete.svelte';
 
     let { open = $bindable(false), oninsert }: { open?: boolean; oninsert: (text: string) => void } = $props();
 
@@ -119,7 +120,7 @@
         </div>
     </div>
     <div class="aha-form ui-dense">
-        <FormRow label="Generation Prompt" info={'The prompt for this region.\nShould be a full text on its own; a subset of prompt syntax works.'}><Textarea bind:value={prompt} aria-label="Region prompt" rows={2} placeholder="Type your generation prompt here..." onsubmit={submit} /></FormRow>
+        <FormRow label="Generation Prompt" info={'The prompt for this region.\nShould be a full text on its own; a subset of prompt syntax works.'}><Textarea bind:value={prompt} aria-label="Region prompt" rows={2} placeholder="Type your generation prompt here..." onsubmit={submit} /><PromptComplete /></FormRow>
     </div>
     {#snippet footer()}
         <Button onclick={() => (open = false)}>Cancel</Button>

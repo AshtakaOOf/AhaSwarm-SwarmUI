@@ -19,7 +19,7 @@
     import { presetState } from '../../lib/state/presets.svelte';
     import { ui } from '../../lib/state/ui.svelte';
     import { shiftWeight, moveCommaElement } from '../../lib/util/promptEdit';
-    import { suggest, parseCompletions, type Suggestion } from '../../lib/util/autocomplete';
+    import PromptComplete from './PromptComplete.svelte';
     import { tick } from 'svelte';
 
     function tokenCounter(key: string) {
@@ -72,7 +72,7 @@
     }
     const posTok = tokenCounter('prompt');
     const negTok = tokenCounter('negativeprompt');
-    import { Chip, IconButton, Menu, ParamGroup, Suggestions, Textarea, type MenuItem } from '../ui';
+    import { Chip, IconButton, Menu, ParamGroup, Textarea, type MenuItem } from '../ui';
     import { longPress } from '$ahakit';
     import GenerateControls from './GenerateControls.svelte';
     import { lazy } from '../../lib/util/lazy';
@@ -205,50 +205,6 @@
         await writeField(key, el, edit.text, edit.selStart, edit.selEnd);
     }
 
-    const completions = $derived(parseCompletions(presetState.userData?.autocompletions));
-    const clean = (n: string) => n.replace(/\.(safetensors|sft|pt|ckpt|bin|gguf)$/i, '');
-    let sugg = $state<Suggestion[]>([]);
-    let suggFor = $state<string | null>(null);
-    let suggIdx = $state(0);
-    function refreshSuggestions(key: string) {
-        const el = boxEl(key);
-        if (!el || document.activeElement !== el) {
-            sugg = [];
-            return;
-        }
-        const before = el.value.substring(0, el.selectionStart ?? el.value.length);
-        sugg = suggest(before, {
-            wildcards: paramState.wildcards ?? [],
-            presets: presetState.all.map(p => p.title),
-            loras: (paramState.models['LoRA'] ?? []).map(m => clean(Array.isArray(m) ? m[0] : `${m}`)),
-            embeds: (paramState.models['Embedding'] ?? []).map(m => clean(Array.isArray(m) ? m[0] : `${m}`)),
-            yolo: paramState.byId['yolomodelinternal']?.values ?? [],
-            entries: completions,
-            matchMode: `${userSettings.get('autocomplete.matchmode', 'Bucketed')}`,
-            sortMode: `${userSettings.get('autocomplete.sortmode', 'Active')}`,
-        });
-        suggFor = key;
-        const first = sugg.findIndex(x => x.apply !== undefined);
-        suggIdx = first === -1 ? 0 : first;
-    }
-    async function applySuggestion(key: string, sg: Suggestion) {
-        const el = boxEl(key);
-        if (!el || sg.apply === undefined) {
-            return;
-        }
-        const cursor = el.selectionStart ?? el.value.length;
-        const start = Math.max(0, Math.min(sg.index, el.value.length));
-        const end = Math.max(start, cursor);
-        const next = el.value.slice(0, start) + sg.apply + el.value.slice(end);
-        const at = start + sg.apply.length;
-        await writeField(key, el, next, at, at);
-        refreshSuggestions(key);
-    }
-    const suggItems = $derived(sugg.map((sg, i) => ({ id: i, label: sg.apply === undefined ? (sg.desc ?? '') : sg.label, detail: sg.apply === undefined ? undefined : sg.desc, disabled: sg.apply === undefined, tag: sg.tag, sg })));
-    let suggOpen = $state(false);
-    $effect(() => { suggOpen = sugg.length > 0; });
-    let posAnchor: HTMLDivElement | undefined = $state();
-    let negAnchor: HTMLDivElement | undefined = $state();
     function keydown(key: string, e: KeyboardEvent) {
         const el = e.currentTarget as HTMLTextAreaElement;
         if (e.ctrlKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
@@ -269,7 +225,6 @@
     }
     function oninputFor(key: string, v: string) {
         paramState.set(key, v);
-        tick().then(() => refreshSuggestions(key));
     }
 
     let acceptKind = $state('image/*,audio/*,video/*');
@@ -287,7 +242,6 @@
             return;
         }
         await writeField('prompt', el, next, next.length, next.length);
-        refreshSuggestions('prompt');
     }
     let segmentOpen = $state(false);
     let regionOpen = $state(false);
@@ -323,15 +277,6 @@
     const loras = $derived(paramState.byId['loras'] ? paramState.loras : []);
 </script>
 
-{#snippet suggestBox(key: string)}
-    <Suggestions anchor={key === 'prompt' ? posAnchor : negAnchor} items={suggItems} bind:open={suggOpen} bind:active={suggIdx}
-        id="{key === 'prompt' ? 'prompt' : 'neg'}-suggest" label="Suggestions" matchWidth={false} onpick={(it) => applySuggestion(key, it.sg)} onclose={() => (sugg = [])}>
-        {#snippet item(it, on)}
-            <span class="min-w-0 flex-1 truncate {it.disabled ? 'text-ink-3' : ''}" style:color={it.tag && !it.disabled ? `color-mix(in srgb, var(--color-ink) 80%, var(--tag-type-${it.tag}, var(--color-ink)))` : undefined}>{it.label}</span>
-            {#if it.detail}<span class="ml-2 max-w-[50%] shrink-0 truncate text-small {on ? 'text-ink-2' : 'text-ink-3'}">{it.detail}</span>{/if}
-        {/snippet}
-    </Suggestions>
-{/snippet}
 
 {#snippet tokens(t: { text: string; count: number })}
     {#if t.text}<span class="tokens text-small tabular-nums text-ink-3" style:color={t.count > 75 ? 'var(--color-warning)' : undefined} title="Token count ({t.count > 75 ? 'past the 75-token chunk boundary' : '75 per chunk'})">{t.text}</span>{/if}
@@ -362,16 +307,15 @@
             </div>
         {/if}
         <input bind:this={fileInput} type="file" accept={acceptKind} multiple hidden onchange={(e) => { addFiles([...(e.currentTarget.files ?? [])]); e.currentTarget.value = ''; }} />
-        <div class="anchor" bind:this={posAnchor}>
+        <div class="anchor">
             <Textarea id="prompt-pos" aria-label="Prompt" rows={2} autosize grow maxRows={6} class="pr-14"
                 placeholder="Type your prompt here… (Ctrl/⌘+Enter generates; drag/paste an image for Image Prompting)"
-                value={`${paramState.values['prompt'] ?? ''}`} oninput={(v: string) => oninputFor('prompt', v)} onkeydown={(e: KeyboardEvent) => keydown('prompt', e)}
-                onclick={() => refreshSuggestions('prompt')} />
+                value={`${paramState.values['prompt'] ?? ''}`} oninput={(v: string) => oninputFor('prompt', v)} onkeydown={(e: KeyboardEvent) => keydown('prompt', e)} />
             {@render tokens(posTok)}
-            {#if suggFor === 'prompt'}{@render suggestBox('prompt')}{/if}
+            <PromptComplete />
         </div>
         {#if hasNeg}
-                <div class="anchor" bind:this={negAnchor}>
+                <div class="anchor">
                     <button type="button" class="negtoggle" aria-expanded={promptDock.negOpen} onclick={() => promptDock.setNegOpen(!promptDock.negOpen)}>
                         <ChevronDown size={13} class="chev shrink-0 {promptDock.negOpen ? '' : '-rotate-90'}" aria-hidden="true" />
                         <span>Negative prompt</span>
@@ -379,10 +323,9 @@
                     {#if promptDock.negOpen}
                         <Textarea id="prompt-neg" aria-label="Negative prompt" rows={1} autosize grow maxRows={6} class="pr-14"
                             placeholder="Optionally, type a negative prompt here…"
-                            value={`${paramState.values['negativeprompt'] ?? ''}`} oninput={(v: string) => oninputFor('negativeprompt', v)} onkeydown={(e: KeyboardEvent) => keydown('negativeprompt', e)}
-                            onclick={() => refreshSuggestions('negativeprompt')} />
+                            value={`${paramState.values['negativeprompt'] ?? ''}`} oninput={(v: string) => oninputFor('negativeprompt', v)} onkeydown={(e: KeyboardEvent) => keydown('negativeprompt', e)} />
                         {@render tokens(negTok)}
-                        {#if suggFor === 'negativeprompt'}{@render suggestBox('negativeprompt')}{/if}
+                        <PromptComplete />
                     {/if}
                 </div>
         {/if}

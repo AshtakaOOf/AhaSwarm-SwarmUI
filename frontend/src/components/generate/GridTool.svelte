@@ -13,6 +13,7 @@
     import { toolState } from '../../lib/state/tools.svelte';
     import { ui } from '../../lib/state/ui.svelte';
     import { Button, Dropdown, FormRow, Grid, IconButton, Modal, Section, TextInput, Toggle } from '../ui';
+    import ValueSuggest from './ValueSuggest.svelte';
 
     const OUTPUTS = ['Just Images', 'Grid Image', 'Web Page'].map(v => ({ value: v, label: v }));
     let folderName = $state('grid-[date]-[time]');
@@ -38,6 +39,29 @@
         { value: '', label: 'Parameter…' },
         ...paramState.params.filter(p => !p.extra_hidden && !excluded.has(p.id)).map(p => ({ value: p.id, label: p.name })),
     ]);
+
+    let inputFiles = $state<string[] | null>(null);
+    const isMedia = (t?: string) => ['image', 'image_list', 'video', 'audio'].includes(t ?? '');
+    $effect(() => {
+        if (inputFiles || !axes.some(a => isMedia(paramState.byId[a.mode]?.type))) return;
+        api.listImages('inputs/', 10, 'Name', false).then(r => (inputFiles = (r.files ?? []).map(f => 'inputs/' + f.src))).catch(() => (inputFiles = []));
+    });
+
+    // classic grid_gen.js getFillable
+    function axisOptions(mode: string): string[] | null {
+        const p = paramState.byId[mode];
+        if (!p) return null;
+        if (p.type === 'model' || (p.subtype && p.subtype in paramState.models)) return (paramState.models[p.subtype || 'Stable-Diffusion'] ?? []).map(m => m[0]).filter(m => m !== '(None)');
+        const files = inputFiles ?? [];
+        const ext = (f: string) => f.split('.').pop()?.toLowerCase() ?? '';
+        if (p.type === 'image' || p.type === 'image_list') return files.filter(f => !['mp3', 'wav', 'aac', 'ogg', 'flac'].includes(ext(f)));
+        if (p.type === 'video') return files.filter(f => ['mp4', 'mpeg', 'mov', 'webm'].includes(ext(f)));
+        if (p.type === 'audio') return files.filter(f => ['mp3', 'wav', 'aac', 'ogg', 'flac'].includes(ext(f)));
+        if (p.values) return p.values;
+        if (p.type === 'boolean') return ['true', 'false'];
+        if (p.examples) return p.examples;
+        return null;
+    }
 
     // classic: a new empty axis row appears once the last one is filled in
     function ensureTrailing() {
@@ -211,7 +235,10 @@
             {#each axes as axis (axis.id)}
                 <div class="axis">
                     <div class="mode"><Dropdown ariaLabel="Axis parameter" options={paramOptions} bind:value={() => axis.mode, (v: string) => { axis.mode = v; ensureTrailing(); }} searchable /></div>
-                    <TextInput aria-label="Axis values" placeholder="1, 2, 3" bind:value={() => axis.vals, (v: string) => { axis.vals = v; ensureTrailing(); }} />
+                    <div class="vals">
+                        <TextInput aria-label="Axis values" placeholder="1, 2, 3" bind:value={() => axis.vals, (v: string) => { axis.vals = v; ensureTrailing(); }} />
+                        <ValueSuggest options={axisOptions(axis.mode)} />
+                    </div>
                     <IconButton icon={LX} label="Remove axis" onclick={() => removeAxis(axis.id)} />
                 </div>
             {/each}
@@ -247,7 +274,7 @@
 <style>
     .axes { display: flex; flex-direction: column; gap: var(--space-1); }
     .axis { display: flex; gap: var(--space-1); align-items: center; }
-    .axis > :global(:nth-child(2)) { flex: 1; min-width: 0; }
+    .axis > .vals { flex: 1; min-width: 0; }
     .mode { width: 180px; flex: none; }
     .sp { flex: 1; }
     .opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); column-gap: var(--space-3); }

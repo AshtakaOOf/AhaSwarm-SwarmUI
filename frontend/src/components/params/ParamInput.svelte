@@ -10,6 +10,7 @@
     import { ui } from '../../lib/state/ui.svelte';
     import { hasPermission } from '../../lib/api/swarm';
     import Recycle from '@lucide/svelte/icons/recycle';
+    import PromptComplete from '../generate/PromptComplete.svelte';
     import { Badge, InfoButton, Toggle, Slider, NumberInput, TextInput, Textarea, Dropdown, Button, IconButton, Field, FileInput, ImageInput } from '../ui';
 
     type Store = { values: Record<string, any>; toggles: Record<string, boolean>; set: (id: string, v: any) => void };
@@ -171,6 +172,7 @@
         {/if}
     {:else if param.view_type === 'prompt' || param.view_type === 'big'}
         <Textarea {id} rows={param.view_type === 'prompt' ? 2 : 1} value={`${st.values[param.id] ?? ''}`} oninput={(v: string) => setVal(v)} />
+        {#if param.view_type === 'prompt'}<PromptComplete />{/if}
     {:else}
         <TextInput {id} placeholder={param.examples?.[0] ?? ''}
             value={Array.isArray(st.values[param.id]) ? st.values[param.id].join(',') : `${st.values[param.id] ?? ''}`}

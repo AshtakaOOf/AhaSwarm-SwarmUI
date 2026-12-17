@@ -8,6 +8,7 @@
     import { fileToDataUrl } from '../../lib/util/metadata';
     import { imageToData } from '../../lib/util/civitai';
     import { Button, FormRow, ImageInput, Modal, Textarea, TextInput } from '../ui';
+    import PromptComplete from '../generate/PromptComplete.svelte';
 
     let { card, onclose, onsaved }: {
         card: { name: string; raw: string; image?: string };
@@ -122,6 +123,7 @@
         <FormRow label="Name"><TextInput bind:value={name} aria-label="Wildcard name" placeholder="folder/name" /></FormRow>
         <FormRow label="Options">
             <Textarea bind:value={raw} mono rows={12} autosize={false} aria-label="Wildcard options" placeholder="One option per line. Lines starting with # are comments." />
+            <PromptComplete />
         </FormRow>
         {#if testResult}<p class="aha-muted result">{testResult}</p>{/if}
         <FormRow label="Preview">
