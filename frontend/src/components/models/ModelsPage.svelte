@@ -103,7 +103,8 @@
     const layout = $derived(formatLayout(viewFormat, ui.portrait));
 
     function setFiles(list: ModelInfo[]) {
-        files = list;
+        const seen = new Set<string>();
+        files = list.filter(m => !seen.has(m.name) && !!seen.add(m.name));
         folders = modelFoldersOf(files);
     }
     async function load(force = true) {

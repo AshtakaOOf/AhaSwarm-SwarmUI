@@ -86,7 +86,8 @@
             const res = await api.listImages(at, usedDepth, sort, reverse, filter.trim() || null);
             if (seq !== loadSeq) return;
             folders = (res.folders ?? []).filter(f => !f.includes('/')).sort();
-            files = (res.files ?? []).filter(f => !f.src.endsWith('.html'));
+            const seen = new Set<string>();
+            files = (res.files ?? []).filter(f => !f.src.endsWith('.html') && !seen.has(f.src) && !!seen.add(f.src));
             filesPath = at;
             listings.set(key, { folders, files });
             rememberFolders(path, res.folders ?? []);
