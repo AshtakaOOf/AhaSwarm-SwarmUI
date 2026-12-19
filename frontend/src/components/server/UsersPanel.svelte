@@ -294,7 +294,7 @@
                 </fieldset>
             </Section>
             <div class="perms aha-secs">
-                {#each permGroups as g (g.name)}
+                {#each permGroups as g, i (`${i}:${g.name}`)}
                     <ParamGroup title={g.name} open>
                         {#if g.description}<p class="aha-muted">{g.description}</p>{/if}
                         {#each g.ids as p (p)}

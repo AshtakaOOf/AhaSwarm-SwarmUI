@@ -6,7 +6,7 @@ const KEY = 'current_presets';
 
 class PresetState {
     all = $state<Preset[]>([]);
-    current = $state<string[]>((localStorage.getItem(KEY) || '').split('|||').filter(Boolean));
+    current = $state<string[]>([...new Set((localStorage.getItem(KEY) || '').split('|||').filter(Boolean))]);
     userData = $state<UserData | null>(null);
     loaded = $state(false);
 

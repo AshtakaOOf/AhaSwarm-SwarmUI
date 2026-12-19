@@ -9,11 +9,13 @@
     import { ui } from '../../lib/state/ui.svelte';
     import { ParamGroup, Button } from '../ui';
     import ControlNetPreview from './ControlNetPreview.svelte';
+    import { eachKeys } from '../../lib/util/eachKeys';
     import LDownload from '@lucide/svelte/icons/download';
 
     let { node, depth = 0 }: { node: GroupNode; depth?: number } = $props();
     const filtering = $derived(paramState.filter.trim().length > 0);
     const installButtons = $derived(node.group ? paramState.installButtonsFor(node.group.id) : []);
+    const btnKeys = $derived(eachKeys(installButtons, b => b.install_id));
 
     async function installFeature(btn: ParamInstallButton) {
         const ids = btn.install_id.split(',').map(s => s.trim()).filter(Boolean);
@@ -56,7 +58,7 @@
 {#if node.group?.id === 'controlnet'}
     <ControlNetPreview />
 {/if}
-{#each installButtons as btn (btn.install_id)}
+{#each installButtons as btn, i (btnKeys[i])}
     {@const st = paramState.installStatus[btn.install_id]}
     <div class="install-row">
         <Button icon={LDownload} disabled={st === 'installing' || st === 'installed'} onclick={() => { void installFeature(btn); }}>

@@ -70,7 +70,7 @@
     <p class="text-small text-ink-3">No metadata.</p>
 {:else}
     <div class="md">
-        {#each groups.prompts as p, i (i + p.id)}
+        {#each groups.prompts as p, i (`${i}:${p.id}`)}
             <details class="block prompt" open={!collapsed(p)}>
                 <summary class="lbl">
                     <ChevronDown size={15} class="chev" aria-hidden="true" />
@@ -86,7 +86,7 @@
                 <div class="block">
                     <div class="lbl"><span>{title}</span></div>
                     <div class="chips">
-                        {#each items as r, i (i + r.id + r.name)}
+                        {#each items as r, i (`${i}:${r.id + r.name}`)}
                             <Chip label={prefix && r.id !== 'model' ? `${r.param}: ${r.name}` : r.name} variant={isModelRefActive(r) ? 'active' : 'default'} onclick={() => useModelRef(r)} />
                         {/each}
                     </div>
@@ -98,7 +98,7 @@
             <div class="block">
                 <div class="lbl"><span>LoRAs</span></div>
                 <div class="chips">
-                    {#each loras as r, i (i + r.name)}
+                    {#each loras as r, i (`${i}:${r.name}`)}
                         <Chip label={r.name} variant={isLoraRefActive(r) ? 'active' : 'default'} onclick={() => toggleLoraRef(r)}>
                             {#if r.weight !== 1}<span class="w">{r.weight}</span>{/if}
                         </Chip>
@@ -109,15 +109,15 @@
         {@render modelSection(extras, extrasLabel(extras), extraPrefix)}
         {#if groups.common.length || (inline && groups.more.length)}
             <dl class="grid">
-                {#each groups.common as e, i (i + e.id)}<dt title={`${e.id}`}>{e.key}</dt><dd>{flat(e)}</dd>{/each}
-                {#if inline}{#each groups.more as e, i (i + e.id + e.key)}<dt title={`${e.id}`}>{e.key}</dt><dd>{flat(e)}</dd>{/each}{/if}
+                {#each groups.common as e, i (`${i}:${e.id}`)}<dt title={`${e.id}`}>{e.key}</dt><dd>{flat(e)}</dd>{/each}
+                {#if inline}{#each groups.more as e, i (`${i}:${e.id + e.key}`)}<dt title={`${e.id}`}>{e.key}</dt><dd>{flat(e)}</dd>{/each}{/if}
             </dl>
         {/if}
         {#if !inline && groups.more.length}
             <details class="more">
                 <summary><ChevronDown size={15} class="chev" aria-hidden="true" />More ({groups.more.length})</summary>
                 <dl class="grid">
-                    {#each groups.more as e, i (i + e.id + e.key)}<dt title={`${e.id}`}>{e.key}</dt><dd>{flat(e)}</dd>{/each}
+                    {#each groups.more as e, i (`${i}:${e.id + e.key}`)}<dt title={`${e.id}`}>{e.key}</dt><dd>{flat(e)}</dd>{/each}
                 </dl>
             </details>
         {/if}

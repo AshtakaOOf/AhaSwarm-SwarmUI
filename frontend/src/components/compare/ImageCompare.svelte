@@ -385,7 +385,7 @@
                 <table class="aha-tbl">
                     <thead><tr><th>Parameter</th><th>Image 1</th><th>Image 2</th></tr></thead>
                     <tbody>
-                        {#each metaRows as r (r.id)}
+                        {#each metaRows as r, i (`${i}:${r.id}`)}
                             <tr class:same={r.same}><td title={r.id}>{r.key}</td><td>{r.left}</td><td>{r.right}</td></tr>
                         {/each}
                     </tbody>

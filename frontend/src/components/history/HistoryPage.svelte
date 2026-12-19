@@ -26,6 +26,7 @@
     import { Breadcrumb, Button, Dropdown, EmptyState, IconButton, LoadMore, Menu, SelectionBar, VirtualGrid, NumberInput, Splitter, TextInput, Toggle, Tree, multiSelect, type KeyValue, type MenuItem, type TreeItem } from '../ui';
     import { swipe } from '../../lib/util/swipe';
     import { typingIn } from '../../lib/util/keys';
+    import { eachKeys } from '../../lib/util/eachKeys';
     import BrowserCard from '../browser/BrowserCard.svelte';
     import BrowserSkeleton from '../browser/BrowserSkeleton.svelte';
 
@@ -86,8 +87,7 @@
             const res = await api.listImages(at, usedDepth, sort, reverse, filter.trim() || null);
             if (seq !== loadSeq) return;
             folders = (res.folders ?? []).filter(f => !f.includes('/')).sort();
-            const seen = new Set<string>();
-            files = (res.files ?? []).filter(f => !f.src.endsWith('.html') && !seen.has(f.src) && !!seen.add(f.src));
+            files = (res.files ?? []).filter(f => !f.src.endsWith('.html'));
             filesPath = at;
             listings.set(key, { folders, files });
             rememberFolders(path, res.folders ?? []);
@@ -181,6 +181,7 @@
     let listEl = $state<HTMLDivElement>();
     let focusIdx = $state(-1);
     const visFiles = $derived(infinite ? files : files.slice(0, limit));
+    const visEachKeys = $derived(eachKeys(visFiles, f => f.src));
     function gridCols(): number {
         const win = listEl?.querySelector('.ui-vgrid-win') as HTMLElement | undefined;
         if (!win) {
@@ -458,7 +459,7 @@
             <EmptyState icon={LImage} title="No images here yet" message="Generated images will show up here." />
         {:else}
             <!-- windowed: only visible rows are mounted -->
-            <VirtualGrid items={infinite ? files : files.slice(0, limit)} key={(f: HistoryFile) => f.src} {...layout} class={formatClass(viewFormat)} label="Images">
+            <VirtualGrid items={visFiles} key={(f: HistoryFile, i: number) => visEachKeys[i]} {...layout} class={formatClass(viewFormat)} label="Images">
                 {#snippet item(f: HistoryFile, i: number)}
                     {@const inf = info(f)}
                     <div class="cell" data-hist-i={i}>

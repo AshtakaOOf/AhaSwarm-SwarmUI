@@ -8,10 +8,12 @@
     import type { ModelInfo } from '../../lib/api/types';
     import { Button, Chip, Menu } from '../ui';
     import { lazy } from '../../lib/util/lazy';
+    import { eachKeys } from '../../lib/util/eachKeys';
 
     const loadInfo = lazy(() => import('../models/ModelInfoModal.svelte'));
 
     const loras = $derived(paramState.loras);
+    const loraKeys = $derived(eachKeys(loras, l => l.name));
     const letter = (v: number) => (LORA_CONFINEMENTS[v] === 'VideoSwap' ? 'S' : (LORA_CONFINEMENTS[v] ?? '?')[0]);
     const CONF_DESC: Record<number, string> = {
         0: 'Global - applies to every pass',
@@ -52,7 +54,7 @@
 
 {#if paramState.byId['loras']}
     <div class="loras" role="group" aria-label="Selected LoRAs">
-        {#each loras as l (l.name)}
+        {#each loras as l, i (loraKeys[i])}
             <span class="lora">
                 <Chip label={l.name} weight={l.weight} onclick={() => openInfo(l.name)}
                     removeLabel="Remove {l.name}" onweightchange={(w: number) => paramState.setLoraWeight(l.name, Number.isFinite(w) ? w : 1)}

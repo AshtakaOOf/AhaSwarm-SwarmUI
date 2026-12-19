@@ -290,7 +290,7 @@
                                     <span class="c-l mono">{m.name}</span>
                                     <span class="c-m">{m.class || m.architecture || ''}</span>
                                     <span class="c-s">{m.standard_width ? `${m.standard_width}×${m.standard_height}` : ''}</span>
-                                    <span class="c-l chips">{#each triggers as t (t)}<CopyChip value={t} label="Copy trigger phrase {t}" />{/each}</span>
+                                    <span class="c-l chips">{#each triggers as t, i (`${i}:${t}`)}<CopyChip value={t} label="Copy trigger phrase {t}" />{/each}</span>
                                     <span class="c-m">{(m.tags ?? []).join(', ')}</span>
                                     <span class="c-xl">{strip(m.usage_hint) || strip(m.description)}</span>
                                 {/if}

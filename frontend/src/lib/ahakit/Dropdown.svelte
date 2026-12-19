@@ -191,7 +191,7 @@
       </label>
     {/if}
     <ul bind:this={list} id={listId} role="listbox" class="min-h-0 overflow-y-auto overscroll-contain" aria-labelledby={ariaLabel ? undefined : id} aria-label={ariaLabel} tabindex="-1">
-      {#each view as { o, i }, j (o.value)}
+      {#each view as { o, i }, j (i)}
         <!-- svelte-ignore a11y_click_events_have_key_events -->
         <li
           id="{id}-o{i}"

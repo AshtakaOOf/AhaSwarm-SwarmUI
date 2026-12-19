@@ -17,6 +17,7 @@
     import { compare } from '../../lib/state/compare.svelte';
     import { userSettings } from '../../lib/state/usersettings.svelte';
     import { typingIn } from '../../lib/util/keys';
+    import { eachKeys } from '../../lib/util/eachKeys';
     import { GalleryCard, IconButton, Menu, Popover, SelectionBar, Slider, SwitchRow, Toolbar, multiSelect, type MenuItem } from '../ui';
 
     const opts = $derived(batchSettings.values);
@@ -46,6 +47,7 @@
         }
         return list;
     });
+    const setKeys = $derived(new Map(groups.map(g => [g, eachKeys(g.sets, s => s[0].set ?? s[0].src + s[0].jobId)])));
     const vis = $derived(groups.flatMap(g => g.sets.flat()));
     const empty = $derived(!pending.length && !gen.outputs.length);
     let settingsOpen = $state(false);
@@ -231,10 +233,10 @@
                     <GalleryCard src={p.slot.preview ?? ''} live busy={opts.showSpinners} alt="Generating" aspect="auto" ratio={p.ratio} rowHeight={ui.portrait ? undefined : 'var(--batch-row)'} badge="{Math.round(p.slot.overall * 100)}%"
                         selected={!multi && gen.previewPick?.jobId === jobId && gen.previewPick?.index === p.slot.index} onclick={() => { if (!multi) pickPreview(jobId, p.slot.index); }} />
                 {/each}
-                {#each g.sets as s (s[0].set ?? s[0].src + s[0].jobId)}
+                {#each g.sets as s, si (setKeys.get(g)![si])}
                     {#if s.length > 1}
                         <div class="set" role="group" aria-label="Image {s[0].batch} and its intermediates">
-                            {#each s as o (o.src + o.jobId + o.batch)}{@render output(o)}{/each}
+                            {#each s as o, oi (eachKeys(s, x => x.src + x.jobId + x.batch)[oi])}{@render output(o)}{/each}
                         </div>
                     {:else}{@render output(s[0])}{/if}
                 {/each}

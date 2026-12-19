@@ -153,7 +153,7 @@
         </div>
     {:else if param.type === 'list' && param.values}
         <div class="wrap" role="group" aria-label={param.name}>
-            {#each options as o (o.value)}
+            {#each options as o, i (i)}
                 <Button aria-pressed={(st.values[param.id] ?? []).includes(o.value)} onclick={() => toggleListValue(o.value)}>{o.label}</Button>
             {/each}
         </div>

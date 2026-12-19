@@ -5,6 +5,7 @@
     import LSearch from '@lucide/svelte/icons/search';
     import { onMount, untrack } from 'svelte';
     import { typingIn } from '../../lib/util/keys';
+    import { eachKeys } from '../../lib/util/eachKeys';
     import { api } from '../../lib/api/swarm';
     import { gen, playCompletionSound } from '../../lib/state/gen.svelte';
     import { resolveUrl } from '../../lib/api/client';
@@ -47,6 +48,7 @@
     });
     const folders = $derived([...new Set(workflows.flatMap(w => { const p = w.name.split('/').slice(0, -1); return p.map((_, i) => p.slice(0, i + 1).join('/')); }))].sort());
     const shown = $derived(workflows.filter(w => (!folder || w.name.startsWith(folder + '/')) && (!search || `${w.name}\n${w.description ?? ''}`.toLowerCase().includes(search.toLowerCase()))));
+    const shownKeys = $derived(eachKeys(shown, w => w.name));
     const key = (w: string, id: string) => `simpletablast_${w}_${id}`;
     const histKey = (w: string) => `simpletabhistory_${w}`;
     function saveHistory() { if (selected) localStorage.setItem(histKey(selected.name), JSON.stringify(batch.filter(e => !e.loading && !e.src.startsWith('data:')).map(e => e.src).reverse().slice(-20))); }
@@ -156,7 +158,7 @@
             {:else if !shown.length}<EmptyState icon={search ? LSearch : LWorkflow} title={search || folder ? 'No matching workflows' : 'No Simple tab workflows'} message={search || folder ? 'Try another search or folder.' : "Save a workflow in the Comfy Workflow editor with 'Enable In Simple' checked and it shows up here."} />
             {:else}
                 <div class={formatClass(viewFormat)}>
-                    {#each shown as w (w.name)}
+                    {#each shown as w, i (shownKeys[i])}
                         {@const slash = w.name.lastIndexOf('/')}
                         <BrowserCard labelFit={labelFit(viewFormat)} src={w.image ? resolveUrl(w.image) : ''} title={slash >= 0 ? w.name.slice(slash + 1) : w.name}
                             label={w.name} subtitle={slash >= 0 ? w.name.slice(0, slash) : ''} description={w.description ?? ''}

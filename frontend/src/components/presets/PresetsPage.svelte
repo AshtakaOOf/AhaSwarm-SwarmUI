@@ -14,6 +14,7 @@
     import type { Preset } from '../../lib/api/types';
     import { resolveUrl } from '../../lib/api/client';
     import { mediaType } from '../../lib/util/metadata';
+    import { eachKeys } from '../../lib/util/eachKeys';
     import { paramState, coerce } from '../../lib/state/params.svelte';
     import ParamInput from '../params/ParamInput.svelte';
     import { gen } from '../../lib/state/gen.svelte';
@@ -84,6 +85,7 @@
 
     const shown = $derived(presetState.all.filter(p => !search || `${p.title} ${p.description}`.toLowerCase().includes(search.toLowerCase()))
         .sort((a, b) => Number(!!b.is_starred) - Number(!!a.is_starred)));
+    const shownEachKeys = $derived(eachKeys(shown, p => p.title));
 
     function directApply(p: Preset) {
         const n = presetState.applyOne(p);
@@ -366,7 +368,7 @@
             </EmptyState>
         {:else}
             <p>Click a preset to add or remove it from the current presets. Current presets are applied at generate time.</p>
-            <VirtualGrid items={shown} key={(p: Preset) => p.title} {...layout} class={formatClass(viewFormat)} label="Presets">
+            <VirtualGrid items={shown} key={(p: Preset, i: number) => shownEachKeys[i]} {...layout} class={formatClass(viewFormat)} label="Presets">
                 {#snippet item(p: Preset)}
                     <BrowserCard labelFit={labelFit(viewFormat)} src={resolveUrl(p.preview_image)} title={p.title} subtitle={p.author ? `by ${p.author}` : ''}
                         facts={isCards ? presetFacts(p) : []} description={p.description} cols={[p.description, paramSummary(p)]}

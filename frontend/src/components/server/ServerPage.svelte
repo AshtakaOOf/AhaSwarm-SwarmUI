@@ -421,7 +421,7 @@
                 </div>
                 {#each [['Installed', installed], ['Available', available]] as [title, list] (title)}
                     <Section icon={title === 'Installed' ? LPackageCheck : LPuzzle} title="{title} extensions">
-                        {#each extShown(list as (Ext & { hidden?: boolean })[]) as x (x.name)}
+                        {#each extShown(list as (Ext & { hidden?: boolean })[]) as x, i (`${i}:${x.name}`)}
                             <div class="ext">
                                 <div class="ext-main">
                                     <div class="ext-h">
