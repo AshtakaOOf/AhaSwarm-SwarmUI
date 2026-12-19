@@ -212,6 +212,30 @@ class EditorState {
 
 export const editorState = new EditorState();
 
+// a segment section runs until the next section tag
+const SECTION_TAG = /<(segment|object|region|extend|base|refiner|video|videoswap|pixeldecoder)\b[^>]*>/gi;
+
+export function stripSegments(text: string): string {
+    let out = '';
+    let last = 0;
+    let inSegment = false;
+    for (const m of text.matchAll(SECTION_TAG)) {
+        const segment = m[1].toLowerCase() === 'segment';
+        if (!inSegment) {
+            out += text.slice(last, m.index);
+        }
+        if (segment) {
+            inSegment = true;
+        }
+        else {
+            inSegment = false;
+            out += m[0];
+        }
+        last = m.index + m[0].length;
+    }
+    return inSegment ? out : out + text.slice(last);
+}
+
 // classic getGenInput, imageEditor.active branch
 paramState.inputHooks.push((input, extra) => {
     const ed = editorState.editor;
@@ -229,4 +253,24 @@ paramState.inputHooks.push((input, extra) => {
     if (!input['initimagecreativity']) {
         input['initimagecreativity'] = paramState.values['initimagecreativity'] ?? 0.6;
     }
+    const off = ui.settings.editorDisable;
+    if (off === 'refiner' || off === 'both') {
+        dropGroups(input, ['refineupscale']);
+    }
+    if (off === 'segment' || off === 'both') {
+        dropGroups(input, ['segmentrefining']);
+        for (const k of ['prompt', 'negativeprompt']) {
+            if (typeof input[k] === 'string') {
+                input[k] = stripSegments(input[k]);
+            }
+        }
+    }
 });
+
+function dropGroups(input: Record<string, any>, groups: string[]): void {
+    for (const p of paramState.params) {
+        if (paramState.groupChain(p.group).some(g => groups.includes(g.id))) {
+            delete input[p.id];
+        }
+    }
+}

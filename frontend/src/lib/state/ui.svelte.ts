@@ -123,6 +123,7 @@ export interface LocalSettings {
     historyThumbSize: number;
     ctrlEnterGenerates: boolean;
     queueMode: 'client' | 'server';
+    editorDisable: 'none' | 'refiner' | 'segment' | 'both';
     modelPlaceholder: 'icon' | 'swarm';
     imageActions: 'overlay' | 'above-metadata';
     hiddenImageActions: string[];
@@ -146,6 +147,7 @@ const defaults: LocalSettings = {
     historyThumbSize: 104,
     ctrlEnterGenerates: true,
     queueMode: 'client',
+    editorDisable: 'none',
     modelPlaceholder: 'icon',
     imageActions: 'overlay',
     hiddenImageActions: ['upscale2x'],
