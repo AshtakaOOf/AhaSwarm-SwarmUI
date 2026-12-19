@@ -6,6 +6,7 @@
     import LClipboardPaste from '@lucide/svelte/icons/clipboard-paste';
     import LScissors from '@lucide/svelte/icons/scissors';
     import LDownload from '@lucide/svelte/icons/download';
+    import LImage from '@lucide/svelte/icons/image';
     import LHistory from '@lucide/svelte/icons/history';
     import LTrash2 from '@lucide/svelte/icons/trash-2';
     import LCircleDashed from '@lucide/svelte/icons/circle-dashed';
@@ -17,6 +18,7 @@
     import LMove from '@lucide/svelte/icons/move';
     import LPaintBucket from '@lucide/svelte/icons/paint-bucket';
     import LPipette from '@lucide/svelte/icons/pipette';
+    import LScan from '@lucide/svelte/icons/scan';
     import LRedo2 from '@lucide/svelte/icons/redo-2';
     import LSlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
     import LSprayCan from '@lucide/svelte/icons/spray-can';
@@ -163,7 +165,7 @@
         else if (mod && e.shiftKey && k === 'i') editor.invertSelection();
         else if (mod && k === '0') editor.fit();
         else if (mod && !e.shiftKey && k === 'e') showEdit();
-        else if (mod && !e.shiftKey && k === 's') showSave();
+        else if (mod && !e.shiftKey && k === 's') showExport();
         else if (mod || e.altKey) done = false;
         else if (k === 'escape' && editor.hasSelection) editor.deselect();
         else if ((k === 'delete' || k === 'backspace') && editor.hasSelection) editor.clearSelected();
@@ -262,22 +264,25 @@
     }
 
     let editOpen = $state(false);
-    let saveOpen = $state(false);
+    let exportOpen = $state(false);
     function showEdit() {
-        if (!narrow) saveOpen = false;
+        if (!narrow) exportOpen = false;
         editOpen = !editOpen;
     }
-    function showSave() {
+    function showExport() {
         if (narrow) {
             editOpen = !editOpen;
             return;
         }
         editOpen = false;
-        saveOpen = !saveOpen;
+        exportOpen = !exportOpen;
     }
 
-    const saveItems: MenuItem[] = [
-        { label: 'Set as Current Image', onselect: () => editorState.sendToCurrent() },
+    const exportItems: MenuItem[] = [
+        { label: 'Set as Current Image', icon: LImage, onselect: () => editorState.sendToCurrent() },
+        { label: 'Send to Init Image', onselect: () => { void editorState.sendToInit(); } },
+        { label: 'Send to Prompt Image', onselect: () => { void editorState.sendToImagePrompt(); } },
+        { separator: true },
         { label: 'Download PNG', icon: LDownload, title: 'Saves the edited image to your device', onselect: () => editorState.download() },
         { label: 'Save To History', icon: LHistory, title: 'Stores the edited image in Image History with the current parameters', onselect: () => saveTo(false) },
         { label: 'Save Full Canvas To History', title: 'Also keeps anything moved past the canvas edges', onselect: () => saveTo(true) },
@@ -304,15 +309,15 @@
             <IconButton icon={LRedo2} label="Redo (Ctrl+Shift+Z)" disabled={!editor.canRedo} onclick={() => editor.redo()} />
             {#if narrow}
                 <!-- phones: one menu, so the header fits on a 360px screen -->
-                <Menu bind:open={editOpen} items={[...saveItems, { separator: true }, ...editItems]} label="Save and edit">
-                    {#snippet trigger(p)}<IconButton {...p} icon={LEllipsisVertical} label="Save, copy, paste, selection (Ctrl+E, Ctrl+S)" />{/snippet}
+                <Menu bind:open={editOpen} items={[...exportItems, { separator: true }, ...editItems]} label="Export and edit">
+                    {#snippet trigger(p)}<IconButton {...p} icon={LEllipsisVertical} label="Export, copy, paste, selection (Ctrl+E, Ctrl+S)" />{/snippet}
                 </Menu>
             {:else}
                 <Menu bind:open={editOpen} items={editItems} label="Edit">
                     {#snippet trigger(p)}<Button {...p} aria-label="Edit: copy, paste, selection (Ctrl+E)" title="Edit: copy, paste, selection (Ctrl+E)">Edit <Icon icon={LChevronDown} /></Button>{/snippet}
                 </Menu>
-                <Menu bind:open={saveOpen} items={saveItems} label="Save">
-                    {#snippet trigger(p)}<Button {...p} aria-label="Save: download or store to history (Ctrl+S)" title="Save: download or store to history (Ctrl+S)">Save <Icon icon={LChevronDown} /></Button>{/snippet}
+                <Menu bind:open={exportOpen} items={exportItems} label="Export">
+                    {#snippet trigger(p)}<Button {...p} aria-label="Export: send, download, or store to history (Ctrl+S)" title="Export: send, download, or store to history (Ctrl+S)">Export <Icon icon={LChevronDown} /></Button>{/snippet}
                 </Menu>
             {/if}
         </Toolbar>
@@ -324,6 +329,7 @@
             <button type="button" class="swatch" style="background:{editor.color}" aria-label="Colour" title="Colour" onclick={() => (colorOpen = true)}></button>
             <IconButton icon={LLayers} label="Layers" onclick={() => (layersOpen = true)} />
             <span class="grow"></span>
+            <IconButton icon={LScan} label="Fit view (Ctrl+0)" onclick={() => editor.fit()} />
             <IconButton icon={LX} label="Close (your edit stays active)" onclick={() => editorState.hide()} />
         {:else}
             <div class="opts"><EditorToolOptions {editor} /></div>

@@ -101,7 +101,7 @@
 {/if}
 
 <style>
-    .viewer { position: fixed; inset: 0; z-index: 45; isolation: isolate; display: flex; flex-direction: column; animation: vin 160ms ease-out; }
+    .viewer { position: fixed; inset: 0; z-index: 39; isolation: isolate; display: flex; flex-direction: column; animation: vin 160ms ease-out; }
     @keyframes vin { from { opacity: 0; } }
     :global(:root[data-motion="reduce"]) .viewer { animation: none; }
     .backdrop { position: absolute; inset: 0; background: var(--color-backdrop-strong); }

@@ -1,12 +1,12 @@
 <script lang="ts">
     import LStar from '@lucide/svelte/icons/star';
     import ChevronDown from '@lucide/svelte/icons/chevron-down';
-    import { parseMetadata } from '../../lib/util/metadata';
+    import { mediaType, parseMetadata } from '../../lib/util/metadata';
+    import { editorState } from '../../lib/state/editor.svelte';
     import { hasPermission } from '../../lib/api/swarm';
     import { reuseParams, toggleStar } from '../../lib/state/actions';
     import { imageActionOn, imageCurrentMoreItems } from '../../lib/state/imageMenu';
     import { Button, Icon, Menu, type MenuItem } from '../ui';
-    import EditorButton from './EditorButton.svelte';
 
     let { item, ondone, rail = false }: { item: { src: string; metadata: string | null }; ondone?: () => void; rail?: boolean } = $props();
     const cur = $derived(item);
@@ -30,7 +30,7 @@
 </script>
 
 <div class="ui-dense acts" class:rail role="toolbar" aria-label="Image actions">
-    {#if imageActionOn('edit')}<EditorButton src={cur.src} {ondone} />{/if}
+    {#if imageActionOn('edit') && mediaType(cur.src) === 'image'}<Button onclick={async () => { if (await editorState.open(cur.src)) ondone?.(); }}>{editorState.active ? 'Edit Image' : 'Image Editor'}</Button>{/if}
     {#if !isData && hasPermission('user_star_images') && imageActionOn('star')}<Button variant={isStarred ? 'primary' : 'default'} icon={LStar} fill={isStarred ? 'currentColor' : 'none'} onclick={star}>{isStarred ? 'Starred' : 'Star'}</Button>{/if}
     {#if imageActionOn('reuse')}<Button onclick={() => { reuseParams(cur.metadata); ondone?.(); }}>Reuse Parameters</Button>{/if}
     {#if moreItems.length}

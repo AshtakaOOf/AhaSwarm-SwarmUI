@@ -4,6 +4,7 @@ import { api } from '../api/swarm';
 import { gen } from './gen.svelte';
 import { paramState } from './params.svelte';
 import { ui } from './ui.svelte';
+import { useAsImagePrompt, useAsInit } from './actions';
 
 const MANAGED = ['initimage', 'maskimage'];
 
@@ -75,7 +76,7 @@ class EditorState {
     }
 
     private async mayReplace(): Promise<boolean> {
-        return !this.editor?.canUndo || ui.ask('Start a new edit?', 'Your current image edit will be discarded.', { confirmLabel: 'Discard and continue' });
+        return !this.editor || ui.ask('Replace current image edit?', 'Your current image edit will be discarded.', { confirmLabel: 'Replace' });
     }
 
     // classic currentimagehandler "Edit Image"
@@ -106,7 +107,12 @@ class EditorState {
     async addLayerFrom(src: string): Promise<void> {
         try {
             const img = await loadImage(src);
-            this.editor?.addImageLayer(img, 'Result');
+            if (!this.editor) {
+                return;
+            }
+            this.editor.addImageLayer(img, 'Result');
+            this.show();
+            ui.go('generate');
         }
         catch (e) {
             ui.error(e);
@@ -132,6 +138,22 @@ class EditorState {
             return;
         }
         gen.setCurrent(ed.finalImage(), gen.current?.metadata ?? null);
+    }
+
+    async sendToInit(): Promise<void> {
+        const ed = this.editor;
+        if (!ed) {
+            return;
+        }
+        await useAsInit(ed.finalImage());
+    }
+
+    async sendToImagePrompt(): Promise<void> {
+        const ed = this.editor;
+        if (!ed) {
+            return;
+        }
+        await useAsImagePrompt(ed.finalImage());
     }
 
     // classic storeImageToHistoryWithCurrentParams

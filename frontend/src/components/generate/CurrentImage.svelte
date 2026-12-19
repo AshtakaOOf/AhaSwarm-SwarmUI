@@ -1,6 +1,7 @@
 <script lang="ts">
     import LImage from '@lucide/svelte/icons/image';
     import { gen } from '../../lib/state/gen.svelte';
+    import { editorState } from '../../lib/state/editor.svelte';
     import { batchSettings } from '../../lib/state/batch.svelte';
     import { ui } from '../../lib/state/ui.svelte';
     import { imageActionOn } from '../../lib/state/imageMenu';
@@ -89,8 +90,8 @@
                 {/if}
             {/if}
             {#if cur && !showPreview && !actionsAbove}<div class="over" style={ov}><ImageActions item={cur} /></div>{/if}
-            {#if !cur && (imageActionOn('edit') || imageActionOn('compare'))}
-                <div class="edit">{#if imageActionOn('edit')}<EditorButton icon />{/if}{#if imageActionOn('compare')}<CompareButton icon />{/if}</div>
+            {#if (!cur || showPreview) && (editorState.active || (!cur && (imageActionOn('edit') || imageActionOn('compare'))))}
+                <div class="edit">{#if editorState.active || (!cur && imageActionOn('edit'))}<EditorButton icon />{/if}{#if !cur && imageActionOn('compare')}<CompareButton icon />{/if}</div>
             {/if}
             {#if !cur && !showPreview}
                 {#if welcome}
@@ -111,6 +112,7 @@
         </div>
         {#if cur && !showPreview}
             <div class="extras">
+                {#if editorState.active}<EditorButton icon />{/if}
                 {#if actionsAbove}<ImageActions item={cur} rail={ui.mobile} />{/if}
                 <div class="meta"><MetadataView metadata={cur.metadata} /></div>
             </div>
