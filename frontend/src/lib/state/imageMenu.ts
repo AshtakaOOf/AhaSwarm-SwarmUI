@@ -3,6 +3,7 @@ import LDownload from '@lucide/svelte/icons/download';
 import LExternalLink from '@lucide/svelte/icons/external-link';
 import LFolder from '@lucide/svelte/icons/folder';
 import LImage from '@lucide/svelte/icons/image';
+import LImages from '@lucide/svelte/icons/images';
 import LStar from '@lucide/svelte/icons/star';
 import LTrash2 from '@lucide/svelte/icons/trash-2';
 import LEraser from '@lucide/svelte/icons/eraser';
@@ -100,7 +101,7 @@ export function imageMoreItems(c: ImageRef, ondone?: () => void): MenuItem[] {
         }
     }
     if ((kind === 'image' || kind === 'video') && imageActionOn('compare')) {
-        items.push({ label: 'Compare', icon: LImage, title: 'Opens Image Compare with this image as Image 1', onselect: go(() => compare.open(c)) });
+        items.push({ label: 'Compare', icon: LImages, title: 'Opens Image Compare with this image as Image 1', onselect: go(() => compare.open(c)) });
     }
     if (kind !== 'audio' && imageActionOn('upscale2x')) {
         items.push({ label: 'Upscale 2x', title: 'Runs an instant generation with this image as the input and scale doubled', onselect: go(() => upscale2x(c.src)) });
