@@ -290,7 +290,7 @@ class GenState {
         }
     }
 
-    generate(overrides: Record<string, any> = {}, withPresets = true, post?: (input: Record<string, any>) => void): void {
+    async generate(overrides: Record<string, any> = {}, withPresets = true, post?: (input: Record<string, any>) => void): Promise<void> {
         if (!paramState.loaded) {
             ui.toast('Parameters are still loading.', 'warning');
             return;
@@ -300,6 +300,9 @@ class GenState {
             input['presets'] = [...presetState.current]; // classic getGenInput: server applies the current preset stack
         }
         post?.(input); // classic postCollectRun
+        if (!(await ui.confirmHighRes(input))) {
+            return;
+        }
         if (!input['model']) {
             ui.toast('Pick a model first (Models tab or the model selector).', 'warning');
             return;

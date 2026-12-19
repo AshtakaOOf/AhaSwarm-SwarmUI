@@ -124,6 +124,7 @@ export interface LocalSettings {
     ctrlEnterGenerates: boolean;
     queueMode: 'client' | 'server';
     editorDisable: 'none' | 'refiner' | 'segment' | 'both';
+    skipHighResWarning: boolean;
     modelPlaceholder: 'icon' | 'swarm';
     imageActions: 'overlay' | 'above-metadata';
     hiddenImageActions: string[];
@@ -148,6 +149,7 @@ const defaults: LocalSettings = {
     ctrlEnterGenerates: true,
     queueMode: 'client',
     editorDisable: 'none',
+    skipHighResWarning: false,
     modelPlaceholder: 'icon',
     imageActions: 'overlay',
     hiddenImageActions: ['upscale2x'],
@@ -215,13 +217,42 @@ class UiState {
     portrait = $state(typeof matchMedia === 'function' && matchMedia(PORTRAIT_MQ).matches);
     historyPath = $state<string | null>(null);
     historyFilter = $state<string | null>(null);
-    confirmReq = $state<{ title: string; message: string; confirmLabel: string; danger: boolean; size: 'sm' | 'md'; resolve: (ok: boolean) => void } | null>(null);
+    confirmReq = $state<{ title: string; message: string; confirmLabel: string; danger: boolean; size: 'sm' | 'md'; optionLabel?: string; resolve: (ok: boolean, option?: boolean) => void } | null>(null);
+    private highResAsking = false;
     // Promise-based confirm modal (AhaKit ConfirmDialog), used instead of window.confirm
-    ask(title: string, message: string, opts: { confirmLabel?: string; danger?: boolean; size?: 'sm' | 'md' } = {}): Promise<boolean> {
+    ask(title: string, message: string, opts: { confirmLabel?: string; danger?: boolean; size?: 'sm' | 'md'; optionLabel?: string } = {}): Promise<boolean> {
+        return this.askOption(title, message, opts).then(r => r.ok);
+    }
+    private askOption(title: string, message: string, opts: { confirmLabel?: string; danger?: boolean; size?: 'sm' | 'md'; optionLabel?: string }): Promise<{ ok: boolean; option: boolean }> {
         this.confirmReq?.resolve(false);
         return new Promise(resolve => {
-            this.confirmReq = { title, message, confirmLabel: opts.confirmLabel ?? 'Confirm', danger: opts.danger ?? true, size: opts.size ?? 'sm', resolve };
+            this.confirmReq = { title, message, confirmLabel: opts.confirmLabel ?? 'Confirm', danger: opts.danger ?? true, size: opts.size ?? 'sm', optionLabel: opts.optionLabel, resolve: (ok, option) => resolve({ ok, option: !!option }) };
         });
+    }
+
+    // side length is sqrt(width * height), as in SwarmUI
+    async confirmHighRes(input: Record<string, any>): Promise<boolean> {
+        const w = Number(input['width']), h = Number(input['height']);
+        const side = w > 0 && h > 0 ? Math.round(Math.sqrt(w * h)) : Number(input['sidelength']) || 0;
+        if (side <= 2048 || this.settings.skipHighResWarning) {
+            return true;
+        }
+        if (this.highResAsking) {
+            return false;
+        }
+        this.highResAsking = true;
+        try {
+            const size = w > 0 && h > 0 ? w + '×' + h + ' (side length ' + side + ')' : 'side length ' + side;
+            const r = await this.askOption('High resolution', 'Generating at ' + size + ". This is dangerous if you don't have a lot of VRAM.", { confirmLabel: 'Generate', danger: true, optionLabel: "Don't remind me again" });
+            if (r.ok && r.option) {
+                this.settings.skipHighResWarning = true;
+                this.saveSettings();
+            }
+            return r.ok;
+        }
+        finally {
+            this.highResAsking = false;
+        }
     }
     sub = $state<Record<string, string>>({
         utilities: localStorage.getItem('ahaswarm.util.tab') ?? 'info',

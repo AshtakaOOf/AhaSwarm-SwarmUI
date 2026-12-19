@@ -95,10 +95,8 @@
 
     const isVideo = (s: string) => /\.(mp4|webm|mov|gif)$/i.test(s.split('?')[0]) || s.startsWith('data:video');
     const isAudio = (s: string) => /\.(mp3|wav|ogg|flac|aac)$/i.test(s.split('?')[0]) || s.startsWith('data:audio');
-    function generate(force = false) {
+    async function generate(force = false) {
         if (!selected || !wf || (running && !force)) return;
-        const token = ++genToken;
-        sock?.close?.();
         interrupted = false;
         const input: Record<string, any> = { images: 1, model: '(none)', comfyworkflowraw: wf.prompt, comfyworkflowparammetadata: wf.custom, personalnote: `SimpleTab: Workflow: ${selected.name}` };
         for (const p of params) {
@@ -109,6 +107,9 @@
             if (v === null || v === undefined) continue;
             input[p.id] = v;
         }
+        if (!(await ui.confirmHighRes(input)) || (running && !force)) return;
+        const token = ++genToken;
+        sock?.close?.();
         running = true; progress = { cur: 0, all: 0 }; preview = null;
         const name = selected.name;
         const h = api.generateWS(input, m => {

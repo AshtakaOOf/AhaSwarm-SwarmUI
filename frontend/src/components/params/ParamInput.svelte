@@ -40,12 +40,14 @@
     }
     const num = $derived(Number(st.values[param.id] ?? 0));
     const nmin = $derived(param.min || param.min === 0 ? param.min : -9999999);
-    const nmax = $derived(param.max || param.max === 0 ? param.max : 9999999);
+    // custom width/height reach as far as side length
+    const side = $derived(param.id === 'width' || param.id === 'height' ? paramState.byId['sidelength'] : undefined);
+    const nmax = $derived(Math.max(param.max || param.max === 0 ? param.max : 9999999, side?.max || 0));
     const smin = $derived(nmin);
     const smax = $derived(nmax);
     const isPot = $derived(param.view_type === 'pot_slider');
     const vmin = $derived(param.view_min || smin);
-    const vmax = $derived(param.view_max || smax);
+    const vmax = $derived(Math.max(param.view_max || smax, side?.view_max || 0));
     function reuseFromCurrent() {
         const meta = parseMetadata(gen.current?.metadata ?? null);
         const v = meta?.params?.[param.id];
