@@ -190,7 +190,7 @@
     </main>
 </div>
 <ConfirmHost />
-<ToastContainer anchor={'[aria-label="Generate controls"] .ui-group-btns'} />
+<ToastContainer anchor={'section.bottom[aria-label="Browsers"]'} />
 
 <style>
     .app { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 100%; height: 100dvh; }

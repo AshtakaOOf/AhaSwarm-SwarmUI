@@ -13,11 +13,16 @@
   let { position = 'bottom-right', anchor }: { position?: ToastPosition; anchor?: string } = $props();
   const GAP = 8, EDGE = 8;
   let box = $state<{ right: number; bottom: number; width: number } | null>(null);
+  let host: HTMLDivElement | undefined = $state();
 
   function place(r: DOMRect) {
-    if (innerWidth < 480) return { right: EDGE, bottom: innerHeight - r.top + GAP, width: innerWidth - 2 * EDGE };
-    const right = Math.max(0, innerWidth - r.right);
-    return { right, bottom: innerHeight - r.top + GAP, width: Math.min(320, innerWidth - right - EDGE) };
+    // keep on screen when the anchor (open bottom drawer) reaches near the top
+    const h = host?.getBoundingClientRect().height ?? 0;
+    const bottom = Math.max(12, Math.min(innerHeight - r.top + GAP, innerHeight - h - 12));
+    if (innerWidth < 480) return { right: EDGE, bottom, width: innerWidth - 2 * EDGE };
+    // full-width anchors end at the viewport edge, keep the .bottom-right inset
+    const right = Math.max(12, innerWidth - r.right);
+    return { right, bottom, width: Math.min(320, innerWidth - right - EDGE) };
   }
   function locate() {
     if (!anchor) return null;
@@ -25,8 +30,12 @@
     for (const el of Array.from(document.querySelectorAll<HTMLElement>(anchor))) {
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height || r.bottom <= 0 || r.top >= innerHeight) continue;
-      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      if (hit && el.contains(hit)) return place(r);
+      // sample the visible part, a collapsed mobile drawer extends below the viewport
+      const top = Math.max(r.top, 0), vis = Math.min(r.bottom, innerHeight);
+      if (vis <= top) continue;
+      const hit = document.elementFromPoint(r.left + r.width / 2, (top + vis) / 2);
+      // toasts already shown there still count as the anchor being visible
+      if (hit && (el.contains(hit) || host?.contains(hit))) return place(r);
       if (!covered && hit?.closest('.ui-modal:not(.drawer)') && !el.closest('.ui-modal')) covered = r;
     }
     return covered && place(covered);
@@ -57,7 +66,7 @@
   });
 </script>
 
-<div class="ui-toasts {box ? 'anchored' : position}" role="region" aria-label="Notifications"
+<div bind:this={host} class="ui-toasts {box ? 'anchored' : position}" role="region" aria-label="Notifications"
   style:right={box ? `${box.right}px` : undefined} style:bottom={box ? `${box.bottom}px` : undefined} style:width={box ? `${box.width}px` : undefined}>
   {#each toasts as t (t.id)}
     <div class="toast {t.kind}" role={t.kind === 'error' ? 'alert' : 'status'} aria-live={t.kind === 'error' ? 'assertive' : 'polite'} data-toast={t.kind}
