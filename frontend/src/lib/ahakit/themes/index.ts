@@ -28,6 +28,7 @@ export const THEMES: ThemeDef[] = [
   { id: 'gruvbox-dark', label: 'Gruvbox Dark', isLight: false, file: 'gruvbox-dark.css' },
   { id: 'gruvbox-light', label: 'Gruvbox Light', isLight: true, file: 'gruvbox-light.css' },
   { id: 'one-dark', label: 'One Dark', isLight: false, file: 'one-dark.css' },
+  { id: 'one-light', label: 'One Light', isLight: true, file: 'one-light.css' },
   { id: 'oreui', label: 'OreUI', isLight: false, special: true, file: 'oreui.css' },
   { id: 'rose-pine', label: 'Rosé Pine', isLight: false, file: 'rose-pine.css' },
   { id: 'rose-pine-dawn', label: 'Rosé Pine Dawn', isLight: true, file: 'rose-pine-dawn.css' },
@@ -82,7 +83,7 @@ export function themeDef(id: string): ThemeDef {
 }
 
 export function themeLabel(t: ThemeDef): string {
-  const tags = [t.isLight && !/\blight\b/i.test(t.label) ? 'light' : '', t.special ? 'special' : '', t.custom ? 'custom' : ''].filter(Boolean);
+  const tags = [t.isLight ? 'light' : '', t.special ? 'special' : '', t.custom ? 'custom' : ''].filter(Boolean);
   return tags.length ? `${t.label} (${tags.join(', ')})` : t.label;
 }
 
