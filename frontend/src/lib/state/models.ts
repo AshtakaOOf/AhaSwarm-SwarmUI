@@ -39,9 +39,15 @@ export async function selectModel(name: string, known?: ModelInfo): Promise<void
         paramState.setModel(modelToCurrent(known));
         return;
     }
+    const cur = paramState.model;
+    const same = !!cur?.name && cleanModelName(cur.name) === cleanModelName(name);
+    // classic skips reloading when the desired model is already current, ignoring the file extension
+    if (same && cur && cur.width != null) {
+        return;
+    }
     desired = name;
     // set the name immediately so the dropdown doesn't lag; class info follows
-    paramState.setModel({ name, width: null, height: null, arch: null, compat: null, special: null, ...(paramState.model?.name === name ? paramState.model : {}) });
+    paramState.setModel({ name, width: null, height: null, arch: null, compat: null, special: null, ...(same && cur ? cur : {}), ...(same ? { name } : {}) });
     try {
         const res = await api.describeModel(name);
         if (desired !== name) {
