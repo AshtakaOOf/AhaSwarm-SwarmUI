@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: MIT AND LGPL-2.1-or-later */
 /* colours from shadcn/ui, copyright (c) 2023 shadcn, and GNOME libadwaita, copyright the libadwaita contributors */
-/* Light. shadcn/ui zinc neutrals (white controls, #09090b text, #e4e4e7 borders, purple primary) layered like GNOME Adwaita (#ebebeb app background, #fafafa window, white views), Adwaita status colours.
-   Every colour token, with its value: copy this file to make a theme (docs/theming.md). */
+
 :root[data-theme="light"] {
+  /* theme */
   color-scheme: light;
   --accent-swatches: "Blue #3b82f6, Green #22c55e, Orange #f97316, Red #ef4444, Pink #ec4899, White #ffffff";
   --accent-default-name: "Purple";
+  /* backgrounds */
   --color-base: #ebebeb;
   --color-panel: #fafafa;
   --color-raised: #ffffff;
@@ -14,11 +15,13 @@
   --color-shade-4: #d4d4d8;
   --color-popover: #ffffff;
   --color-row-alt: #f4f4f5;
+  /* text */
   --color-ink: #09090b;
   --color-ink-2: #3f3f46;
   --color-ink-3: #6b6b74;
   --color-text-strong: #000000;
   --color-text-subtle: #6b6b74;
+  /* accent */
   --color-accent: #8b5cf6;
   --color-accent-hover: #7a51d8;
   --color-accent-active: #6c48c0;
@@ -28,6 +31,7 @@
   --color-accent-soft: #e4e4e7;
   --color-ring: #8b5cf6;
   --color-selection: #b4d5fe;
+  /* borders and edges */
   --color-border: #e4e4e7;
   --color-border-strong: #d4d4d8;
   --color-border-selected: #8b5cf6;
@@ -42,6 +46,7 @@
   --edge-pressed-ghost: inset 0 0 0 1px var(--color-ghost-border);
   --edge-field: inset 0 0 0 1px var(--color-control-border);
   --shadow-field: inset 0 -5px 5px -5px rgb(0 0 0 / 0.10);
+  /* controls */
   --color-input: #ffffff;
   --color-input-hover: #f4f4f5;
   --color-control-raised: #ffffff;
@@ -66,11 +71,13 @@
   --color-on-pressed: var(--color-on-accent);
   --color-field: initial;
   --color-scrollbar-track: transparent;
+  /* parameter panel */
   --param-panel-bg: #f0f0f1;
   --param-section-bg: #fafafa;
   --param-ctl: #ffffff;
   --param-ctl-hover: #efeff1;
   --param-ctl-active: #e4e4e7;
+  /* status */
   --color-danger: #fce8e8;
   --color-danger-hover: #f9d3d4;
   --color-danger-soft: #fdf0f0;
@@ -94,6 +101,7 @@
   --color-run-icon: #c88800;
   --color-ok-icon: #26a269;
   --color-link: #1c71d8;
+  /* media, loading and overlays */
   --color-media: #f0f0f1;
   --color-skeleton: #ececee;
   --color-skeleton-wave: rgb(255 255 255 / 0.65);
@@ -107,6 +115,7 @@
   --color-press: rgb(0 0 0 / 0.06);
   --color-halo: rgb(0 0 0 / 0.1);
   --color-guide: rgb(0 0 0 / 0.04);
+  /* corners, sizes, borders and shadows */
   --radius-ui: 3px;
   --radius-sm: 2px;
   --shadow-toggle-thumb: 0 1px 2px rgb(0 0 0 / 0.25);
@@ -119,7 +128,7 @@
   --shadow-panel: 0 0 0 1px #e4e4e7, 0 0 32px rgb(0 0 0 / 0.12);
   --shadow-media: 0 8px 40px #000c;
 }
-
+/* high contrast */
 :root[data-theme="light"][data-contrast="high"] {
   --color-base: #e0e0e0;
   --color-panel: #ffffff;

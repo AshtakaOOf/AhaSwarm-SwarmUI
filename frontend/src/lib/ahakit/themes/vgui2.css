@@ -1,37 +1,41 @@
 /* SPDX-License-Identifier: MIT */
 /* colours from AlpyneDreams/vgui.css, copyright (c) 2021 Jeffrey Ellison, and tkashkin/Adwaita-for-Steam, copyright (c) 2022 Anatoliy Kashkin */
-/* VGUI2. The classic green Steam / Source engine VGUI2 skin. Colours from AlpyneDreams/vgui.css (styles/steam_shared.less) and the vgui2 colour theme of tkashkin/Adwaita-for-Steam: #4c5844 window and buttons, #3e4637 insets (app background, text fields, tracks), #899281 / #292d23 bevel edges, #d8ded3 text, #958831 / #c4b550 gold. Buttons are beveled (light top-left, dark bottom-right, swapped when pressed); status colours are those of the vgui2 theme, #c01c28 / #26a269 / #cd9309.
-   Every colour token, with its value: copy this file to make a theme (docs/theming.md). */
+
 :root[data-theme="vgui2"] {
+  /* theme */
   color-scheme: dark;
   --accent-swatches: "Bright gold #c4b550, Sage #899281, Pale sage #b8c4ad, Blue #3584e4, Teal #2190a4, Green #3a944a, Orange #ed5b00, Red #e62d42, Purple #9141ac";
   --accent-default-name: "Gold";
-  --color-base: #3e4637; /* dark primary */
-  --color-panel: #4c5844; /* light primary */
-  --color-raised: #4c5844; /* light primary */
-  --color-hover: #5a6a50; /* lighter primary */
-  --color-active: #3e4637; /* dark primary */
-  --color-shade-4: #899281; /* shade light */
-  --color-popover: #4c5844; /* light primary */
+  /* backgrounds */
+  --color-base: #3e4637;
+  --color-panel: #4c5844;
+  --color-raised: #4c5844;
+  --color-hover: #5a6a50;
+  --color-active: #3e4637;
+  --color-shade-4: #899281;
+  --color-popover: #4c5844;
   --color-row-alt: #46503e;
-  --color-ink: #d8ded3; /* text */
+  /* text */
+  --color-ink: #d8ded3;
   --color-ink-2: #c8d1c0;
-  --color-ink-3: #b8c4ad; /* shade lighter */
+  --color-ink-3: #b8c4ad;
   --color-text-strong: #ffffff;
-  --color-text-subtle: #b8c4ad; /* shade lighter */
-  --color-accent: #958831; /* dark secondary */
+  --color-text-subtle: #b8c4ad;
+  /* accent */
+  --color-accent: #958831;
   --color-accent-hover: #83782b;
   --color-accent-active: #746a26;
   --color-on-accent: #ffffff;
-  --color-accent-default: #958831; /* dark secondary */
+  --color-accent-default: #958831;
   --color-on-accent-default: #ffffff;
-  --color-accent-soft: #5a6a50; /* lighter primary */
+  --color-accent-soft: #5a6a50;
   --color-ring: var(--color-accent);
   --color-selection: rgb(149 136 49 / 0.6);
-  --color-border: #292d23; /* shade dark */
-  --color-border-strong: #292d23; /* shade dark */
+  /* borders and edges */
+  --color-border: #292d23;
+  --color-border-strong: #292d23;
   --color-border-selected: transparent;
-  --color-control-border: #292d23; /* shade dark */
+  --color-control-border: #292d23;
   --color-ghost-border: transparent;
   --color-row-border: transparent;
   --edge-control: inset 1px 1px 0 #899281, inset -1px -1px 0 #292d23;
@@ -42,60 +46,64 @@
   --edge-pressed-ghost: inset 1px 1px 0 #292d23, inset -1px -1px 0 #899281;
   --edge-field: inset 1px 1px 0 #292d23, inset -1px -1px 0 #899281;
   --shadow-field: inset 0 0 0 transparent;
-  --color-input: #3e4637; /* dark primary */
+  /* controls */
+  --color-input: #3e4637;
   --color-input-hover: #444d3c;
-  --color-control-raised: #4c5844; /* light primary */
-  --color-control-raised-hover: #5a6a50; /* lighter primary */
-  --color-control-raised-active: #3e4637; /* dark primary */
-  --color-track: #3e4637; /* dark primary */
-  --color-progress: #958831; /* dark secondary */
+  --color-control-raised: #4c5844;
+  --color-control-raised-hover: #5a6a50;
+  --color-control-raised-active: #3e4637;
+  --color-track: #3e4637;
+  --color-progress: #958831;
   --color-progress-track: initial;
-  --color-thumb: #899281; /* shade light */
-  --color-thumb-hover: #b8c4ad; /* shade lighter */
-  --color-scrollbar: #899281; /* shade light */
-  --color-toggle-off: #3e4637; /* dark primary */
-  --color-toggle-border: #292d23; /* shade dark */
-  --color-toggle-thumb: #899281; /* shade light */
-  --color-toggle-thumb-hover: #b8c4ad; /* shade lighter */
-  --color-float-btn: #4c5844; /* light primary */
-  --color-float-btn-hover: #5a6a50; /* lighter primary */
-  --color-neutral-bg: #3e4637; /* dark primary */
+  --color-thumb: #899281;
+  --color-thumb-hover: #b8c4ad;
+  --color-scrollbar: #899281;
+  --color-toggle-off: #3e4637;
+  --color-toggle-border: #292d23;
+  --color-toggle-thumb: #899281;
+  --color-toggle-thumb-hover: #b8c4ad;
+  --color-float-btn: #4c5844;
+  --color-float-btn-hover: #5a6a50;
+  --color-neutral-bg: #3e4637;
   --color-pressed: #3e4637;
   --color-pressed-hover: #434c3b;
-  --color-pressed-active: #3e4637; /* dark primary */
+  --color-pressed-active: #3e4637;
   --color-on-pressed: #c4b550;
   --color-field: #3e4637;
-  --color-scrollbar-track: #3e4637; /* dark primary */
-  --param-panel-bg: #3e4637; /* dark primary */
-  --param-section-bg: #4c5844; /* light primary */
-  --param-ctl: #4c5844; /* light primary */
-  --param-ctl-hover: #5a6a50; /* lighter primary */
-  --param-ctl-active: #3e4637; /* dark primary */
+  --color-scrollbar-track: #3e4637;
+  /* parameter panel */
+  --param-panel-bg: #3e4637;
+  --param-section-bg: #4c5844;
+  --param-ctl: #4c5844;
+  --param-ctl-hover: #5a6a50;
+  --param-ctl-active: #3e4637;
+  /* status */
   --color-danger: #803d37;
   --color-danger-hover: #923433;
   --color-danger-soft: #69493d;
   --color-danger-bg: #803d37;
-  --color-danger-text: #c01c28; /* destructive */
+  --color-danger-text: #c01c28;
   --color-danger-fg: #ffffff;
-  --color-success: #26a269; /* success */
+  --color-success: #26a269;
   --color-success-bg: #45654b;
-  --color-success-text: #26a269; /* success */
+  --color-success-text: #26a269;
   --color-success-fg: #ffffff;
-  --color-warning: #cd9309; /* warning */
+  --color-warning: #cd9309;
   --color-warning-bg: #636339;
-  --color-warning-text: #cd9309; /* warning */
+  --color-warning-text: #cd9309;
   --color-warning-fg: #ffffff;
-  --color-info: #c4b550; /* secondary */
+  --color-info: #c4b550;
   --color-info-bg: #626946;
-  --color-info-text: #c4b550; /* secondary */
+  --color-info-text: #c4b550;
   --color-info-fg: #ffffff;
-  --color-ok-text: #26a269; /* success */
-  --color-warn-text: #cd9309; /* warning */
-  --color-run-icon: #c4b550; /* secondary */
-  --color-ok-icon: #26a269; /* success */
-  --color-link: #c4b550; /* secondary */
-  --color-media: #3e4637; /* dark primary */
-  --color-skeleton: #3e4637; /* dark primary */
+  --color-ok-text: #26a269;
+  --color-warn-text: #cd9309;
+  --color-run-icon: #c4b550;
+  --color-ok-icon: #26a269;
+  --color-link: #c4b550;
+  /* media, loading and overlays */
+  --color-media: #3e4637;
+  --color-skeleton: #3e4637;
   --color-skeleton-wave: rgb(255 255 255 / 0.05);
   --color-overlay: rgb(41 45 35 / 0.7);
   --color-overlay-hover: rgb(41 45 35 / 0.88);
@@ -107,7 +115,8 @@
   --color-press: rgb(0 0 0 / 0.2);
   --color-halo: rgb(255 255 255 / 0.16);
   --color-guide: rgb(255 255 255 / 0.035);
-  --radius-ui: 1px; /* VGUI2 is square */
+  /* corners, sizes, borders and shadows */
+  --radius-ui: 1px;
   --radius-sm: 0px;
   --shadow-toggle-thumb: none;
   --shadow-sm: inset 1px 1px 0 #899281, inset -1px -1px 0 #292d23, 0 0 0 1px #292d23, 0 6px 18px rgb(0 0 0 / 0.35);
@@ -119,17 +128,17 @@
   --shadow-panel: 0 0 0 1px #292d23, 0 0 36px rgb(0 0 0 / 0.4);
   --shadow-media: 0 8px 40px #000c;
 }
-
+/* high contrast */
 :root[data-theme="vgui2"][data-contrast="high"] {
-  --color-ink-2: #d8ded3; /* text */
+  --color-ink-2: #d8ded3;
   --color-ink-3: #c8d1c0;
-  --color-border: #b8c4ad; /* shade lighter */
-  --color-border-strong: #b8c4ad; /* shade lighter */
+  --color-border: #b8c4ad;
+  --color-border-strong: #b8c4ad;
   --color-text-subtle: #c8d1c0;
-  --color-toggle-border: #b8c4ad; /* shade lighter */
-  --color-control-border: #b8c4ad; /* shade lighter */
-  --color-ghost-border: #899281; /* shade light */
-  --color-row-border: #899281; /* shade light */
+  --color-toggle-border: #b8c4ad;
+  --color-control-border: #b8c4ad;
+  --color-ghost-border: #899281;
+  --color-row-border: #899281;
   --shadow-sm: 0 0 0 1px #b8c4ad, 0 6px 18px rgb(0 0 0 / 0.4);
   --shadow-md: 0 0 0 1px #b8c4ad, 0 8px 30px rgb(0 0 0 / 0.45);
   --shadow-lg: 0 0 0 1px #b8c4ad, 0 12px 48px rgb(0 0 0 / 0.5);

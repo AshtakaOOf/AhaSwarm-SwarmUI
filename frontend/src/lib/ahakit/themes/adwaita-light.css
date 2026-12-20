@@ -1,25 +1,27 @@
 /* SPDX-License-Identifier: LGPL-2.1-or-later */
 /* colours from GNOME libadwaita, copyright the libadwaita contributors */
-/* Adwaita (light). GNOME libadwaita, light style: window #fafafb, view / card / headerbar #ffffff, sidebar #ebebed,
-   text rgba(0,0,6,0.8), accent #3584e4, error #c01c28 on a soft fill, success #26a269, warning #cd9309;
-   libadwaita's accent colours as swatches; 6px corners like its buttons. */
+
 :root[data-theme="adwaita-light"] {
+  /* theme */
   color-scheme: light;
   --accent-swatches: "Teal #2190a4, Green #3a944a, Yellow #c88800, Orange #ed5b00, Red #e62d42, Pink #d56199, Purple #9141ac, Slate #6f8396";
   --accent-default-name: "Blue";
-  --color-base: #ebebed; /* sidebar */
-  --color-panel: #fafafb; /* window */
-  --color-raised: #ffffff; /* view / card */
+  /* backgrounds */
+  --color-base: #ebebed;
+  --color-panel: #fafafb;
+  --color-raised: #ffffff;
   --color-hover: #ececee;
   --color-active: #dedee0;
   --color-shade-4: #d0d0d2;
   --color-popover: #ffffff;
   --color-row-alt: #f4f4f6;
-  --color-ink: #323233; /* window fg (rgba(0,0,6,0.8)) */
+  /* text */
+  --color-ink: #323233;
   --color-ink-2: #5e5e60;
   --color-ink-3: #7a7a7c;
   --color-text-strong: #000006;
   --color-text-subtle: #7a7a7c;
+  /* accent */
   --color-accent: #3584e4;
   --color-accent-hover: #2b78d6;
   --color-accent-active: #1c71d8;
@@ -29,6 +31,7 @@
   --color-accent-soft: #dbe8f9;
   --color-ring: #3584e4;
   --color-selection: #c6dcf7;
+  /* borders and edges */
   --color-border: #e4e4e7;
   --color-border-strong: #d4d4d8;
   --color-border-selected: #18181b;
@@ -43,6 +46,7 @@
   --edge-pressed-ghost: inset 0 0 0 1px var(--color-ghost-border);
   --edge-field: inset 0 0 0 1px var(--color-control-border);
   --shadow-field: inset 0 -5px 5px -5px rgb(0 0 0 / 0.10);
+  /* controls */
   --color-input: #ffffff;
   --color-input-hover: #f4f4f6;
   --color-control-raised: #e4e4e6;
@@ -67,11 +71,13 @@
   --color-on-pressed: var(--color-on-accent);
   --color-field: initial;
   --color-scrollbar-track: transparent;
+  /* parameter panel */
   --param-panel-bg: #fafafb;
-  --param-section-bg: #ffffff; /* card */
+  --param-section-bg: #ffffff;
   --param-ctl: #ececee;
   --param-ctl-hover: #e2e2e4;
   --param-ctl-active: #d6d6d8;
+  /* status */
   --color-danger: #fbe3e4;
   --color-danger-hover: #f9d3d4;
   --color-danger-soft: #fdf0f0;
@@ -95,6 +101,7 @@
   --color-run-icon: #c88800;
   --color-ok-icon: #26a269;
   --color-link: #1c71d8;
+  /* media, loading and overlays */
   --color-media: #f0f0f1;
   --color-skeleton: #ececee;
   --color-skeleton-wave: rgb(255 255 255 / 0.65);
@@ -108,7 +115,8 @@
   --color-press: rgb(0 0 0 / 0.06);
   --color-halo: rgb(0 0 0 / 0.1);
   --color-guide: rgb(0 0 0 / 0.04);
-  --radius-ui: 6px; /* libadwaita buttons and entries */
+  /* corners, sizes, borders and shadows */
+  --radius-ui: 6px;
   --radius-sm: 4px;
   --shadow-toggle-thumb: 0 1px 2px rgb(0 0 0 / 0.25);
   --shadow-sm: 0 0 0 1px #e4e4e7, 0 4px 12px rgb(0 0 0 / 0.08);
@@ -120,7 +128,7 @@
   --shadow-panel: 0 0 0 1px #e4e4e7, 0 0 32px rgb(0 0 0 / 0.12);
   --shadow-media: 0 8px 40px #000c;
 }
-
+/* high contrast */
 :root[data-theme="adwaita-light"][data-contrast="high"] {
   --color-base: #e0e0e0;
   --color-panel: #ffffff;

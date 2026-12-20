@@ -1,35 +1,39 @@
 /* SPDX-License-Identifier: MIT */
 /* colours from mrblomblo/MoreThemes, copyright (c) 2025 Blomblo */
-/* Autumn. Autumn from SwarmUI MoreThemes (github.com/mrblomblo/MoreThemes, Assets/autumn.css, by Blomblo); comments name its variables. Layering: background (app background, param panel) -> background-panel (panels) -> background-soft (text fields) / light-border (controls) -> button-background (hover) -> border-color (active). Pumpkin #d4741a default accent. The theme has no status colours or accent list of its own: red / green / yellow / blue and the accents besides Pumpkin and Harvest are warm picks made for it.
-   Every colour token, with its value: copy this file to make a theme (docs/theming.md). */
+
 :root[data-theme="autumn"] {
+  /* theme */
   color-scheme: dark;
   --accent-swatches: "Harvest #b8965a, Maple #c0392b, Rust #b5502a, Amber #e0a030, Olive #8a8f3c, Moss #6b7d3a, Plum #8e4a5a";
   --accent-default-name: "Pumpkin";
-  --color-base: #1a1815; /* background */
-  --color-panel: #221f1a; /* background-panel */
-  --color-raised: #453f39; /* light-border */
-  --color-hover: #544735; /* button-background */
-  --color-active: #5a4f3f; /* border-color */
+  /* backgrounds */
+  --color-base: #1a1815;
+  --color-panel: #221f1a;
+  --color-raised: #453f39;
+  --color-hover: #544735;
+  --color-active: #5a4f3f;
   --color-shade-4: #766a5a;
-  --color-popover: #1a1815; /* background */
+  --color-popover: #1a1815;
   --color-row-alt: #1e1c18;
-  --color-ink: #ece6d8; /* text */
+  /* text */
+  --color-ink: #ece6d8;
   --color-ink-2: #d2c7b8;
-  --color-ink-3: #b8a898; /* text-soft */
-  --color-text-strong: #fefcfa; /* text-strong */
-  --color-text-subtle: #b8a898; /* text-soft */
-  --color-accent: #d4741a; /* emphasis */
+  --color-ink-3: #b8a898;
+  --color-text-strong: #fefcfa;
+  --color-text-subtle: #b8a898;
+  /* accent */
+  --color-accent: #d4741a;
   --color-accent-hover: #bb6617;
   --color-accent-active: #a55a14;
   --color-on-accent: #ffffff;
-  --color-accent-default: #d4741a; /* emphasis */
+  --color-accent-default: #d4741a;
   --color-on-accent-default: #ffffff;
-  --color-accent-soft: #544735; /* button-background */
+  --color-accent-soft: #544735;
   --color-ring: var(--color-accent);
   --color-selection: rgb(184 168 152 / 0.35);
+  /* borders and edges */
   --color-border: transparent;
-  --color-border-strong: #5a4f3f; /* border-color */
+  --color-border-strong: #5a4f3f;
   --color-border-selected: transparent;
   --color-control-border: transparent;
   --color-ghost-border: transparent;
@@ -42,39 +46,42 @@
   --edge-pressed-ghost: inset 0 0 0 1px var(--color-ghost-border);
   --edge-field: inset 0 0 0 1px var(--color-control-border);
   --shadow-field: inset 0 -5px 5px -5px rgb(0 0 0 / 0.32);
-  --color-input: #2a2621; /* background-soft */
-  --color-input-hover: #453f39; /* light-border */
-  --color-control-raised: #544735; /* button-background */
-  --color-control-raised-hover: #5a4f3f; /* border-color */
+  /* controls */
+  --color-input: #2a2621;
+  --color-input-hover: #453f39;
+  --color-control-raised: #544735;
+  --color-control-raised-hover: #5a4f3f;
   --color-control-raised-active: #766a5a;
-  --color-track: #1f1c17; /* range-track */
-  --color-progress: #b8a898; /* text-soft */
+  --color-track: #1f1c17;
+  --color-progress: #b8a898;
   --color-progress-track: initial;
-  --color-thumb: #5a4f3f; /* border-color */
+  --color-thumb: #5a4f3f;
   --color-thumb-hover: #766a5a;
-  --color-scrollbar: #544735; /* button-background */
-  --color-toggle-off: #544735; /* button-background */
-  --color-toggle-border: #544735; /* button-background */
-  --color-toggle-thumb: #b8a898; /* text-soft */
-  --color-toggle-thumb-hover: #b8965a; /* emphasis-soft */
-  --color-float-btn: #453f39; /* light-border */
-  --color-float-btn-hover: #544735; /* button-background */
-  --color-neutral-bg: #25241f; /* background-gray */
+  --color-scrollbar: #544735;
+  --color-toggle-off: #544735;
+  --color-toggle-border: #544735;
+  --color-toggle-thumb: #b8a898;
+  --color-toggle-thumb-hover: #b8965a;
+  --color-float-btn: #453f39;
+  --color-float-btn-hover: #544735;
+  --color-neutral-bg: #25241f;
   --color-pressed: var(--color-accent);
   --color-pressed-hover: var(--color-accent-hover);
   --color-pressed-active: var(--color-accent-active);
   --color-on-pressed: var(--color-on-accent);
   --color-field: initial;
   --color-scrollbar-track: transparent;
-  --param-panel-bg: #1a1815; /* background */
-  --param-section-bg: #221f1a; /* background-panel */
-  --param-ctl: #453f39; /* light-border */
-  --param-ctl-hover: #544735; /* button-background */
-  --param-ctl-active: #5a4f3f; /* border-color */
-  --color-danger: #3a2420; /* background-gray-danger */
+  /* parameter panel */
+  --param-panel-bg: #1a1815;
+  --param-section-bg: #221f1a;
+  --param-ctl: #453f39;
+  --param-ctl-hover: #544735;
+  --param-ctl-active: #5a4f3f;
+  /* status */
+  --color-danger: #3a2420;
   --color-danger-hover: #5c382e;
   --color-danger-soft: #3d2b23;
-  --color-danger-bg: #3a2420; /* background-gray-danger */
+  --color-danger-bg: #3a2420;
   --color-danger-text: #e5735c;
   --color-danger-fg: #e5735c;
   --color-success: #a3b86c;
@@ -91,11 +98,12 @@
   --color-info-fg: #8fb0c8;
   --color-ok-text: #a3b86c;
   --color-warn-text: #e0b050;
-  --color-run-icon: #d4741a; /* emphasis */
+  --color-run-icon: #d4741a;
   --color-ok-icon: #a3b86c;
   --color-link: #8fb0c8;
-  --color-media: #453f39; /* light-border */
-  --color-skeleton: #453f39; /* light-border */
+  /* media, loading and overlays */
+  --color-media: #453f39;
+  --color-skeleton: #453f39;
   --color-skeleton-wave: rgb(255 255 255 / 0.05);
   --color-overlay: rgb(15 14 12 / 0.7);
   --color-overlay-hover: rgb(15 14 12 / 0.88);
@@ -107,6 +115,7 @@
   --color-press: rgb(0 0 0 / 0.2);
   --color-halo: rgb(255 255 255 / 0.16);
   --color-guide: rgb(255 255 255 / 0.035);
+  /* corners, sizes, borders and shadows */
   --radius-ui: 3px;
   --radius-sm: 2px;
   --shadow-toggle-thumb: none;
@@ -119,12 +128,12 @@
   --shadow-panel: 0 0 0 1px #453f39, 0 0 36px rgb(0 0 0 / 0.4);
   --shadow-media: 0 8px 40px #000c;
 }
-
+/* high contrast */
 :root[data-theme="autumn"][data-contrast="high"] {
-  --color-ink-2: #ece6d8; /* text */
+  --color-ink-2: #ece6d8;
   --color-ink-3: #d2c7b8;
   --color-border: #766a5a;
-  --color-border-strong: #b8a898; /* text-soft */
+  --color-border-strong: #b8a898;
   --color-text-subtle: #d2c7b8;
   --color-toggle-border: #766a5a;
   --color-control-border: #766a5a;

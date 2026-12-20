@@ -1,7 +1,9 @@
 :root:not([data-theme]), :root[data-theme="dark"] {
+  /* theme */
   color-scheme: dark;
   --accent-swatches: "Blue #3b82f6, Green #22c55e, Orange #f97316, Red #ef4444, Pink #ec4899, White #ffffff";
   --accent-default-name: "Purple";
+  /* backgrounds */
   --color-base: #161616;
   --color-panel: #1e1e1e;
   --color-raised: #262626;
@@ -10,11 +12,13 @@
   --color-shade-4: #444444;
   --color-popover: #202020;
   --color-row-alt: #1b1b1b;
+  /* text */
   --color-ink: #e6e6e6;
   --color-ink-2: #a6a6a6;
   --color-ink-3: #8c8c8c;
   --color-text-strong: #ffffff;
   --color-text-subtle: #8c8c8c;
+  /* accent */
   --color-accent: #8b5cf6;
   --color-accent-hover: #7a51d8;
   --color-accent-active: #6c48c0;
@@ -24,6 +28,7 @@
   --color-accent-soft: #3a3a3a;
   --color-ring: #8b5cf6;
   --color-selection: #444444;
+  /* borders and edges */
   --color-border: transparent;
   --color-border-strong: #3a3a3a;
   --color-border-selected: transparent;
@@ -38,6 +43,7 @@
   --edge-pressed-ghost: inset 0 0 0 1px var(--color-ghost-border);
   --edge-field: inset 0 0 0 1px var(--color-control-border);
   --shadow-field: inset 0 -5px 5px -5px rgb(0 0 0 / 0.32);
+  /* controls */
   --color-input: #2a2a2a;
   --color-input-hover: #333333;
   --color-control-raised: #2f2f2f;
@@ -62,11 +68,13 @@
   --color-on-pressed: var(--color-on-accent);
   --color-field: initial;
   --color-scrollbar-track: transparent;
+  /* parameter panel */
   --param-panel-bg: #1c1c1c;
   --param-section-bg: #232323;
   --param-ctl: #2f2f2f;
   --param-ctl-hover: #3a3a3a;
   --param-ctl-active: #444444;
+  /* status */
   --color-danger: #4c2424;
   --color-danger-hover: #5c2b2b;
   --color-danger-soft: #3a2424;
@@ -90,6 +98,7 @@
   --color-run-icon: #e0973a;
   --color-ok-icon: #5caf72;
   --color-link: #79b8ff;
+  /* media, loading and overlays */
   --color-media: #262626;
   --color-skeleton: #262626;
   --color-skeleton-wave: rgb(255 255 255 / 0.09);
@@ -103,6 +112,7 @@
   --color-press: rgb(0 0 0 / 0.2);
   --color-halo: rgb(255 255 255 / 0.16);
   --color-guide: rgb(255 255 255 / 0.035);
+  /* corners, sizes, borders and shadows */
   --radius-ui: 3px;
   --radius-sm: 2px;
   --shadow-toggle-thumb: none;
@@ -115,7 +125,7 @@
   --shadow-panel: 0 0 40px #000a;
   --shadow-media: 0 8px 40px #000c;
 }
-
+/* high contrast */
 :root[data-theme="dark"][data-contrast="high"] {
   --color-base: #000000;
   --color-panel: #0a0a0a;

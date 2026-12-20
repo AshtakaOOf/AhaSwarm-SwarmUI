@@ -1,106 +1,111 @@
 /* SPDX-License-Identifier: MIT */
 /* colours and bevels from anylyralabs/ParaOre-UI, copyright (c) 2023 Spectrollay */
-/* OreUI. Minecraft Bedrock's OreUI as implemented by ParaOre-UI (sass/base/_variables.scss and the button, field, slider,
-   switch, scrollbar and modal components). Page #48494a with white text, dark insets #1e1e1f / #313233, light slab buttons
-   #d0d1d4 (black text) with the OreUI lip and bevel, square corners. The accent picker offers ores; the green, pressed,
-   switch, slider and lip colours all follow the accent.
-   Every colour token, with its value: copy this file to make a theme (docs/theming.md). */
+
 :root[data-theme="oreui"] {
+  /* theme */
   color-scheme: dark;
   --accent-swatches: "Emerald #17a34a, Diamond #2bb8a8, Lapis #2f55c0, Amethyst #8a5cd6, Redstone #c62a1f, Copper #c4693b, Gold #e3b028, Netherite #4a3f45";
   --accent-default-name: "Green";
-  --color-base: #1e1e1f; /* background-dark */
-  --color-panel: #48494a; /* background */
-  --color-raised: #5a5b5c; /* border-light */
-  --color-hover: #67686a; /* sidebar button hover */
-  --color-active: #333334; /* border-dark */
-  --color-shade-4: #8c8d90; /* text-muted */
-  --color-popover: #313233; /* modal */
-  --color-row-alt: #313233; /* modal */
-  --color-ink: #ffffff; /* text-primary */
-  --color-ink-2: rgb(255 255 255 / 0.8); /* text-secondary */
-  --color-ink-3: #8c8d90; /* text-muted */
+  /* backgrounds */
+  --color-base: #1e1e1f;
+  --color-panel: #48494a;
+  --color-raised: #5a5b5c;
+  --color-hover: #67686a;
+  --color-active: #333334;
+  --color-shade-4: #8c8d90;
+  --color-popover: #313233;
+  --color-row-alt: #313233;
+  /* text */
+  --color-ink: #ffffff;
+  --color-ink-2: rgb(255 255 255 / 0.8);
+  --color-ink-3: #8c8d90;
   --color-text-strong: #ffffff;
-  --color-text-subtle: rgb(255 255 255 / 0.4); /* text-tertiary */
-  --color-accent: #3c8527; /* btn-green */
-  --color-accent-hover: #2a641c; /* btn-green-hover */
-  --color-accent-active: #1d4d13; /* btn-green-active */
+  --color-text-subtle: rgb(255 255 255 / 0.4);
+  /* accent */
+  --color-accent: #3c8527;
+  --color-accent-hover: #2a641c;
+  --color-accent-active: #1d4d13;
   --color-on-accent: #ffffff;
-  --color-accent-default: #3c8527; /* btn-green */
+  --color-accent-default: #3c8527;
   --color-on-accent-default: #ffffff;
-  --color-accent-soft: color-mix(in srgb, var(--color-accent) 45%, #000000); /* btn-green-active for green */
-  --color-ring: color-mix(in srgb, var(--color-accent) 70%, #ffffff); /* green #6cc349 for green */
-  --color-selection: color-mix(in srgb, var(--color-accent) 60%, transparent); /* field selection */
-  --color-border: #333334; /* border-dark */
-  --color-border-strong: #1e1e1f; /* background-dark */
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 45%, #000000);
+  --color-ring: color-mix(in srgb, var(--color-accent) 70%, #ffffff);
+  --color-selection: color-mix(in srgb, var(--color-accent) 60%, transparent);
+  /* borders and edges */
+  --color-border: #333334;
+  --color-border-strong: #1e1e1f;
   --color-border-selected: var(--color-accent);
-  --color-control-border: #333334; /* border-dark */
+  --color-control-border: #333334;
   --color-ghost-border: transparent;
-  --color-row-border: #333334; /* border-dark */
-  --edge-control: inset 0 0 0 2px #1e1e1f, inset 0 -5px #58585a, inset 4px 4px rgb(255 255 255 / 0.6), inset -4px -7px rgb(255 255 255 / 0.6); /* btn-shadow-normal */
-  --edge-control-pressed: inset 0 0 0 2px #1e1e1f, inset 4px 4px rgb(255 255 255 / 0.8), inset -4px -4px rgb(255 255 255 / 0.6); /* btn-shadow-active */
+  --color-row-border: #333334;
+  --edge-control: inset 0 0 0 2px #1e1e1f, inset 0 -5px #58585a, inset 4px 4px rgb(255 255 255 / 0.6), inset -4px -7px rgb(255 255 255 / 0.6);
+  --edge-control-pressed: inset 0 0 0 2px #1e1e1f, inset 4px 4px rgb(255 255 255 / 0.8), inset -4px -4px rgb(255 255 255 / 0.6);
   --edge-ghost: inset 0 0 0 1px var(--color-ghost-border);
-  --edge-strong: inset 0 0 0 2px #1e1e1f, inset 0 -5px color-mix(in srgb, var(--color-accent) 50%, #000000), inset 4px 4px rgb(255 255 255 / 0.2), inset -4px -7px rgb(255 255 255 / 0.1); /* btn-shadow-green, lip from the accent */
-  --edge-pressed: inset 0 0 0 2px #1e1e1f, inset 4px 4px rgb(255 255 255 / 0.4), inset -4px -4px rgb(255 255 255 / 0.4); /* btn-shadow-green-active */
+  --edge-strong: inset 0 0 0 2px #1e1e1f, inset 0 -5px color-mix(in srgb, var(--color-accent) 50%, #000000), inset 4px 4px rgb(255 255 255 / 0.2), inset -4px -7px rgb(255 255 255 / 0.1);
+  --edge-pressed: inset 0 0 0 2px #1e1e1f, inset 4px 4px rgb(255 255 255 / 0.4), inset -4px -4px rgb(255 255 255 / 0.4);
   --edge-pressed-ghost: inset 0 0 0 2px #1e1e1f, inset 4px 4px rgb(255 255 255 / 0.4), inset -4px -4px rgb(255 255 255 / 0.4);
   --edge-field: inset 0 0 0 2px #1e1e1f;
-  --shadow-field: inset 0 6px #242425; /* field top shade, 4px under the 2px edge */
-  --color-input: #313233; /* field */
-  --color-input-hover: #333334; /* border-dark */
-  --color-control-raised: #5a5b5c; /* border-light */
-  --color-control-raised-hover: #67686a; /* sidebar button hover */
-  --color-control-raised-active: #333334; /* border-dark */
-  --color-track: #b1b2b5; /* border-accent */
+  --shadow-field: inset 0 6px #242425;
+  /* controls */
+  --color-input: #313233;
+  --color-input-hover: #333334;
+  --color-control-raised: #5a5b5c;
+  --color-control-raised-hover: #67686a;
+  --color-control-raised-active: #333334;
+  --color-track: #b1b2b5;
   --color-progress: var(--color-accent);
   --color-progress-track: initial;
-  --color-thumb: #d0d1d4; /* btn-normal */
-  --color-thumb-hover: #b1b2b5; /* btn-normal-hover */
-  --color-scrollbar: #d0d1d4; /* btn-normal */
-  --color-toggle-off: #b1b2b5; /* border-accent */
-  --color-toggle-border: #333334; /* border-dark */
-  --color-toggle-thumb: #d0d1d4; /* btn-normal */
-  --color-toggle-thumb-hover: #b1b2b5; /* btn-normal-hover */
-  --color-float-btn: #d0d1d4; /* btn-normal */
-  --color-float-btn-hover: #b1b2b5; /* btn-normal-hover */
-  --color-neutral-bg: #313233; /* modal */
+  --color-thumb: #d0d1d4;
+  --color-thumb-hover: #b1b2b5;
+  --color-scrollbar: #d0d1d4;
+  --color-toggle-off: #b1b2b5;
+  --color-toggle-border: #333334;
+  --color-toggle-thumb: #d0d1d4;
+  --color-toggle-thumb-hover: #b1b2b5;
+  --color-float-btn: #d0d1d4;
+  --color-float-btn-hover: #b1b2b5;
+  --color-neutral-bg: #313233;
   --color-pressed: var(--color-accent);
   --color-pressed-hover: var(--color-accent-hover);
   --color-pressed-active: var(--color-accent-active);
   --color-on-pressed: var(--color-on-accent);
-  --color-field: #313233; /* field */
-  --color-scrollbar-track: #1e1e1f; /* background-dark */
-  --param-panel-bg: #1e1e1f; /* background-dark */
-  --param-section-bg: #48494a; /* background */
-  --param-ctl: #5a5b5c; /* border-light */
-  --param-ctl-hover: #67686a; /* sidebar button hover */
-  --param-ctl-active: #333334; /* border-dark */
-  --color-danger: #c33636; /* btn-red */
-  --color-danger-hover: #c02d2d; /* btn-red-hover */
-  --color-danger-soft: #ad1d1d; /* btn-red-active */
-  --color-danger-bg: #c33636; /* btn-red */
-  --color-danger-text: #f46d6d; /* red */
+  --color-field: #313233;
+  --color-scrollbar-track: #1e1e1f;
+  /* parameter panel */
+  --param-panel-bg: #1e1e1f;
+  --param-section-bg: #48494a;
+  --param-ctl: #5a5b5c;
+  --param-ctl-hover: #67686a;
+  --param-ctl-active: #333334;
+  /* status */
+  --color-danger: #c33636;
+  --color-danger-hover: #c02d2d;
+  --color-danger-soft: #ad1d1d;
+  --color-danger-bg: #c33636;
+  --color-danger-text: #f46d6d;
   --color-danger-fg: #ffffff;
-  --color-success: #6cc349; /* green */
-  --color-success-bg: #1d4d13; /* btn-green-active */
-  --color-success-text: #6cc349; /* green */
-  --color-success-fg: #6cc349; /* green */
-  --color-warning: #ffe866; /* yellow */
-  --color-warning-bg: #1e1e1f; /* background-dark */
-  --color-warning-text: #ffe866; /* yellow */
-  --color-warning-fg: #ffe866; /* yellow */
-  --color-info: #2e6be5; /* blue */
-  --color-info-bg: #1e1e1f; /* background-dark */
-  --color-info-text: #8cb3ff; /* blue-light */
-  --color-info-fg: #8cb3ff; /* blue-light */
-  --color-ok-text: #6cc349; /* green */
-  --color-warn-text: #ffe866; /* yellow */
-  --color-run-icon: #8cb3ff; /* blue-light */
-  --color-ok-icon: #6cc349; /* green */
-  --color-link: #8cb3ff; /* blue-light */
-  --color-media: #1e1e1f; /* background-dark */
-  --color-skeleton: #313233; /* modal */
+  --color-success: #6cc349;
+  --color-success-bg: #1d4d13;
+  --color-success-text: #6cc349;
+  --color-success-fg: #6cc349;
+  --color-warning: #ffe866;
+  --color-warning-bg: #1e1e1f;
+  --color-warning-text: #ffe866;
+  --color-warning-fg: #ffe866;
+  --color-info: #2e6be5;
+  --color-info-bg: #1e1e1f;
+  --color-info-text: #8cb3ff;
+  --color-info-fg: #8cb3ff;
+  --color-ok-text: #6cc349;
+  --color-warn-text: #ffe866;
+  --color-run-icon: #8cb3ff;
+  --color-ok-icon: #6cc349;
+  --color-link: #8cb3ff;
+  /* media, loading and overlays */
+  --color-media: #1e1e1f;
+  --color-skeleton: #313233;
   --color-skeleton-wave: rgb(255 255 255 / 0.06);
-  --color-overlay: rgb(0 0 0 / 0.7); /* overlay */
+  --color-overlay: rgb(0 0 0 / 0.7);
   --color-overlay-hover: rgb(0 0 0 / 0.85);
   --color-on-overlay: #ffffff;
   --color-backdrop: rgb(0 0 0 / 0.5);
@@ -110,9 +115,10 @@
   --color-press: rgb(0 0 0 / 0.2);
   --color-halo: rgb(255 255 255 / 0.16);
   --color-guide: rgb(255 255 255 / 0.035);
-  --radius-ui: 0px; /* OreUI buttons are square */
+  /* corners, sizes, borders and shadows */
+  --radius-ui: 0px;
   --radius-sm: 0px;
-  --radius-full: 0px; /* nothing is round in OreUI */
+  --radius-full: 0px;
   --size-thumb: 20px;
   --size-track: 10px;
   --size-toggle-w: 44px;
@@ -127,8 +133,7 @@
   --shadow-panel: 0 0 0 2px #333334, 0 0 36px rgb(0 0 0 / 0.4);
   --shadow-media: 0 8px 40px #000c;
 }
-
-/* slab buttons: the label sits above the lip, and pressing drops the slab onto it (layout box stays put) */
+/* buttons */
 :root[data-theme="oreui"] .ctl { font-weight: 600; }
 :root[data-theme="oreui"] .ctl:not(.ctl-ghost, .ctl-field, [aria-pressed="true"], [aria-selected="true"]) {
   padding-bottom: 5px;
@@ -140,21 +145,21 @@
   padding-bottom: 0;
 }
 :root[data-theme="oreui"] .ctl:not(.ctl-strong, .ctl-danger, .ctl-ghost, .ctl-field, [aria-pressed="true"], [aria-selected="true"]) {
-  background: #d0d1d4; /* btn-normal */
-  color: #000000; /* text-dark */
-  --color-ink-3: #333334; /* icons on the slab */
+  background: #d0d1d4;
+  color: #000000;
+  --color-ink-3: #333334;
 }
 :root[data-theme="oreui"] .ctl:not(.ctl-strong, .ctl-danger, .ctl-ghost, .ctl-field, [aria-pressed="true"], [aria-selected="true"]):is(:hover, :focus-visible, :active):not(:disabled) {
-  background: #b1b2b5; /* btn-normal-hover */
+  background: #b1b2b5;
   color: #000000;
 }
 :root[data-theme="oreui"] .ctl:not(.ctl-strong, .ctl-danger, .ctl-ghost, .ctl-field):hover:not(:active, :disabled) {
-  box-shadow: inset 0 0 0 2px #1e1e1f, inset 0 -5px #58585a, inset 4px 4px rgb(255 255 255 / 0.8), inset -4px -7px rgb(255 255 255 / 0.4); /* btn-shadow-hover */
+  box-shadow: inset 0 0 0 2px #1e1e1f, inset 0 -5px #58585a, inset 4px 4px rgb(255 255 255 / 0.8), inset -4px -7px rgb(255 255 255 / 0.4);
 }
 :root[data-theme="oreui"] .ctl:disabled:not(.ctl-ghost, .ctl-field) {
-  background: #d0d1d4; /* btn-disabled */
+  background: #d0d1d4;
   color: #48494a;
-  box-shadow: inset 0 0 0 2px #1e1e1f, inset 0 -5px #b1b2b5; /* btn-disabled-border, same 2px edge as enabled */
+  box-shadow: inset 0 0 0 2px #1e1e1f, inset 0 -5px #b1b2b5;
 }
 :root[data-theme="oreui"] .ctl:disabled:not(.ctl-ghost, .ctl-field) > * { opacity: 1; }
 :root[data-theme="oreui"] .ctl-strong:hover:not(:active, :disabled) {
@@ -165,14 +170,13 @@
   box-shadow: var(--edge-pressed);
 }
 :root[data-theme="oreui"] .ctl-danger {
-  box-shadow: inset 0 0 0 2px #1e1e1f, inset 0 -5px #ad1d1d, inset 4px 4px rgb(255 255 255 / 0.2), inset -4px -7px rgb(255 255 255 / 0.1); /* btn-shadow-red */
+  box-shadow: inset 0 0 0 2px #1e1e1f, inset 0 -5px #ad1d1d, inset 4px 4px rgb(255 255 255 / 0.2), inset -4px -7px rgb(255 255 255 / 0.1);
 }
 :root[data-theme="oreui"] .ctl-danger:active:not(:disabled) {
-  background: #ad1d1d; /* btn-red-active */
+  background: #ad1d1d;
   box-shadow: var(--edge-pressed);
 }
-
-/* fields: dark inset with the top shade, accent caret like OreUI's green one */
+/* fields */
 :root[data-theme="oreui"] .ctl-field,
 :root[data-theme="oreui"] .ui-ta,
 :root[data-theme="oreui"] .ui-num {
@@ -187,8 +191,7 @@
   box-shadow: var(--edge-field);
 }
 :root[data-theme="oreui"] .ui-num.xs .steps { background: transparent; }
-
-/* switch: both halves always show (accent with an on bar, gray with an off ring), the slab covers one of them */
+/* switches */
 :root[data-theme="oreui"] .ui-toggle .track {
   border: 0;
   background: linear-gradient(to right, var(--color-accent) 50%, #b1b2b5 50%);
@@ -259,8 +262,7 @@
   transform: translateX(24px);
 }
 :root[data-theme="oreui"] .ui-toggle[aria-checked='true']:hover:not(:disabled) .thumb { background: #b1b2b5; }
-
-/* slider: thick bordered track filled with the accent, square slab thumb */
+/* sliders */
 :root[data-theme="oreui"] .ui-slider .range::-webkit-slider-runnable-track {
   border-radius: 0;
   background: linear-gradient(to right, var(--color-accent) var(--pct), #b1b2b5 var(--pct));
@@ -299,20 +301,18 @@
   background: #b1b2b5;
   transform: none;
 }
-
-/* the big scrollbars get OreUI's light slab thumb in a dark channel */
+/* scrollbars */
 :root[data-theme="oreui"] .scroll-main::-webkit-scrollbar { width: 14px; }
 :root[data-theme="oreui"] .scroll-main::-webkit-scrollbar-track { background: #1e1e1f; }
 :root[data-theme="oreui"] .scroll-main::-webkit-scrollbar-thumb {
   border-radius: 0;
-  background: #e6e8eb; /* background-light */
+  background: #e6e8eb;
   box-shadow: inset 0 0 0 2px #000000, inset 0 -5px #58585a, inset 0 -7px #f9fafa, inset 4px 4px #f9fafa;
 }
 :root[data-theme="oreui"] .scroll-main::-webkit-scrollbar-thumb:hover { background: #d0d1d4; }
-
-/* dialogs are the dark modal fill with a bevelled title bar */
+/* dialogs */
 :root[data-theme="oreui"] .ui-modal .panel,
-:root[data-theme="oreui"] .ui-pop.as-modal { background: #313233; /* modal */ }
+:root[data-theme="oreui"] .ui-pop.as-modal { background: #313233; }
 :root[data-theme="oreui"] .ui-modal .panel {
   color: #ffffff;
   --color-ink-2: rgb(255 255 255 / 0.8);
@@ -320,24 +320,24 @@
   box-shadow: inset 0 0 0 2px #1e1e1f, 0 16px 48px rgb(0 0 0 / 0.55);
 }
 :root[data-theme="oreui"] .ui-modal header {
-  background: #48494a; /* background */
+  background: #48494a;
   box-shadow: inset 2px 2px rgb(255 255 255 / 0.2), inset -2px -2px rgb(255 255 255 / 0.1), inset 0 -2px #1e1e1f;
 }
 
 :root[data-theme="oreui"] .ui-split-handle:hover:not(.dragging, :focus-visible) {
   background: var(--color-hover);
 }
-
+/* high contrast */
 :root[data-theme="oreui"][data-contrast="high"] {
-  --color-ink-2: #e6e8eb; /* background-light */
-  --color-ink-3: #d0d1d4; /* btn-normal */
-  --color-border: #b1b2b5; /* border-accent */
-  --color-border-strong: #e6e8eb; /* background-light */
-  --color-text-subtle: #d0d1d4; /* btn-normal */
-  --color-toggle-border: #b1b2b5; /* border-accent */
-  --color-control-border: #b1b2b5; /* border-accent */
-  --color-ghost-border: #8c8d90; /* text-muted */
-  --color-row-border: #b1b2b5; /* border-accent */
+  --color-ink-2: #e6e8eb;
+  --color-ink-3: #d0d1d4;
+  --color-border: #b1b2b5;
+  --color-border-strong: #e6e8eb;
+  --color-text-subtle: #d0d1d4;
+  --color-toggle-border: #b1b2b5;
+  --color-control-border: #b1b2b5;
+  --color-ghost-border: #8c8d90;
+  --color-row-border: #b1b2b5;
   --shadow-sm: 0 0 0 2px #e6e8eb, 0 6px 18px rgb(0 0 0 / 0.4);
   --shadow-md: 0 0 0 2px #e6e8eb, 0 8px 30px rgb(0 0 0 / 0.45);
   --shadow-lg: 0 0 0 2px #e6e8eb, 0 12px 48px rgb(0 0 0 / 0.5);
@@ -345,20 +345,20 @@
   --color-ink: #ffffff;
   --edge-control: inset 0 0 0 2px #000000, inset 0 -5px #1e1e1f, inset 4px 4px #ffffff, inset -4px -7px #ffffff;
   --edge-control-pressed: inset 0 0 0 2px #000000, inset 4px 4px #ffffff, inset -4px -4px #ffffff;
-  --color-danger-text: #f46d6d; /* red */
+  --color-danger-text: #f46d6d;
   --color-danger-fg: #ffffff;
-  --color-success-bg: #1d4d13; /* btn-green-active */
-  --color-success-text: #6cc349; /* green */
-  --color-success-fg: #6cc349; /* green */
-  --color-warning-bg: #1e1e1f; /* background-dark */
-  --color-warning-text: #ffe866; /* yellow */
-  --color-warning-fg: #ffe866; /* yellow */
-  --color-info: #8cb3ff; /* blue-light */
-  --color-info-bg: #1e1e1f; /* background-dark */
-  --color-info-text: #8cb3ff; /* blue-light */
-  --color-info-fg: #8cb3ff; /* blue-light */
-  --color-ok-text: #6cc349; /* green */
-  --color-warn-text: #ffe866; /* yellow */
-  --color-ok-icon: #6cc349; /* green */
-  --color-link: #8cb3ff; /* blue-light */
+  --color-success-bg: #1d4d13;
+  --color-success-text: #6cc349;
+  --color-success-fg: #6cc349;
+  --color-warning-bg: #1e1e1f;
+  --color-warning-text: #ffe866;
+  --color-warning-fg: #ffe866;
+  --color-info: #8cb3ff;
+  --color-info-bg: #1e1e1f;
+  --color-info-text: #8cb3ff;
+  --color-info-fg: #8cb3ff;
+  --color-ok-text: #6cc349;
+  --color-warn-text: #ffe866;
+  --color-ok-icon: #6cc349;
+  --color-link: #8cb3ff;
 }

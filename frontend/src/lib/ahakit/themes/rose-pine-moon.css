@@ -1,35 +1,39 @@
 /* SPDX-License-Identifier: MIT */
 /* colours from rose-pine/rose-pine-theme, copyright (c) 2023 Rosé Pine */
-/* Rosé Pine Moon. Official Rosé Pine palette (rosepinetheme.com/palette), comments name the palette colour. Layering: base (app background, bars, param panel) -> surface (panels) -> overlay (controls) -> highlight med (hover) -> highlight high (active) -> muted; love / gold / pine / iris for status, Iris the default accent (as SwarmUI MoreThemes).
-   Every colour token, with its value: copy this file to make a theme (docs/theming.md). */
+
 :root[data-theme="rose-pine-moon"] {
+  /* theme */
   color-scheme: dark;
   --accent-swatches: "Love #eb6f92, Gold #f6c177, Rose #ea9a97, Pine #3e8fb0, Foam #9ccfd8";
   --accent-default-name: "Iris";
-  --color-base: #232136; /* base */
-  --color-panel: #2a273f; /* surface */
-  --color-raised: #393552; /* overlay */
-  --color-hover: #44415a; /* highlight med */
-  --color-active: #56526e; /* highlight high */
-  --color-shade-4: #6e6a86; /* muted */
-  --color-popover: #232136; /* base */
+  /* backgrounds */
+  --color-base: #232136;
+  --color-panel: #2a273f;
+  --color-raised: #393552;
+  --color-hover: #44415a;
+  --color-active: #56526e;
+  --color-shade-4: #6e6a86;
+  --color-popover: #232136;
   --color-row-alt: #27243b;
-  --color-ink: #e0def4; /* text */
+  /* text */
+  --color-ink: #e0def4;
   --color-ink-2: #b8b5cf;
-  --color-ink-3: #908caa; /* subtle */
+  --color-ink-3: #908caa;
   --color-text-strong: #eeedf9;
-  --color-text-subtle: #908caa; /* subtle */
-  --color-accent: #c4a7e7; /* iris */
+  --color-text-subtle: #908caa;
+  /* accent */
+  --color-accent: #c4a7e7;
   --color-accent-hover: #cbb2ea;
   --color-accent-active: #d1baec;
   --color-on-accent: #000000;
-  --color-accent-default: #c4a7e7; /* iris */
+  --color-accent-default: #c4a7e7;
   --color-on-accent-default: #000000;
-  --color-accent-soft: #44415a; /* highlight med */
+  --color-accent-soft: #44415a;
   --color-ring: var(--color-accent);
   --color-selection: rgb(144 140 170 / 0.35);
+  /* borders and edges */
   --color-border: transparent;
-  --color-border-strong: #56526e; /* highlight high */
+  --color-border-strong: #56526e;
   --color-border-selected: transparent;
   --color-control-border: transparent;
   --color-ghost-border: transparent;
@@ -42,60 +46,64 @@
   --edge-pressed-ghost: inset 0 0 0 1px var(--color-ghost-border);
   --edge-field: inset 0 0 0 1px var(--color-control-border);
   --shadow-field: inset 0 -5px 5px -5px rgb(0 0 0 / 0.32);
-  --color-input: #393552; /* overlay */
-  --color-input-hover: #44415a; /* highlight med */
-  --color-control-raised: #44415a; /* highlight med */
-  --color-control-raised-hover: #56526e; /* highlight high */
-  --color-control-raised-active: #6e6a86; /* muted */
-  --color-track: #44415a; /* highlight med */
-  --color-progress: #908caa; /* subtle */
+  /* controls */
+  --color-input: #393552;
+  --color-input-hover: #44415a;
+  --color-control-raised: #44415a;
+  --color-control-raised-hover: #56526e;
+  --color-control-raised-active: #6e6a86;
+  --color-track: #44415a;
+  --color-progress: #908caa;
   --color-progress-track: initial;
-  --color-thumb: #56526e; /* highlight high */
-  --color-thumb-hover: #6e6a86; /* muted */
-  --color-scrollbar: #44415a; /* highlight med */
-  --color-toggle-off: #44415a; /* highlight med */
-  --color-toggle-border: #44415a; /* highlight med */
-  --color-toggle-thumb: #908caa; /* subtle */
-  --color-toggle-thumb-hover: #e0def4; /* text */
-  --color-float-btn: #393552; /* overlay */
-  --color-float-btn-hover: #44415a; /* highlight med */
-  --color-neutral-bg: #393552; /* overlay */
+  --color-thumb: #56526e;
+  --color-thumb-hover: #6e6a86;
+  --color-scrollbar: #44415a;
+  --color-toggle-off: #44415a;
+  --color-toggle-border: #44415a;
+  --color-toggle-thumb: #908caa;
+  --color-toggle-thumb-hover: #e0def4;
+  --color-float-btn: #393552;
+  --color-float-btn-hover: #44415a;
+  --color-neutral-bg: #393552;
   --color-pressed: var(--color-accent);
   --color-pressed-hover: var(--color-accent-hover);
   --color-pressed-active: var(--color-accent-active);
   --color-on-pressed: var(--color-on-accent);
   --color-field: initial;
   --color-scrollbar-track: transparent;
-  --param-panel-bg: #232136; /* base */
-  --param-section-bg: #2a273f; /* surface */
-  --param-ctl: #393552; /* overlay */
-  --param-ctl-hover: #44415a; /* highlight med */
-  --param-ctl-active: #56526e; /* highlight high */
+  /* parameter panel */
+  --param-panel-bg: #232136;
+  --param-section-bg: #2a273f;
+  --param-ctl: #393552;
+  --param-ctl-hover: #44415a;
+  --param-ctl-active: #56526e;
+  /* status */
   --color-danger: #543751;
   --color-danger-hover: #683e5a;
   --color-danger-soft: #45314b;
   --color-danger-bg: #543751;
-  --color-danger-text: #eb6f92; /* love */
+  --color-danger-text: #eb6f92;
   --color-danger-fg: #ffffff;
-  --color-success: #3e8fb0; /* pine */
+  --color-success: #3e8fb0;
   --color-success-bg: #2e3a53;
-  --color-success-text: #3e8fb0; /* pine */
+  --color-success-text: #3e8fb0;
   --color-success-fg: #3e8fb0;
-  --color-warning: #f6c177; /* gold */
+  --color-warning: #f6c177;
   --color-warning-bg: #4f4349;
-  --color-warning-text: #f6c177; /* gold */
+  --color-warning-text: #f6c177;
   --color-warning-fg: #f6c177;
-  --color-info: #c4a7e7; /* iris */
+  --color-info: #c4a7e7;
   --color-info-bg: #463e5d;
-  --color-info-text: #c4a7e7; /* iris */
+  --color-info-text: #c4a7e7;
   --color-info-fg: #c4a7e7;
-  --color-ok-text: #3e8fb0; /* pine */
-  --color-warn-text: #f6c177; /* gold */
-  --color-run-icon: #ea9a97; /* rose */
-  --color-ok-icon: #3e8fb0; /* pine */
-  --color-link: #9ccfd8; /* foam */
-  --color-media: #393552; /* overlay */
-  --color-skeleton: #393552; /* overlay */
+  --color-ok-text: #3e8fb0;
+  --color-warn-text: #f6c177;
+  --color-run-icon: #ea9a97;
+  --color-ok-icon: #3e8fb0;
+  --color-link: #9ccfd8;
+  /* media, loading and overlays */
+  --color-media: #393552;
+  --color-skeleton: #393552;
   --color-skeleton-wave: rgb(255 255 255 / 0.05);
   --color-overlay: rgb(35 33 54 / 0.7);
   --color-overlay-hover: rgb(35 33 54 / 0.88);
@@ -107,6 +115,7 @@
   --color-press: rgb(0 0 0 / 0.2);
   --color-halo: rgb(255 255 255 / 0.16);
   --color-guide: rgb(255 255 255 / 0.035);
+  /* corners, sizes, borders and shadows */
   --radius-ui: 3px;
   --radius-sm: 2px;
   --shadow-toggle-thumb: none;
@@ -119,24 +128,24 @@
   --shadow-panel: 0 0 0 1px #393552, 0 0 36px rgb(0 0 0 / 0.4);
   --shadow-media: 0 8px 40px #000c;
 }
-
+/* high contrast */
 :root[data-theme="rose-pine-moon"][data-contrast="high"] {
-  --color-ink-2: #e0def4; /* text */
+  --color-ink-2: #e0def4;
   --color-ink-3: #c0bdd6;
-  --color-border: #6e6a86; /* muted */
-  --color-border-strong: #908caa; /* subtle */
+  --color-border: #6e6a86;
+  --color-border-strong: #908caa;
   --color-text-subtle: #c0bdd6;
-  --color-toggle-border: #6e6a86; /* muted */
-  --color-control-border: #6e6a86; /* muted */
-  --color-ghost-border: #6e6a86; /* muted */
-  --color-row-border: #6e6a86; /* muted */
+  --color-toggle-border: #6e6a86;
+  --color-control-border: #6e6a86;
+  --color-ghost-border: #6e6a86;
+  --color-row-border: #6e6a86;
   --shadow-sm: 0 0 0 1px #908caa, 0 6px 18px rgb(0 0 0 / 0.4);
   --shadow-md: 0 0 0 1px #908caa, 0 8px 30px rgb(0 0 0 / 0.45);
   --shadow-lg: 0 0 0 1px #908caa, 0 12px 48px rgb(0 0 0 / 0.5);
   --shadow-panel: 0 0 0 1px #908caa, 0 0 40px rgb(0 0 0 / 0.45);
   --color-success-bg: #2f415b;
-  --color-success-text: #9ccfd8; /* foam */
+  --color-success-text: #9ccfd8;
   --color-success-fg: #9ccfd8;
-  --color-ok-text: #9ccfd8; /* foam */
-  --color-ok-icon: #9ccfd8; /* foam */
+  --color-ok-text: #9ccfd8;
+  --color-ok-icon: #9ccfd8;
 }

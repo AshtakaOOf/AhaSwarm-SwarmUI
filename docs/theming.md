@@ -33,7 +33,7 @@ Keep every line from the copied file, even ones you don't change: a missing colo
 | `--radius-ui` | Corner roundness of controls |
 
 Everything else (status colours, shadows, overlays, the high contrast block) is listed with its value in the built-in
-theme files; the comments there say what each group is for. Add `color-scheme: light;` to mark a light theme.
+theme files. Add `color-scheme: light;` to mark a light theme.
 
 ## For developers
 
