@@ -1,6 +1,7 @@
 <script lang="ts">
     import LXI from '@lucide/svelte/icons/x';
     import LDices from '@lucide/svelte/icons/dices';
+    import LArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
     import LStar from '@lucide/svelte/icons/star';
     import type { T2IParam } from '../../lib/api/types';
     import { paramState, defaultFor } from '../../lib/state/params.svelte';
@@ -150,7 +151,7 @@
         <div class="row">
             <div class="grow"><Dropdown {id} searchable={param.type === 'model' || options.length > 6 ? true : undefined} ariaLabel={param.name} options={dropdownOptions} value={st.values[param.id]} placeholder="(none)" onchange={(v: string) => setVal(v)} /></div>
             {#if !bare && param.id === 'aspectratio' && st.values['aspectratio'] === 'Custom'}
-                <Button title="Swap the width and the height" onclick={() => paramState.swapResolution()}>⇆</Button>
+                <IconButton variant="default" icon={LArrowLeftRight} label="Swap the width and the height" onclick={() => paramState.swapResolution()} />
             {/if}
         </div>
     {:else if param.type === 'list' && param.values}
