@@ -9,6 +9,7 @@
     title?: string;
     // muted text shown immediately after the title (e.g. "by Author")
     subtitle?: string;
+    subtitleBelow?: boolean;
     onsubtitleclick?: () => void;
     size?: 'sm' | 'md' | 'lg' | 'xl';
     tone?: 'raised' | 'panel' | 'clear';
@@ -26,12 +27,38 @@
     children: Snippet;
     footer?: Snippet;
   };
-  let { open = $bindable(false), title, subtitle, onsubtitleclick, size = 'md', tone = 'panel', sheet = 'auto', fullscreen = false, side, dismissable = true, backdropClose, id = uid('dlg'), class: cls = '', header = true, onclose, children, footer }: Props = $props();
+  let { open = $bindable(false), title, subtitle, subtitleBelow = false, onsubtitleclick, size = 'md', tone = 'panel', sheet = 'auto', fullscreen = false, side, dismissable = true, backdropClose, id = uid('dlg'), class: cls = '', header = true, onclose, children, footer }: Props = $props();
   let panel: HTMLDivElement | undefined = $state();
   const closesOnBackdrop = $derived(backdropClose ?? dismissable);
   let dragY = $state(0);
   let dragging = $state(false);
   const mobile = () => typeof matchMedia === 'function' && matchMedia('(max-width: 768px)').matches;
+
+  // landscape keeps the subtitle beside the title unless the two together would be cut off
+  function fitSubtitle(node: HTMLElement, enabled: boolean) {
+    let on = enabled;
+    const mq = matchMedia('(orientation: landscape)');
+    const check = () => {
+      node.classList.toggle('portrait', on && !mq.matches);
+      if (!on || !mq.matches) {
+        node.classList.remove('cut');
+        return;
+      }
+      const h = node.querySelector('h2');
+      const sub = node.querySelector<HTMLElement>('.subtitle');
+      const need = h && sub ? h.scrollWidth + sub.scrollWidth + 6 : 0;
+      node.classList.toggle('cut', !!h && !!sub && need > node.clientWidth + 1);
+    };
+    const ro = new ResizeObserver(check);
+    ro.observe(node);
+    for (const child of Array.from(node.children)) ro.observe(child);
+    mq.addEventListener('change', check);
+    check();
+    return {
+      update(next: boolean) { on = next; check(); },
+      destroy() { ro.disconnect(); mq.removeEventListener('change', check); },
+    };
+  }
 
   function close() {
     open = false;
@@ -204,7 +231,7 @@
       {#if header && (title || subtitle || dismissable)}
         <header>
           {#if title || subtitle}
-            <div class="title">
+            <div class="title" use:fitSubtitle={subtitleBelow}>
               {#if title}<h2 id="{id}-t">{title}</h2>{/if}
               {#if subtitle}
                 {#if onsubtitleclick}<button type="button" class="subtitle" onclick={onsubtitleclick}>{subtitle}</button>{:else}<span class="subtitle">{subtitle}</span>{/if}
@@ -234,6 +261,11 @@
     .ui-modal:not(.drawer) header { touch-action: none; }
   }
   .title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; }
+  .title.portrait, .title.cut { flex-direction: column; align-items: flex-start; align-self: flex-start; gap: 0; margin-top: calc((48px - 1.5 * var(--text-body)) / 2); margin-bottom: calc((48px - 1.5 * var(--text-body)) / 4); }
+  .title.portrait h2, .title.cut h2 { width: 100%; }
+  .title.portrait .subtitle, .title.cut .subtitle { max-width: 100%; }
+  :global(header:has(> .title.portrait) .close), :global(header:has(> .title.cut) .close) { align-self: flex-start; margin-top: calc((48px - var(--spacing-ctl)) / 2); }
+  :global(header:has(> .title.portrait)), :global(header:has(> .title.cut)) { flex-shrink: 0; }
   h2 { min-width: 0; margin: 0; font-size: var(--text-body); font-weight: 600; color: var(--color-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .subtitle { min-width: 0; font-size: var(--text-body); color: var(--color-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   button.subtitle { padding: 0; border: 0; background: none; cursor: pointer; }

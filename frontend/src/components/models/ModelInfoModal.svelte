@@ -207,7 +207,7 @@
     }
 </script>
 
-<Modal bind:open title={m.title || name.split('/').pop()} subtitle={m.author ? `by ${m.author}` : undefined} onsubtitleclick={searchAuthor} size="lg" class="mi-modal" onclose={onclose}>
+<Modal bind:open title={m.title || name.split('/').pop()} subtitle={m.author ? `by ${m.author}` : undefined} subtitleBelow onsubtitleclick={searchAuthor} size="lg" class="mi-modal" onclose={onclose}>
     <div class="mi">
         <div class="pv">
             <GalleryCard src={modelPreviewSrc(m.preview_image)} placeholder="No preview" alt={hasModelPreview(m.preview_image) ? `Set ${m.title || name} as current image` : m.title || name} aspect="auto" fit="contain"
