@@ -107,29 +107,45 @@ export function caretRect(el: HTMLTextAreaElement | HTMLInputElement, pos = el.s
   return pointRect(x, y, lh);
 }
 
-export function longPress(node: HTMLElement, opts: { ms?: number; onlong: (x: number, y: number) => void }) {
-  let o = opts, t: ReturnType<typeof setTimeout> | undefined, sx = 0, sy = 0, fired = 0;
+export function longPress(node: HTMLElement, opts: { ms?: number; onlong: (x: number, y: number) => void; onholdmove?: (x: number, y: number) => void; onholdend?: (x: number, y: number) => void }) {
+  let o = opts, t: ReturnType<typeof setTimeout> | undefined, sx = 0, sy = 0, fired = 0, held = false;
   const start = (e: TouchEvent) => {
+    held = false;
     if (e.touches.length !== 1) return clearTimeout(t);
     const p = e.touches[0];
     (sx = p.clientX), (sy = p.clientY);
     clearTimeout(t);
     t = setTimeout(() => {
       fired = Date.now();
+      held = !!(o.onholdmove || o.onholdend);
       o.onlong(sx, sy);
     }, o.ms ?? 500);
   };
   const move = (e: TouchEvent) => {
     const p = e.touches[0];
-    if (p && Math.hypot(p.clientX - sx, p.clientY - sy) > 10) clearTimeout(t);
+    if (!p) return;
+    if (held) {
+      // keep the page and scrollers still while dragging onto the menu
+      if (e.cancelable) e.preventDefault();
+      o.onholdmove?.(p.clientX, p.clientY);
+      return;
+    }
+    if (Math.hypot(p.clientX - sx, p.clientY - sy) > 10) clearTimeout(t);
   };
   const end = (e: TouchEvent) => {
     clearTimeout(t);
     if (Date.now() - fired < 1500 && e.cancelable) e.preventDefault();
+    if (!held) return;
+    held = false;
+    const p = e.changedTouches[0];
+    if (p) o.onholdend?.(p.clientX, p.clientY);
   };
+  const cancel = () => { clearTimeout(t); held = false; };
   const ctx = (e: Event) => Date.now() - fired < 1500 && e.preventDefault();
-  const on: [string, EventListener][] = [['touchstart', start as EventListener], ['touchmove', move as EventListener], ['touchend', end as EventListener], ['touchcancel', () => clearTimeout(t)], ['contextmenu', ctx]];
-  for (const [k, f] of on) node.addEventListener(k, f, { passive: k !== 'touchend' && k !== 'contextmenu' });
+  const on: [string, EventListener][] = [['touchstart', start as EventListener], ['touchmove', move as EventListener], ['touchend', end as EventListener], ['touchcancel', cancel], ['contextmenu', ctx]];
+  // a hold drag needs a cancelable touchmove
+  const drag = !!(opts.onholdmove || opts.onholdend);
+  for (const [k, f] of on) node.addEventListener(k, f, { passive: k !== 'touchend' && k !== 'contextmenu' && !(drag && k === 'touchmove') });
   return {
     update: (n: typeof opts) => (o = n),
     destroy() {
