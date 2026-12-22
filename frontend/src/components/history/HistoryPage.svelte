@@ -11,6 +11,7 @@
     import LImage from '@lucide/svelte/icons/image';
     import LStar from '@lucide/svelte/icons/star';
     import LTrash2 from '@lucide/svelte/icons/trash-2';
+    import LEllipsis from '@lucide/svelte/icons/ellipsis';
     import LTriangleAlert from '@lucide/svelte/icons/triangle-alert';
     import { api, hasPermission, outputPrefix } from '../../lib/api/swarm';
     import type { HistoryFile } from '../../lib/api/types';
@@ -473,7 +474,8 @@
                         {#snippet overlay()}
                             {#if !multi}
                                 {#if canStar}<IconButton icon={LStar} fill={isStarredFile(f) ? 'currentColor' : 'none'} label="Star / unstar" onclick={() => toggleStar(fullSrc(f)).then(load)} />{/if}
-                                {#if canDelete}<IconButton icon={LTrash2} label="Delete (Shift: skip confirm)" onclick={(e: MouseEvent) => del(f, e)} />{/if}
+                                <IconButton icon={LEllipsis} label="More actions for {fileName(f.src)}"
+                                    onclick={(e: MouseEvent) => { ctxFile = f; ctxIndex = i; const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); ctxMenu?.openAt(r.left, r.bottom); }} />
                             {/if}
                         {/snippet}
                     </BrowserCard>
