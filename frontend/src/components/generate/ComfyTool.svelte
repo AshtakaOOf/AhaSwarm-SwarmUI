@@ -6,7 +6,7 @@
     import LImage from '@lucide/svelte/icons/image';
     import LReplace from '@lucide/svelte/icons/replace';
     import LRefresh from '@lucide/svelte/icons/refresh-cw';
-    import LPlay from '@lucide/svelte/icons/play';
+    import LCheck from '@lucide/svelte/icons/check';
     import LSave from '@lucide/svelte/icons/save';
     import LOpen from '@lucide/svelte/icons/folder-open';
     import LImport from '@lucide/svelte/icons/file-input';
@@ -272,7 +272,7 @@
 
 <div class="comfy" class:full={toolState.comfyFull}>
     <div class="bar">
-        {#if canDirect}<Button variant="primary" icon={LPlay} disabled={!ready} onclick={useThis}>Use This Workflow</Button>{/if}
+        {#if canDirect}<Button variant="primary" icon={LCheck} disabled={!ready} onclick={useThis}>Use This Workflow</Button>{/if}
         {#if canEdit}<Button icon={LSave} disabled={!ready} onclick={async () => { if (canRead) { try { workflows = (await api.comfyListWorkflows()).workflows ?? []; } catch { /* name check is optional */ } } openSave(); }}>Save</Button>{/if}
         {#if canRead}<Button icon={LOpen} onclick={browse}>Browse</Button>{/if}
         {#if canDirect}<Button icon={LImport} disabled={!ready} onclick={importFlow}>Import From Generate Tab</Button>{/if}
