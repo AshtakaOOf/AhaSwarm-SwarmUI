@@ -312,7 +312,7 @@
         <Button variant="primary" icon={LSave} disabled={!saveName.trim()} onclick={saveNow}>{replaceName ? 'Replace' : 'Save'}</Button>
     {/snippet}
 </Modal>
-<Modal bind:open={browsing} title="Workflows" size="lg">
+<Modal bind:open={browsing} title="Workflows" size="lg" class="comfy-browse-modal">
     <div class="browse">
         {#if !workflows.length}
             <EmptyState title="No workflows" message="Save one from the editor and it shows up here." />
@@ -346,5 +346,7 @@
     .state { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2);
         background: var(--color-bg); color: var(--color-ink-3); font-size: var(--text-small); }
     .preview { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-    .browse { height: min(60vh, 520px); overflow: auto; }
+    :global(.comfy-browse-modal) { overflow: hidden; }
+    :global(.comfy-browse-modal > .body) { padding: 0; }
+    .browse { height: min(60vh, 520px); overflow: auto; padding: var(--space-2); background: var(--color-base); }
 </style>
