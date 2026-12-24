@@ -35,7 +35,7 @@
         }
     }
     $effect(() => {
-        if (!ui.mobile || ui.page !== 'generate') return;
+        if (!(ui.mobile || ui.tablet) || ui.page !== 'generate') return;
         const go = () => { loadHistory(); loadPresets(); loadModels(); };
         if (typeof requestIdleCallback === 'function') {
             const id = requestIdleCallback(go, { timeout: 1500 });
@@ -93,7 +93,7 @@
     // mobile: mount the current tab while closed (hidden) once idle, so the first open doesn't build it
     let warm = $state(false);
     $effect(() => {
-        if (!ui.mobile || ui.page !== 'generate') return;
+        if (!(ui.mobile || ui.tablet) || ui.page !== 'generate') return;
         const go = () => (warm = true);
         if (typeof requestIdleCallback === 'function') {
             const id = requestIdleCallback(go, { timeout: 3000 });
@@ -206,7 +206,7 @@
             </div>
         </div>
     {:else}
-        <div class="strip" bind:this={stripEl}>
+        <div class="strip" bind:this={stripEl} use:swipe={{ only: 'y', onmove: ondrag, onend: (info) => onYEnd(info, true), enabled: ui.tablet }}>
             <div class="strip-main">
                 <div class="info" role="group" aria-label="Model and presets">{@render selectors()}</div>
                 <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events (clicks bubble from the tabs, which have their own keyboard handling) -->
@@ -220,7 +220,7 @@
             <div class="gen"><GenerateControls /></div>
         </div>
     {/if}
-    <div class="content" use:swipe={{ only: 'y', overscroll: 'top', onmove: ondrag, onend: (info) => onYEnd(info), enabled: open && ui.mobile }} inert={!open}>
+    <div class="content" use:swipe={{ only: 'y', overscroll: 'top', onmove: ondrag, onend: (info) => onYEnd(info), enabled: open && (ui.mobile || ui.tablet) }} inert={!open}>
         {#each held as tab (tab)}
             <div class="hold" class:on={tab === ui.bottomTab} inert={tab !== ui.bottomTab || !open}>
                 {#if tab === 'history'}

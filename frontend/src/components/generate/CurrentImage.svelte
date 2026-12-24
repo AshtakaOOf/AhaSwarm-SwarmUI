@@ -105,7 +105,8 @@
                                 <p class="mt-1 text-ui leading-[19px]">{defaultMessage}</p>
                             </div>
                         {/if}
-                        {#if ui.mobile}<p>Swipe right for Parameters, left for Output, or up to open the bottom drawer.</p>{/if}
+                        {#if ui.mobile}<p>Swipe right for Parameters, left for Output, or up to open the bottom drawer.</p>
+                        {:else if ui.tablet}<p>Swipe right for Parameters or left for Output. Swipe up on the bottom bar to open it.</p>{/if}
                     </EmptyState>
                 {/if}
             {/if}

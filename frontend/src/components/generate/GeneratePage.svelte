@@ -10,7 +10,7 @@
     import { ui } from '../../lib/state/ui.svelte';
     import { gen } from '../../lib/state/gen.svelte';
     import { Splitter, reducedMotion } from '../ui';
-    import { swipe, type SwipeInfo } from '../../lib/util/swipe';
+    import { swipe, type SwipeDir, type SwipeInfo } from '../../lib/util/swipe';
     import { onMount, untrack } from 'svelte';
     import { onGenerateKeys } from '../../lib/util/keys';
 
@@ -19,7 +19,7 @@
     let mobileBrowserSize = $state<number>();
     let browserPreview = $state<number | null>(null);
     function expandBrowser() {
-        if (ui.mobile) {
+        if (snapDrawer) {
             if (browserCollapsed) {
                 mobileBrowserSize = stripPct;
                 browserPreview = stripPct;
@@ -27,7 +27,7 @@
             browserAnimating = true;
             browserCollapsed = false;
             ui.bottomOpen = true;
-            lerpSize(browserMax);
+            lerpSize(drawerOpenSize);
             return;
         }
         browserCollapsed = false;
@@ -42,7 +42,7 @@
         if (browserCollapsed) {
             return;
         }
-        if (ui.mobile && !reduce()) {
+        if (snapDrawer && !reduce()) {
             lerpSize(stripPct, collapseBrowser);
             return;
         }
@@ -65,6 +65,12 @@
     const browserMax = $derived(genH > 4 ? ((genH - 4) / genH) * 100 : 99);
     const atTop = $derived(!browserCollapsed && (mobileBrowserSize ?? 0) >= browserMax - 0.5);
     const hasImage = $derived(!!gen.current);
+
+    // phones and tablets snap the bottom drawer fully open or closed
+    const snapDrawer = $derived(ui.mobile || ui.tablet);
+    const DESKTOP_DRAWER_MAX = 85;
+    // tablet opens to desktop's max drawer height; phone opens almost full height
+    const drawerOpenSize = $derived(ui.mobile ? browserMax : DESKTOP_DRAWER_MAX);
     $effect(() => {
         const g = genEl, strip = stripEl;
         if (!g || !strip) {
@@ -105,6 +111,25 @@
     $effect(() => {
         if (ui.mobile && !ui.bottomOpen && !browserCollapsed) {
             untrack(animateCollapse);
+        }
+    });
+
+    // tablet: the drawer starts open like desktop, so only follow ui.bottomOpen when it changes (back button)
+    let seenBottomOpen = ui.bottomOpen;
+    $effect(() => {
+        const open = ui.bottomOpen;
+        if (open === seenBottomOpen) {
+            return;
+        }
+        seenBottomOpen = open;
+        if (ui.tablet && !open && !untrack(() => browserCollapsed)) {
+            untrack(animateCollapse);
+        }
+    });
+    // tablet drawers are either fully open (85%) or closed, even if desktop saved a smaller height
+    $effect(() => {
+        if (ui.tablet && !browserCollapsed && browserSize !== DESKTOP_DRAWER_MAX) {
+            browserSize = DESKTOP_DRAWER_MAX;
         }
     });
 
@@ -176,14 +201,14 @@
     }
 
     function currentSize() {
-        return browserPreview ?? mobileBrowserSize ?? stripPct;
+        return browserPreview ?? (ui.mobile ? mobileBrowserSize : browserSize) ?? (ui.mobile ? stripPct : drawerOpenSize);
     }
 
     function lerpSize(to: number, done?: () => void) {
         cancelAnimationFrame(sizeRaf);
         const from = currentSize();
         if (reduce()) {
-            mobileBrowserSize = to;
+            setDrawerSize(to);
             done?.();
             browserPreview = null;
             browserAnimating = false;
@@ -200,13 +225,22 @@
                 sizeRaf = requestAnimationFrame(tick);
             }
             else {
-                mobileBrowserSize = to;
+                setDrawerSize(to);
                 done?.();
                 browserPreview = null;
                 browserAnimating = false;
             }
         };
         sizeRaf = requestAnimationFrame(tick);
+    }
+
+    function setDrawerSize(to: number) {
+        if (ui.mobile) {
+            mobileBrowserSize = to;
+        }
+        else if (ui.tablet && to >= drawerOpenSize - 0.5) {
+            browserSize = drawerOpenSize;
+        }
     }
 
     function beginBottom() {
@@ -216,11 +250,11 @@
         closeOthers('bottom');
         if (browserCollapsed) {
             browserPreview = stripPct;
-            mobileBrowserSize = stripPct;
+            setDrawerSize(stripPct);
             browserCollapsed = false;
         }
         else if (browserPreview == null) {
-            browserPreview = mobileBrowserSize ?? stripPct;
+            browserPreview = (ui.mobile ? mobileBrowserSize : browserSize) ?? drawerOpenSize;
         }
         ui.bottomOpen = true;
         bottomFrom = currentSize();
@@ -247,17 +281,17 @@
             beginBottom();
         }
         const delta = (info.dy / (genH || 1)) * 100;
-        browserPreview = rubber(bottomFrom - delta, stripPct, browserMax);
+        browserPreview = rubber(bottomFrom - delta, stripPct, drawerOpenSize);
     }
 
     function onBottomEnd(info: SwipeInfo) {
         const h = genH || 1;
         const from = bottomDragging ? bottomFrom : currentSize();
         bottomDragging = false;
-        const travel = Math.max(1, ((browserMax - stripPct) / 100) * h);
+        const travel = Math.max(1, ((drawerOpenSize - stripPct) / 100) * h);
         const need = Math.min(SNAP_PX, travel * SNAP_FRAC);
         const movedPx = -info.dy;
-        const startedOpen = (from - stripPct) > (browserMax - stripPct) * 0.5;
+        const startedOpen = (from - stripPct) > (drawerOpenSize - stripPct) * 0.5;
         const vOpen = -info.vy;
         let open: boolean;
         if (Math.abs(vOpen) >= FLING) {
@@ -272,7 +306,7 @@
         if (open) {
             ui.bottomOpen = true;
             browserCollapsed = false;
-            lerpSize(browserMax);
+            lerpSize(drawerOpenSize);
         }
         else {
             lerpSize(stripPct, () => collapseBrowser());
@@ -421,6 +455,42 @@
         settleSheet('batch', Math.min(1, Math.max(0, 1 - info.dx / panelW())), -info.vx, true);
     }
 
+    let paramsCollapsed = $state(false);
+    let paramsAnim = $state(false);
+    let batchCollapsed = $state(false);
+    let batchAnim = $state(false);
+
+    // match the splitter toggle animation, which clears its own animating flag after 210ms
+    function pulse(set: (v: boolean) => void) {
+        set(true);
+        setTimeout(() => set(false), 220);
+    }
+
+    function onParamsSwipe(d: SwipeDir) {
+        if (d === 'left' && !paramsCollapsed) {
+            paramsCollapsed = true;
+            pulse((v) => (paramsAnim = v));
+        }
+    }
+
+    function onBatchSwipe(d: SwipeDir) {
+        if (d === 'right' && !batchCollapsed) {
+            batchCollapsed = true;
+            pulse((v) => (batchAnim = v));
+        }
+    }
+
+    function onImageSwipe(d: SwipeDir) {
+        if (d === 'right' && paramsCollapsed) {
+            paramsCollapsed = false;
+            pulse((v) => (paramsAnim = v));
+        }
+        else if (d === 'left' && batchCollapsed) {
+            batchCollapsed = false;
+            pulse((v) => (batchAnim = v));
+        }
+    }
+
     // classic currentimagehandler: arrows step the batch, ctrl+enter generates
     onMount(() => {
         const onKey = (e: KeyboardEvent) => onGenerateKeys(e, { generate: () => gen.generate(), fullscreen: !!ui.fullView });
@@ -430,7 +500,11 @@
 </script>
 
 {#snippet center()}
-    <div class="image"><CurrentImage /></div>
+    {#if ui.tablet}
+        <div class="image" use:swipe={{ only: 'x', enabled: ui.tablet, onswipe: onImageSwipe }}><CurrentImage /></div>
+    {:else}
+        <div class="image"><CurrentImage /></div>
+    {/if}
 {/snippet}
 
 {#snippet top()}
@@ -439,12 +513,24 @@
             {@render center()}
         </div>
     {:else}
-        <Splitter persistKey="ahaswarm.split.params" label="Resize parameters panel" defaultSize={448} min={240} max={816} unit="px" collapsible>
-            {#snippet first()}<ParamPanel />{/snippet}
+        <Splitter persistKey="ahaswarm.split.params" label="Resize parameters panel" defaultSize={448} min={240} max={816} unit="px" collapsible bind:collapsed={paramsCollapsed} bind:animating={paramsAnim}>
+            {#snippet first()}
+                {#if ui.tablet}
+                    <div class="side" use:swipe={{ only: 'x', enabled: ui.tablet, onswipe: onParamsSwipe }}><ParamPanel /></div>
+                {:else}
+                    <ParamPanel />
+                {/if}
+            {/snippet}
             {#snippet second()}
-                <Splitter persistKey="ahaswarm.split.batch" label="Resize batch panel" reverse defaultSize={336} min={120} max={900} unit="px" collapsible>
+                <Splitter persistKey="ahaswarm.split.batch" label="Resize batch panel" reverse defaultSize={336} min={120} max={900} unit="px" collapsible bind:collapsed={batchCollapsed} bind:animating={batchAnim}>
                     {#snippet first()}{@render center()}{/snippet}
-                    {#snippet second()}<BatchPanel />{/snippet}
+                    {#snippet second()}
+                        {#if ui.tablet}
+                            <div class="side" use:swipe={{ only: 'x', enabled: ui.tablet, onswipe: onBatchSwipe }}><BatchPanel /></div>
+                        {:else}
+                            <BatchPanel />
+                        {/if}
+                    {/snippet}
                 </Splitter>
             {/snippet}
         </Splitter>
@@ -459,9 +545,9 @@
             {#snippet second()}<BottomBar bind:stripEl open={!browserCollapsed} dragging={drawerBusy} openHeight={openPaneH} onopen={() => { closeOthers('bottom'); expandBrowser(); }} onclose={animateCollapse} ondrag={onBottomMove} ondragend={onBottomEnd} />{/snippet}
         </Splitter>
     {:else}
-        <Splitter direction="vertical" persistKey="ahaswarm.split.browser" label="Resize browser panel" dragFloor={36} reverse defaultSize={45} min={Math.max(10, stripPct + 5)} max={85} unit="%" collapsible collapseTo={stripPct} paneOverflow="hidden" bind:size={browserSize} bind:collapsed={browserCollapsed} avoid={AVOID}>
+        <Splitter direction="vertical" persistKey="ahaswarm.split.browser" label="Resize browser panel" dragFloor={36} reverse defaultSize={45} min={Math.max(10, stripPct + 5)} max={DESKTOP_DRAWER_MAX} unit="%" collapsible collapseTo={stripPct} expandTo={ui.tablet ? DESKTOP_DRAWER_MAX : undefined} paneOverflow="hidden" bind:size={browserSize} bind:collapsed={browserCollapsed} bind:preview={browserPreview} bind:animating={splitAnimating} oncollapse={(c) => { if (ui.tablet) ui.bottomOpen = !c; }} onYMove={ui.tablet ? onBottomMove : undefined} onYEnd={ui.tablet ? onBottomEnd : undefined} avoid={AVOID}>
             {#snippet first()}{@render top()}{/snippet}
-            {#snippet second()}<BottomBar bind:stripEl open={!browserCollapsed} onopen={expandBrowser} onclose={collapseBrowser} />{/snippet}
+            {#snippet second()}<BottomBar bind:stripEl open={!browserCollapsed} dragging={ui.tablet && drawerBusy} openHeight={ui.tablet ? Math.round((genH * DESKTOP_DRAWER_MAX) / 100) : 0} onopen={expandBrowser} onclose={ui.tablet ? animateCollapse : collapseBrowser} ondrag={ui.tablet ? onBottomMove : undefined} ondragend={ui.tablet ? onBottomEnd : undefined} />{/snippet}
         </Splitter>
     {/if}
 </div>
@@ -486,6 +572,7 @@
     .gen { height: 100%; min-height: 0; display: flex; flex-direction: column; }
     .gen > :global(.ui-splitter) { flex: 1; min-height: 0; }
     .image { height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    .side { height: 100%; min-height: 0; }
     .mid { height: 100%; min-height: 0; display: flex; flex-direction: column; touch-action: pan-x pan-y; }
     .mid .image { flex: 1; min-height: 0; }
     .gen > :global(.mob-browser) { --size-split-hit: 44px; }

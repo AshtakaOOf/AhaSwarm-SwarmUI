@@ -5,7 +5,7 @@
     import { paramState } from '../../lib/state/params.svelte';
     import { toolState } from '../../lib/state/tools.svelte';
     import { hasPermission } from '../../lib/api/swarm';
-    import { MOBILE_MQ } from '../../lib/state/ui.svelte';
+    import { ui } from '../../lib/state/ui.svelte';
     import { cancelSwipes } from '../../lib/util/swipe';
     import { Button, ButtonGroup, Menu, type MenuItem } from '../ui';
     import { longPress } from '$ahakit';
@@ -42,7 +42,7 @@
         ];
     });
 
-    // a hold on touch desktops must still click, so only listen on mobile
+    // a hold with a mouse must still click, so only listen on phones and tablets
     let wrap = $state<HTMLElement>();
     $effect(() => {
         const node = wrap?.querySelector<HTMLElement>('.gen-btn');
@@ -52,19 +52,17 @@
     });
 
     function holdMenu(node: HTMLElement) {
-        const mq = matchMedia(MOBILE_MQ);
         let lp: ReturnType<typeof longPress> | undefined;
         const sync = () => {
             lp?.destroy();
-            lp = mq.matches ? longPress(node, {
+            lp = ui.mobile || ui.tablet ? longPress(node, {
                 onlong: () => { cancelSwipes(); genMenuOpen = true; },
                 onholdmove: hoverItem,
                 onholdend: releaseItem,
             }) : undefined;
         };
         sync();
-        mq.addEventListener('change', sync);
-        return { destroy() { mq.removeEventListener('change', sync); lp?.destroy(); } };
+        return { destroy() { lp?.destroy(); } };
     }
 
     // the menu is portalled, so scope hits to its own items by label

@@ -91,6 +91,7 @@ function applyRemote(dest: Record<string, any>, incoming: Record<string, any>, l
 
 export const MOBILE_MQ = '(max-width: 768px)';
 export const PORTRAIT_MQ = '(max-width: 768px) and (orientation: portrait)';
+export const COARSE_MQ = '(pointer: coarse)';
 
 export type Page = 'generate' | 'simple' | 'utilities' | 'history' | 'models' | 'presets' | 'server' | 'settings';
 // Classic-style bottom bar tabs on the Generate page
@@ -215,6 +216,8 @@ class UiState {
     bottomOpen = $state(false);
     mobile = $state(typeof matchMedia === 'function' && matchMedia(MOBILE_MQ).matches);
     portrait = $state(typeof matchMedia === 'function' && matchMedia(PORTRAIT_MQ).matches);
+    // touch device wider than a phone: desktop layout with touch gestures
+    tablet = $state(typeof matchMedia === 'function' && !matchMedia(MOBILE_MQ).matches && matchMedia(COARSE_MQ).matches);
     historyPath = $state<string | null>(null);
     historyFilter = $state<string | null>(null);
     confirmReq = $state<{ title: string; message: string; confirmLabel: string; danger: boolean; size: 'sm' | 'md'; optionLabel?: string; resolve: (ok: boolean, option?: boolean) => void } | null>(null);
@@ -480,6 +483,12 @@ if (typeof matchMedia === 'function') {
             ui.batchOpen = false;
         }
     });
+    const cq = matchMedia(COARSE_MQ);
+    const syncTablet = () => {
+        ui.tablet = !mq.matches && cq.matches;
+    };
+    mq.addEventListener('change', syncTablet);
+    cq.addEventListener('change', syncTablet);
     const pq = matchMedia(PORTRAIT_MQ);
     pq.addEventListener('change', () => {
         ui.portrait = pq.matches;
