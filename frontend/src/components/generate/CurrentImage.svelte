@@ -155,6 +155,7 @@
     @media (max-width: 768px) {
         .body.side { flex: 1 0 auto; flex-direction: column; height: auto; min-height: 100%; overflow: visible; }
         .body.side .stage { flex: none; min-height: 0; overflow: visible; }
+        .body.side .stage.idle { flex: 1 1 auto; }
         .body.side .imgbtn { height: auto; }
         .stage img, .stage :global(.ui-video), .body.side .stage img, .body.side .stage :global(.ui-video) { height: auto; max-height: none; }
         .body.side .extras { flex: none; max-height: none; padding: 0 var(--space-2) var(--space-1); overflow: visible; width: 100%; }
