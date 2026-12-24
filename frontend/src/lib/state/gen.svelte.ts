@@ -3,6 +3,7 @@ import type { CurrentStatus, GenWSMessage } from '../api/types';
 import { resolveUrl, type WSHandle } from '../api/client';
 import { paramState } from './params.svelte';
 import { checkSwarmUpdates } from '../swarmUpdate';
+import { checkAppVersion } from '../pwa.svelte';
 import { ui } from './ui.svelte';
 import { presetState } from './presets.svelte';
 import { userSettings } from './usersettings.svelte';
@@ -231,6 +232,7 @@ class GenState {
                 const key = `${b?.status ?? ''}|${b?.any_loading ?? ''}|${(st.supported_features ?? []).join(',')}`;
                 if (this.statusError || (backendKey && key !== backendKey)) {
                     void checkSwarmUpdates(true);
+                    void checkAppVersion(undefined, true);
                 }
                 backendKey = key;
                 this.statusError = null;

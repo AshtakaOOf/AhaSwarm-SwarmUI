@@ -107,6 +107,9 @@
         window.addEventListener('popstate', onHash);
         window.addEventListener('focus', onVis);
         document.addEventListener('visibilitychange', onVis);
+        window.addEventListener('pageshow', onVis);
+        window.addEventListener('online', onVis);
+        const poll = setInterval(onVis, 180_000);
         const stopNav = installNavGuard();
         void checkAppVersion();
         return () => {
@@ -114,6 +117,9 @@
             window.removeEventListener('popstate', onHash);
             window.removeEventListener('focus', onVis);
             document.removeEventListener('visibilitychange', onVis);
+            window.removeEventListener('pageshow', onVis);
+            window.removeEventListener('online', onVis);
+            clearInterval(poll);
             stopNav();
             stopSync?.();
         };

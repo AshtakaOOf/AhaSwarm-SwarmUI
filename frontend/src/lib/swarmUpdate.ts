@@ -2,6 +2,7 @@ import { toast, dismiss } from './ahakit/toasts.svelte';
 import { api } from './api/swarm';
 import { onSession, swarmRoot } from './api/client';
 import type { SessionInfo } from './api/types';
+import { suppressAppVersionToast, updateAndReload } from './pwa.svelte';
 
 let reloadShown = false;
 let paramToast: number | null = null;
@@ -16,10 +17,15 @@ const commit = (v: string) => v.replace(/\.DEV\d*$/, '');
 function suggestReload(): void {
     if (reloadShown) return;
     reloadShown = true;
+    suppressAppVersionToast();
+    if (paramToast != null) {
+        dismiss(paramToast);
+        paramToast = null;
+    }
     toast('SwarmUI has updated since you opened the page.', {
         kind: 'warning',
         timeout: 0,
-        action: { label: 'Reload', onclick: () => location.reload() },
+        action: { label: 'Reload', onclick: () => { void updateAndReload(); } },
     });
 }
 

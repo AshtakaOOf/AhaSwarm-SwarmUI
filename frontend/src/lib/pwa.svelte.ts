@@ -1,4 +1,4 @@
-import { toast } from './ahakit/toasts.svelte';
+import { toast, dismiss } from './ahakit/toasts.svelte';
 
 type InstallPrompt = Event & { prompt(): Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -44,6 +44,16 @@ export async function install() {
 
 const LOADED = `${__AHA_VERSION__}-${__AHA_COMMIT__}`;
 let promptedFor: string | null = null;
+let versionToast: number | null = null;
+let versionSuppressed = false;
+
+export function suppressAppVersionToast(): void {
+    versionSuppressed = true;
+    if (versionToast != null) {
+        dismiss(versionToast);
+        versionToast = null;
+    }
+}
 
 function metaContent(html: string, name: string): string | null {
     const tag = html.match(new RegExp(`<meta\\s[^>]*name=["']${name}["'][^>]*>`, 'i'))?.[0];
@@ -53,12 +63,15 @@ function metaContent(html: string, name: string): string | null {
 async function servedVersion(): Promise<string | null> {
     const url = new URL('index.html', document.baseURI);
     url.searchParams.set('t', String(Date.now()));
-    const res = await fetch(url, { cache: 'no-store' });
+    const res = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
     if (!res.ok) return null;
     return metaContent(await res.text(), 'aha-version');
 }
 
+let reloading = false;
+
 export async function updateAndReload(): Promise<void> {
+    reloading = true;
     try {
         const reg = await navigator.serviceWorker?.getRegistration();
         if (reg) {
@@ -81,20 +94,37 @@ export async function updateAndReload(): Promise<void> {
     location.reload();
 }
 
-export async function checkAppVersion(forceServed?: string): Promise<void> {
-    try {
-        const served = forceServed ?? await servedVersion();
-        if (!served || served === LOADED || promptedFor === served) return;
-        promptedFor = served;
-        toast('A new version of AhaSwarm is available.', {
-            kind: 'warning',
-            timeout: 0,
-            action: { label: 'Reload', onclick: () => { void updateAndReload(); } },
-        });
-    }
-    catch {
-        // da failed check stays quiet (dom)
-    }
+let checking: Promise<void> | null = null;
+let lastCheck = 0;
+
+export function checkAppVersion(forceServed?: string, force = false): Promise<void> {
+    if (versionSuppressed) return Promise.resolve();
+    if (checking) return checking;
+    if (!force && Date.now() - lastCheck < 10_000) return Promise.resolve();
+    checking = (async () => {
+        try {
+            const served = forceServed ?? await servedVersion();
+            // pwa wake can fetch before the network is up, so failed checks don't start the throttle
+            if (served) lastCheck = Date.now();
+            if (versionSuppressed || !served || served === LOADED || promptedFor === served) return;
+            promptedFor = served;
+            versionToast = toast('A new version of AhaSwarm is available.', {
+                kind: 'warning',
+                timeout: 0,
+                action: { label: 'Reload', onclick: () => { void updateAndReload(); } },
+            });
+        }
+        catch {
+            // da failed check stays quiet (dom)
+        }
+    })().finally(() => { checking = null; });
+    return checking;
+}
+
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!reloading) void checkAppVersion(undefined, true);
+    });
 }
 
 if (import.meta.env.DEV) {
