@@ -24,7 +24,7 @@
     const showPreview = $derived(!!picked || (!!gen.livePreview && gen.running.length > 0 && (batchSettings.values.autoSwapPreviews || !gen.current)));
     // a picked preview that has no frame yet shows the model placeholder, like a classic placeholder block
     const previewSrc = $derived(picked ? (picked.src ?? resolveUrl('imgs/model_placeholder.jpg')) : gen.livePreview);
-    const actionsAbove = $derived(ui.mobile || ui.settings.imageActions === 'above-metadata');
+    const actionsAbove = $derived(ui.settings.imageActions === 'above-metadata');
     // classic renders the server's welcome override (or version/experimental notice) into #welcome_message
     let welcome = $state('');
     // classic inserts #extra_welcome_message (ExtraWelcomeInfo plus the admin-set-password warning) into its automatic welcome
@@ -39,7 +39,7 @@
     const side = $derived(ar <= 1.2);
     const ov = $derived.by(() => {
         const P = 4, w = Math.max(0, sw - 2 * P), h = Math.max(0, sh - 2 * P);
-        if (!w || !h || ui.settings.imageFit === 'cover' || kind !== 'image') return `left:${P + 4}px;top:${P + 4}px`;
+        if (!w || !h || ui.mobile || ui.tablet || ui.settings.imageFit === 'cover' || kind !== 'image') return `left:${P + 4}px;top:${P + 4}px;max-width:calc(100% - ${2 * (P + 4)}px)`;
         const dw = Math.min(w, h * ar), dh = Math.min(h, w / ar);
         return `left:${Math.round(P + (w - dw) / 2 + 6)}px;top:${Math.round(P + (h - dh) / 2 + 6)}px;max-width:${Math.round(dw - 12)}px`;
     });
