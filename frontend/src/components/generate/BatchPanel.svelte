@@ -131,6 +131,7 @@
     function openMenu(o: OutputImage, x: number, y: number) {
         menuItems = compactMenuItems([
             { label: selected.has(o.src) ? 'Deselect' : 'Select', onselect: () => clickOut(o, { ctrlKey: true } as MouseEvent) },
+            { label: 'Magnify', title: 'Opens this image full screen without selecting it', onselect: () => (ui.fullView = { src: o.src, metadata: o.metadata }) },
             { separator: true },
             ...imageMenuItems(o),
             ...(imageActionOn('clearFromBatch') ? [clearItem('batch', [o.src])] : []),

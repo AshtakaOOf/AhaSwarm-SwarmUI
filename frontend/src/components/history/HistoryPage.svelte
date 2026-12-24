@@ -283,7 +283,12 @@
             focusIdx = i;
             return;
         }
-        select(f);
+        if (!multi && gen.current?.src === fullSrc(f)) {
+            ui.fullView = { src: fullSrc(f), metadata: f.metadata }; // classic clickImageInBatch: a second click opens it
+        }
+        else {
+            select(f);
+        }
         focusIdx = i;
     }
     function setMulti(on: boolean) {
@@ -361,8 +366,9 @@
     function histMenuItems(f: HistoryFile): MenuItem[] {
         const src = fullSrc(f);
         return [
-            { label: 'Set as Current Image', onselect: () => select(f) },
+            { label: 'Set as Current Image', icon: LImage, onselect: () => select(f) },
             { label: selected.has(f.src) ? 'Deselect' : 'Select', onselect: () => clickFile(f, ctxIndex, { ctrlKey: true } as MouseEvent) },
+            { label: 'Magnify', title: 'Opens this image full screen without selecting it', onselect: () => (ui.fullView = { src, metadata: f.metadata }) },
             { separator: true },
             ...imageMenuItems({ src, metadata: f.metadata }, isStarredFile(f)).map(it => {
                 if (it.separator || !it.onselect) {

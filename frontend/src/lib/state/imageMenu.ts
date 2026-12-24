@@ -2,7 +2,7 @@ import LCopy from '@lucide/svelte/icons/copy';
 import LDownload from '@lucide/svelte/icons/download';
 import LExternalLink from '@lucide/svelte/icons/external-link';
 import LFolder from '@lucide/svelte/icons/folder';
-import LImage from '@lucide/svelte/icons/image';
+import LImageUp from '@lucide/svelte/icons/image-up';
 import LImages from '@lucide/svelte/icons/images';
 import LStar from '@lucide/svelte/icons/star';
 import LTrash2 from '@lucide/svelte/icons/trash-2';
@@ -138,7 +138,7 @@ export function imageMenuItems(c: ImageRef, starred = !!parseMetadata(c.metadata
     const kind = mediaType(c.src);
     const main: MenuItem[] = [];
     if ((kind === 'image' || kind === 'video') && imageActionOn('useAsInit')) {
-        main.push({ label: 'Use As Init', icon: LImage, onselect: () => useAsInit(c.src) });
+        main.push({ label: 'Use As Init', icon: LImageUp, onselect: () => useAsInit(c.src) });
     }
     if (!c.src.startsWith('data:') && hasPermission('user_star_images') && imageActionOn('star')) {
         main.push({ label: starred ? 'Unstar' : 'Star', icon: LStar, fill: starred ? 'currentColor' : undefined, onselect: () => toggleStar(c.src) });
@@ -151,7 +151,7 @@ export function imageCurrentMoreItems(c: ImageRef, ondone?: () => void): MenuIte
     const kind = mediaType(c.src);
     const items: MenuItem[] = [];
     if ((kind === 'image' || kind === 'video') && imageActionOn('useAsInit')) {
-        items.push({ label: 'Use As Init', icon: LImage, onselect: () => { useAsInit(c.src); ondone?.(); } });
+        items.push({ label: 'Use As Init', icon: LImageUp, onselect: () => { useAsInit(c.src); ondone?.(); } });
     }
     items.push(...imageMoreItems(c, ondone));
     if (imageActionOn('clearCurrent')) items.push(clearItem('current', [], ondone));
