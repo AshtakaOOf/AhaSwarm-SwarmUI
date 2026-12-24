@@ -93,7 +93,7 @@
     });
 
     $effect(() => {
-        if (narrow && editor.xform) {
+        if ((narrow || ui.tablet) && editor.xform) {
             optsOpen = true;
         }
     });
@@ -303,8 +303,8 @@
 <!-- the modal focuses [autofocus] first: the editor itself, not its first toolbar button -->
 <!-- svelte-ignore a11y_autofocus -->
 <section class="ed" class:narrow aria-label="Image editor" bind:this={rootEl} tabindex="-1" autofocus>
-    <header class="bar" class:narrow>
-        <Toolbar label="Editor" wrap={!narrow}>
+    <header class="bar" class:narrow class:tablet={ui.tablet && !narrow}>
+        <Toolbar label="Editor" wrap={!narrow && !ui.tablet}>
             <IconButton icon={LUndo2} label="Undo (Ctrl+Z)" disabled={!editor.canUndo} onclick={() => editor.undo()} />
             <IconButton icon={LRedo2} label="Redo (Ctrl+Shift+Z)" disabled={!editor.canRedo} onclick={() => editor.redo()} />
             {#if narrow}
@@ -332,7 +332,15 @@
             <IconButton icon={LScan} label="Fit view (Ctrl+0)" onclick={() => editor.fit()} />
             <IconButton icon={LX} label="Close (your edit stays active)" onclick={() => editorState.hide()} />
         {:else}
-            <div class="opts"><EditorToolOptions {editor} /></div>
+            {#if ui.tablet}
+                <Popover bind:open={optsOpen} title="Tool options" label="Tool options">
+                    {#snippet trigger(p)}<Button {...p} icon={LSlidersHorizontal} aria-pressed={optsOpen}>Options</Button>{/snippet}
+                    <div class="pop-opts"><EditorToolOptions {editor} /></div>
+                </Popover>
+                <span class="grow"></span>
+            {:else}
+                <div class="opts"><EditorToolOptions {editor} /></div>
+            {/if}
             <Toolbar label="Zoom">
                 <IconButton icon={LZoomOut} label="Zoom out (-)" onclick={() => editor.zoomBy(0.8)} />
                 <button type="button" class="zoom" title="Zoom level: click to fit the view (Ctrl+0)" onclick={() => editor.fit()}>{Math.round(editor.zoom * 100)}%</button>
@@ -380,6 +388,7 @@
         --editor-check-a: #cfcfcf; --editor-check-b: #f2f2f2; }
     .bar { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2); background: var(--color-raised); flex-wrap: wrap; }
     .bar.narrow { flex-wrap: nowrap; gap: var(--space-1); padding: var(--space-1); }
+    .bar.tablet { flex-wrap: nowrap; gap: var(--space-2); }
     .opts { flex: 1; min-width: 0; }
     .grow { flex: 1; }
     .zoom { all: unset; min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; font-size: var(--text-small); color: var(--color-ink-2); cursor: pointer; border-radius: var(--radius-sm); padding: 2px 4px; }
