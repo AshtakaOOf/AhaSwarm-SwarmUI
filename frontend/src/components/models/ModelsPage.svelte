@@ -5,7 +5,6 @@
 </script>
 
 <script lang="ts">
-    import LX from '@lucide/svelte/icons/x';
     import LCopy from '@lucide/svelte/icons/copy';
     import LFolder from '@lucide/svelte/icons/folder';
     import LInfo from '@lucide/svelte/icons/info';
@@ -22,9 +21,9 @@
     import { ui } from '../../lib/state/ui.svelte';
     import { presetState } from '../../lib/state/presets.svelte';
     import { untrack } from 'svelte';
-    import { Badge, Button, Dropdown, EmptyState, IconButton, Menu, NumberInput, Splitter, Tabs, Tree, VirtualGrid, TextInput, Toggle, CopyChip, type MenuItem, type TreeItem } from '../ui';
-    import { swipe } from '../../lib/util/swipe';
+    import { Badge, Button, Dropdown, EmptyState, IconButton, Menu, NumberInput, Tabs, VirtualGrid, TextInput, Toggle, CopyChip, type MenuItem, type TreeItem } from '../ui';
     import BrowserCard from '../browser/BrowserCard.svelte';
+    import BrowserFolders from '../browser/BrowserFolders.svelte';
     import BrowserSkeleton from '../browser/BrowserSkeleton.svelte';
     import ModelInfoDialog from './ModelInfoDialog.svelte';
     import WildcardEditModal from './WildcardEditModal.svelte';
@@ -233,21 +232,8 @@
     }
 </script>
 
-{#snippet folderTree()}
-    <nav class="tree" aria-label="{rootLabel} folders">
-        <div class="tree-ctl"><Toggle label="Reverse" bind:checked={treeReverse} /></div>
-        <div class="tree-body">
-            <Tree label="{rootLabel} folders" items={treeItems} bind:expanded={openKeys} selected={folder} onselect={(it: TreeItem) => { folder = `${it.id}`; treeOpen = false; }} />
-        </div>
-    </nav>
-{/snippet}
-
-<div class="page" use:swipe={{ enabled: ui.mobile && !treeOpen, only: 'x', onswipe: (d) => { if (d === 'right') treeOpen = true; } }}>
-<Splitter persistKey="ahaswarm.split.modeltree" label="Resize folder tree" defaultSize={200} min={140} max={480} unit="px" collapsible>
-    {#snippet first()}
-    {#if !ui.mobile}{@render folderTree()}{/if}
-    {/snippet}
-    {#snippet second()}
+<BrowserFolders persistKey="ahaswarm.split.modeltree" label="{rootLabel} folders" items={treeItems} selected={folder} bind:expanded={openKeys} bind:reverse={treeReverse} bind:open={treeOpen}
+    onselect={(it: TreeItem) => { folder = `${it.id}`; treeOpen = false; }}>
     <div class="main">
     <div class="top">
         {#if !fixedSubtype}<Tabs tabs={SUBTYPES} bind:value={pickedSubtype} label="Model type" />{/if}
@@ -329,30 +315,10 @@
         {/if}
     </div>
     </div>
-    {/snippet}
-</Splitter>
-{#if ui.mobile && treeOpen}
-    <div class="tree-pop" use:swipe={{ enabled: true, only: 'x', onswipe: (d) => { if (d === 'left' || d === 'right') treeOpen = false; } }}>
-        <div class="tree-bar"><span>Folders</span><IconButton icon={LX} label="Close folders" onclick={() => (treeOpen = false)} /></div>
-        {@render folderTree()}
-    </div>
-{/if}
-</div>
+</BrowserFolders>
 
 <style>
-    .page { position: relative; isolation: isolate; display: flex; height: 100%; min-height: 0; }
-    .tree-pop { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: var(--color-panel); animation: tree-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-    @keyframes tree-in { from { transform: translateX(-100%); } }
-    .tree-bar { flex: none; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2); }
-    .tree-bar span { flex: 1; font-weight: 600; }
-    .tree-pop .tree { flex: 1; min-height: 0; height: auto; }
-    .tree { height: 100%; min-height: 0; display: flex; flex-direction: column; }
-    .tree-ctl { flex: none; display: flex; align-items: center; padding: var(--space-1) var(--space-2); }
-    .tree-body { flex: 1; min-height: 0; overflow: auto; padding: var(--space-1); }
     .main { height: 100%; min-width: 0; display: flex; flex-direction: column; }
-    :global(:where(:root[data-mobile])) .page :global(.ui-splitter > .pane:first-child), :global(:where(:root[data-mobile])) .page :global(.ui-splitter > .ui-split-wrap) { display: none; }
-    :global(:where(:root[data-mobile])) .page, :global(:where(:root[data-mobile])) .main, :global(:where(:root[data-mobile])) .list, :global(:where(:root[data-mobile])) .tree, :global(:where(:root[data-mobile])) .tree-body { min-width: 0; overflow-x: hidden; overscroll-behavior-x: none; }
-    :global(:where(:root[data-mobile])) .list { touch-action: pan-y; }
     .lbl { font-size: var(--text-small); color: var(--color-ink-3); }
     .num { width: 72px; }
     .top { flex: 0 1 auto; min-height: 0; overflow: auto; padding: var(--space-2) var(--space-2) 0; display: flex; flex-direction: column; gap: var(--space-2); }
