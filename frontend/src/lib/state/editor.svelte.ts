@@ -215,7 +215,7 @@ export const editorState = new EditorState();
 // a segment section runs until the next section tag
 const SECTION_TAG = /<(segment|object|region|extend|base|refiner|video|videoswap|pixeldecoder)\b[^>]*>/gi;
 
-export function stripSegments(text: string): string {
+function stripSegments(text: string): string {
     let out = '';
     let last = 0;
     let inSegment = false;

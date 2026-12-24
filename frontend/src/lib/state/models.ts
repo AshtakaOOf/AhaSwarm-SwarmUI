@@ -6,7 +6,7 @@ import { presetState } from './presets.svelte';
 import { promptHasWildcard, toggleWildcardInPrompt } from '../util/wildcard';
 import { resolveUrl } from '../api/client';
 
-export const SWARM_MODEL_PLACEHOLDER = 'imgs/model_placeholder.jpg';
+const SWARM_MODEL_PLACEHOLDER = 'imgs/model_placeholder.jpg';
 
 export function hasModelPreview(path: string | null | undefined): path is string {
     return !!path && path.replace(/^\//, '') !== SWARM_MODEL_PLACEHOLDER;
@@ -17,7 +17,7 @@ export function modelPreviewSrc(path: string | null | undefined): string {
     return ui.settings.modelPlaceholder === 'swarm' ? resolveUrl(SWARM_MODEL_PLACEHOLDER) : '';
 }
 
-export function modelToCurrent(m: ModelInfo): import('./params.svelte').CurrentModel {
+function modelToCurrent(m: ModelInfo): import('./params.svelte').CurrentModel {
     const any = m as any;
     return {
         name: cleanModelName(m.name),

@@ -5,7 +5,7 @@ export const stripHtml = stripTags;
 
 const cut = (s: string, n: number) => (s.length > n ? `${s.slice(0, n).trimEnd()}…` : s);
 
-export function formatModelDate(v: unknown): string {
+function formatModelDate(v: unknown): string {
     if (v == null || v === '') return '';
     const n = Number(v);
     const d = n > 0 ? new Date(n) : new Date(`${v}`);

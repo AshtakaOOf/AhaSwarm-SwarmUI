@@ -16,7 +16,7 @@ const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:n
 export const focusables = (root: HTMLElement) =>
   Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((e) => e.offsetParent !== null || e === document.activeElement);
 
-export const decimals = (step: number) => (String(step).split('.')[1] || '').length;
+const decimals = (step: number) => (String(step).split('.')[1] || '').length;
 
 export function fitNumber(v: number, step = 0, min = -Infinity, max = Infinity) {
   return clamp(step ? snap(v, step, isFinite(min) ? min : 0) : v, min, max);

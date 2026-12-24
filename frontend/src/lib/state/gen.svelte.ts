@@ -31,7 +31,7 @@ function imageSetKey(jobId: number, batchIndex: number, src: string, metadata: s
     }
     return `${jobId}|${p.seed}|${p.variationseed ?? ''}`;
 }
-export function imageSets(outputs: OutputImage[]): OutputImage[][] {
+function imageSets(outputs: OutputImage[]): OutputImage[][] {
     const sets = new Map<string, OutputImage[]>();
     for (const o of outputs) {
         const k = o.set ?? `${o.jobId}|${o.src}`;

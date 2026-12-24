@@ -220,7 +220,7 @@ export function cancelAction(this: Editor): void {
     this.render();
 }
 
-export function pick(this: Editor, d: Pt): void {
+function pick(this: Editor, d: Pt): void {
     const c = makeCanvas(1, 1), ctx = ctxOf(c, true);
     for (const l of this.layers) {
         if (!l.isMask) {
@@ -233,7 +233,7 @@ export function pick(this: Editor, d: Pt): void {
     }
 }
 
-export function layerClip(this: Editor, layer: Layer): Uint8ClampedArray | null {
+function layerClip(this: Editor, layer: Layer): Uint8ClampedArray | null {
     if (!this.selection) {
         return null;
     }
@@ -242,7 +242,7 @@ export function layerClip(this: Editor, layer: Layer): Uint8ClampedArray | null 
     return ctx.getImageData(0, 0, layer.width, layer.height).data;
 }
 
-export function bucket(this: Editor, layer: Layer, d: Pt): void {
+function bucket(this: Editor, layer: Layer, d: Pt): void {
     const rgb = hexToRgb(layer.isMask ? '#ffffff' : this.color)!;
     let source: ImageData;
     if (this.fill.allLayers && !layer.isMask) {
@@ -266,7 +266,7 @@ export function bucket(this: Editor, layer: Layer, d: Pt): void {
     this.touch();
 }
 
-export function lassoFill(this: Editor, layer: Layer, shape: SelectionShape): void {
+function lassoFill(this: Editor, layer: Layer, shape: SelectionShape): void {
     if (shape.kind !== 'poly' || shape.points.length < 3) {
         return;
     }

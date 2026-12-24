@@ -1,5 +1,5 @@
 
-export type ParamType =
+type ParamType =
     | 'text' | 'integer' | 'decimal' | 'boolean' | 'dropdown' | 'list' | 'model'
     | 'image' | 'image_list' | 'audio' | 'audio_list' | 'video' | 'video_list' | string;
 
@@ -65,14 +65,14 @@ export interface SessionInfo {
     permissions: string[];
 }
 
-export interface GenStatus {
+interface GenStatus {
     waiting_gens: number;
     loading_models: number;
     waiting_backends: number;
     live_gens: number;
 }
 
-export interface BackendStatus {
+interface BackendStatus {
     status: string;
     class: string;
     message: string;

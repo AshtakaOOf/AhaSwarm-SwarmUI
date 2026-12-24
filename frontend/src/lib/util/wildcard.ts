@@ -1,7 +1,7 @@
 import { api } from '../api/swarm';
 import { paramState } from '../state/params.svelte';
 
-export interface TextEdit {
+interface TextEdit {
     text: string;
     selStart: number;
     selEnd: number;
@@ -10,7 +10,7 @@ export interface TextEdit {
 const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // classic matchWildcard
-export function wildcardTagPattern(name: string): RegExp {
+function wildcardTagPattern(name: string): RegExp {
     return new RegExp(`<((?:wildcard|wc)(?:\\[\\d+(?:-\\d+)?\\])?):${escapeRegExp(name)}>`, 'g');
 }
 
@@ -18,7 +18,7 @@ export function promptHasWildcard(prompt: string, name: string): boolean {
     return wildcardTagPattern(name).test(prompt);
 }
 
-export function toggleWildcard(text: string, name: string, cursor: number): TextEdit {
+function toggleWildcard(text: string, name: string, cursor: number): TextEdit {
     if (promptHasWildcard(text, name)) {
         const next = text.replace(wildcardTagPattern(name), ' ').replace(/[ \t]{2,}/g, ' ').replace(/^[ \t]+|[ \t]+$/gm, '');
         const at = Math.max(0, Math.min(cursor, next.length));

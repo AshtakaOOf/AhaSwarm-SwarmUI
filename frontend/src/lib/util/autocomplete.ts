@@ -151,7 +151,7 @@ export function parseCompletions(raw: string[] | null | undefined): CompletionEn
     });
 }
 
-export function findLastWordIndex(text: string): number {
+function findLastWordIndex(text: string): number {
     let index = -1;
     for (const cut of [' ', ',', '.', '\n']) {
         index = Math.max(index, text.lastIndexOf(cut));

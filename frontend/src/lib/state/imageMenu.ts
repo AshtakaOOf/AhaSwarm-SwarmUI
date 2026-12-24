@@ -81,14 +81,14 @@ export function compactMenuItems(items: MenuItem[]): MenuItem[] {
     return out;
 }
 
-export function downloadImage(src: string): void {
+function downloadImage(src: string): void {
     const a = document.createElement('a');
     a.href = resolveUrl(src);
     a.download = fileName(src) || 'image';
     a.click();
 }
 
-export function imageMoreItems(c: ImageRef, ondone?: () => void): MenuItem[] {
+function imageMoreItems(c: ImageRef, ondone?: () => void): MenuItem[] {
     const kind = mediaType(c.src);
     const isData = c.src.startsWith('data:');
     const go = (fn: () => void) => () => { fn(); ondone?.(); };

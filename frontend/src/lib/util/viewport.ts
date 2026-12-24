@@ -40,7 +40,7 @@ export function centerPoint(el: Element, e: { clientX: number; clientY: number }
     return { x: e.clientX - r.left - r.width / 2, y: e.clientY - r.top - r.height / 2 };
 }
 
-export function toDoc(v: Viewport, p: Pt): Pt {
+function toDoc(v: Viewport, p: Pt): Pt {
     return { x: (p.x - v.panX) / v.zoom, y: (p.y - v.panY) / v.zoom };
 }
 

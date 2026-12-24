@@ -90,8 +90,8 @@ function applyRemote(dest: Record<string, any>, incoming: Record<string, any>, l
 }
 
 export const MOBILE_MQ = '(max-width: 768px)';
-export const PORTRAIT_MQ = '(max-width: 768px) and (orientation: portrait)';
-export const COARSE_MQ = '(pointer: coarse)';
+const PORTRAIT_MQ = '(max-width: 768px) and (orientation: portrait)';
+const COARSE_MQ = '(pointer: coarse)';
 
 export type Page = 'generate' | 'simple' | 'utilities' | 'history' | 'models' | 'presets' | 'server' | 'settings';
 // Classic-style bottom bar tabs on the Generate page
@@ -108,7 +108,7 @@ export interface OutputOptions {
     switchToCurrent: boolean;
 }
 
-export interface LocalSettings {
+interface LocalSettings {
     showAdvanced: boolean;
     imageFit: 'contain' | 'cover';
     browserFit: 'contain' | 'cover';

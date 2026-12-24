@@ -7,7 +7,7 @@ import type { Transform, XHandle } from './transform';
 
 import type { Pt } from '../util/viewport';
 export type { Pt } from '../util/viewport';
-export { MIN_ZOOM, MAX_ZOOM } from '../util/viewport';
+;
 
 export type ToolId = 'brush' | 'airbrush' | 'eraser' | 'eyedropper' | 'fill' | 'lassofill' | 'rect' | 'ellipse' | 'lasso' | 'move' | 'liquify' | 'text' | 'hand';
 

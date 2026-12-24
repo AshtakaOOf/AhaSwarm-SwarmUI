@@ -5,7 +5,7 @@ import { load, save } from '../util/storage';
 import { userSettings } from './usersettings.svelte';
 import { noteParamIds } from '../swarmUpdate';
 
-export const PARAMETER_REMAPS: Record<string, string> = {
+const PARAMETER_REMAPS: Record<string, string> = {
     saveintermediateimages: 'outputintermediateimages',
     textvideofps: 'videofps',
     textvideoboomerang: 'videoboomerang',
@@ -13,7 +13,7 @@ export const PARAMETER_REMAPS: Record<string, string> = {
 };
 
 // classic cleanParamName
-export const cleanParamName = (name: string) => name.toLowerCase().replace(/[^a-z]/g, '');
+const cleanParamName = (name: string) => name.toLowerCase().replace(/[^a-z]/g, '');
 
 const roundTo = (v: number, step: number) => Math.round(v / step) * step;
 
@@ -36,7 +36,7 @@ class AspectRatio {
 }
 const sd768 = (w: number, h: number, out: [number, number]) => (w === 768 && h === 512 ? out : null);
 const wan = (w: number, h: number, small: [number, number], big: [number, number]) => (w === 640 && h === 640 ? small : w === 960 && h === 960 ? big : null);
-export const ASPECT_RATIOS = [
+const ASPECT_RATIOS = [
     new AspectRatio('1:1', 512, 512),
     new AspectRatio('4:3', 576, 448),
     new AspectRatio('3:2', 608, 416, (w, h) => sd768(w, h, [768, 512])),
@@ -51,7 +51,7 @@ export const ASPECT_RATIOS = [
 ];
 
 // classic describeAspectRatio-ish label for Custom sizes
-export function describeAspectRatio(w: number, h: number): string {
+function describeAspectRatio(w: number, h: number): string {
     const ratio = w / h;
     let best = 'Custom', diff = 0.02;
     for (const ar of ASPECT_RATIOS) {
@@ -93,7 +93,7 @@ function modelFeatureFlags(m: CurrentModel | null): { add: string[]; remove: str
     return { add, remove };
 }
 
-export const SPECIAL_PARAMS = new Set(['prompt', 'negativeprompt', 'model', 'loras', 'loraweights', 'lorasectionconfinement', 'promptimages', 'promptaudios', 'promptvideos']);
+const SPECIAL_PARAMS = new Set(['prompt', 'negativeprompt', 'model', 'loras', 'loraweights', 'lorasectionconfinement', 'promptimages', 'promptaudios', 'promptvideos']);
 
 const BUILTIN_INSTALL_BUTTONS: ParamInstallButton[] = [
     { group_id: 'controlnet', feature_id: 'controlnetpreprocessors', install_id: 'controlnet_preprocessors', label: 'Install Controlnet Preprocessors', keep_visible: true },

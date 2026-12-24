@@ -21,7 +21,7 @@ export function typingIn(e: Event): boolean {
 }
 
 /** classic shiftToNextImagePreview: walk gen.ordered by dir (-1 previous, +1 next) */
-export function stepCurrent(dir: number): boolean {
+function stepCurrent(dir: number): boolean {
     const list = gen.ordered;
     if (!list.length) {
         return false;

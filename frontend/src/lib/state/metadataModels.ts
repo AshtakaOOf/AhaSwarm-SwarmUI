@@ -36,7 +36,7 @@ const isModelParam = (id: string, p?: { type?: string } | null) => {
     return k === 'model' || p?.type === 'model' || /(?:model|vae)$/i.test(id) || /embed/i.test(id);
 };
 
-export function extraKind(id: string, p?: { subtype?: string | null } | null): ExtraKind | null {
+function extraKind(id: string, p?: { subtype?: string | null } | null): ExtraKind | null {
     const k = id.toLowerCase().replace(/[^a-z]/g, '');
     const sub = `${p?.subtype ?? ''}`.toLowerCase().replace(/[^a-z]/g, '');
     if (sub === 'vae' || k === 'vae' || k.endsWith('vae')) return 'vae';

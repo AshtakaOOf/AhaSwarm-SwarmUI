@@ -49,7 +49,7 @@ export function subFromHash(page: keyof typeof ALL, hash: string): string | unde
     return ALL[page].find(p => p.hash === hash)?.id;
 }
 
-export function hasAllPermissions(keys: string | readonly string[]): boolean {
+function hasAllPermissions(keys: string | readonly string[]): boolean {
     return (typeof keys === 'string' ? [keys] : keys).every(k => hasPermission(k));
 }
 

@@ -129,7 +129,7 @@ function readWebp(b: Uint8Array): string | null {
     return null;
 }
 
-export function acceptSwarmJson(text: string | null): string | null {
+function acceptSwarmJson(text: string | null): string | null {
     const t = text?.trim();
     if (!t || !t.startsWith('{')) {
         return null;

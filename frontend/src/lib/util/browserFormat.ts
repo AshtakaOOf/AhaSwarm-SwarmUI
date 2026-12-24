@@ -1,6 +1,6 @@
-export const FORMATS = ['Cards', 'Small Cards', 'Big Cards', 'Thumbnails', 'Small Thumbnails', 'Big Thumbnails', 'List', 'Details List'] as const;
+const FORMATS = ['Cards', 'Small Cards', 'Big Cards', 'Thumbnails', 'Small Thumbnails', 'Big Thumbnails', 'List', 'Details List'] as const;
 export type BrowserFormat = (typeof FORMATS)[number];
-export const FORMAT_OPTIONS = FORMATS.map(f => ({ value: f, label: f }));
+const FORMAT_OPTIONS = FORMATS.map(f => ({ value: f, label: f }));
 
 export function formatOptions(portrait = false): { value: string; label: string }[] {
     if (!portrait) {

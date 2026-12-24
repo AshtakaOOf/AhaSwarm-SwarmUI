@@ -118,7 +118,7 @@ export const api = {
         requestWS('GenerateText2ImageWS', input, (m: any) => onMessage(normalizeGenMessage(m))),
 };
 
-export function normalizeGenMessage(m: any): GenWSMessage {
+function normalizeGenMessage(m: any): GenWSMessage {
     if (typeof m?.image === 'string') {
         const { image, batch_index, request_id, metadata, ...rest } = m;
         return { ...rest, image: { image, batch_index: `${batch_index ?? 0}`, request_id, metadata: metadata ?? null } };

@@ -87,11 +87,11 @@ export function setZoom(this: Editor, z: number): void {
     zoomBy.call(this, z / this.zoom);
 }
 
-export function toDoc(this: Editor, p: Pt): Pt {
+function toDoc(this: Editor, p: Pt): Pt {
     return { x: (p.x - this.panX) / this.zoom, y: (p.y - this.panY) / this.zoom };
 }
 
-export function local(this: Editor, e: PointerEvent | WheelEvent): Pt {
+function local(this: Editor, e: PointerEvent | WheelEvent): Pt {
     return localPoint(this.canvas!, e);
 }
 
@@ -127,7 +127,7 @@ export function cursor(this: Editor): string {
     return BRUSH_TOOLS.includes(this.tool) || this.tool === 'liquify' ? 'none' : 'crosshair';
 }
 
-export function onDown(this: Editor, e: PointerEvent): void {
+function onDown(this: Editor, e: PointerEvent): void {
     if (!this.width) {
         return;
     }
@@ -177,7 +177,7 @@ export function onDown(this: Editor, e: PointerEvent): void {
     begin.call(this, this.altDown && this.tool !== 'move' && this.tool !== 'text' ? 'eyedropper' : this.tool, toDoc.call(this, p), e);
 }
 
-export function onMove(this: Editor, e: PointerEvent): void {
+function onMove(this: Editor, e: PointerEvent): void {
     const p = local.call(this, e);
     if (this.pointers.has(e.pointerId)) {
         this.pointers.set(e.pointerId, { ...p, type: e.pointerType });
@@ -213,7 +213,7 @@ export function onMove(this: Editor, e: PointerEvent): void {
     this.render();
 }
 
-export function onUp(this: Editor, e: PointerEvent): void {
+function onUp(this: Editor, e: PointerEvent): void {
     this.pointers.delete(e.pointerId);
     const a = this.action;
     if (!a) {
@@ -232,7 +232,7 @@ export function onUp(this: Editor, e: PointerEvent): void {
     finish.call(this);
 }
 
-export function onWheel(this: Editor, e: WheelEvent): void {
+function onWheel(this: Editor, e: WheelEvent): void {
     if (!this.width) {
         return;
     }
