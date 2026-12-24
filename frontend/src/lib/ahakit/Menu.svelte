@@ -67,61 +67,27 @@
     if (!holdOpen || !trigger) return;
     const t = anchor();
     if (!t) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let holding = false;
-    let sx = 0;
-    let sy = 0;
     const itemAt = (x: number, y: number) => document.elementFromPoint(x, y)?.closest<HTMLElement>('[role="menuitem"], [role="menuitemcheckbox"]');
-    const start = (e: TouchEvent) => {
-      if (e.touches.length !== 1) return;
-      const p = e.touches[0];
-      sx = p.clientX;
-      sy = p.clientY;
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        holding = true;
+    const lp = longPress(t, {
+      ms: 350,
+      onlong: (x, y) => {
         heldAt = Date.now();
-        openAt(sx, sy);
-      }, 350);
-    };
-    const move = (e: TouchEvent) => {
-      const p = e.touches[0];
-      if (!p) return;
-      if (!holding) {
-        if (Math.hypot(p.clientX - sx, p.clientY - sy) > 10) clearTimeout(timer);
-        return;
-      }
-      const hit = itemAt(p.clientX, p.clientY);
-      for (const n of document.querySelectorAll<HTMLElement>('.ui-menu [role="menuitem"], .ui-menu [role="menuitemcheckbox"]')) {
-        if (n !== hit && document.activeElement === n) n.blur();
-      }
-      hit?.focus();
-    };
-    const end = (e: TouchEvent) => {
-      clearTimeout(timer);
-      if (!holding) return;
-      holding = false;
-      if (e.cancelable) e.preventDefault();
-      const p = e.changedTouches[0];
-      const hit = p && itemAt(p.clientX, p.clientY);
-      const i = hit?.dataset?.i;
-      if (i !== undefined) {
-        const it = items[Number(i)];
+        openAt(x, y);
+      },
+      onholdmove: (x, y) => {
+        const hit = itemAt(x, y);
+        for (const n of document.querySelectorAll<HTMLElement>('.ui-menu [role="menuitem"], .ui-menu [role="menuitemcheckbox"]')) {
+          if (n !== hit && document.activeElement === n) n.blur();
+        }
+        hit?.focus();
+      },
+      onholdend: (x, y) => {
+        const i = itemAt(x, y)?.dataset?.i;
+        const it = i === undefined ? undefined : items[Number(i)];
         if (it && !it.disabled && !it.items?.length) pick(it);
-      }
-    };
-    const cancel = () => { clearTimeout(timer); holding = false; };
-    t.addEventListener('touchstart', start, { passive: true });
-    window.addEventListener('touchmove', move, { passive: true });
-    window.addEventListener('touchend', end);
-    window.addEventListener('touchcancel', cancel);
-    return () => {
-      clearTimeout(timer);
-      t.removeEventListener('touchstart', start);
-      window.removeEventListener('touchmove', move);
-      window.removeEventListener('touchend', end);
-      window.removeEventListener('touchcancel', cancel);
-    };
+      },
+    });
+    return () => lp.destroy();
   });
 
   const tp: MenuTriggerProps = $derived({
