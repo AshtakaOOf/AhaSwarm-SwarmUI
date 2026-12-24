@@ -28,7 +28,7 @@ Requires Node.js 18, 20 or 22+ (the versions Vite 6 supports).
 ```bash
 cd frontend
 npm ci
-npm run build      # outputs to ../Assets/app/dev (relative base paths, plus a legacy bundle for older browsers)
+npm run build      # outputs to ../Assets/app/dev (relative base paths)
 npm run check      # svelte-check / TypeScript
 ```
 
@@ -54,7 +54,7 @@ For contributing code please tackle [issues](https://github.com/AshtakaOOf/AhaSw
 
 ## Browser support
 
-Targets current evergreen browsers. A legacy bundle with polyfills covers older engines (because why not), down to about iOS/Safari 12, Chrome 64, Firefox 68 and Samsung Internet 9 (the floor is Svelte 5's need for `Proxy`). (Polyfills might get removed later on)
+Targets iOS/Safari 15 and equivalent browsers, roughly Chrome/Edge 94, Firefox 93 and Samsung Internet 16. The build ships no polyfills or legacy bundle; a few styles the UI uses (`:has()`, `dvh`, container queries, `color-mix()`) only arrived in Safari 15.4 to 16.2, so iOS 15.0 to 15.3 may show some layout glitches.
 
 In terms of performance AhaSwarm runs perfectly fine in Chromium 156, Firefox 159, Safari 27 (WebKit 625.1.29) and pretty well on Epiphany 51.2 (WebkiGTK 2.54.2).
 

@@ -12,23 +12,21 @@
     "preview": "vite preview"
   },
   "browserslist": [
-    "defaults",
-    "iOS >= 12",
-    "Safari >= 12",
-    "Chrome >= 64",
-    "Firefox >= 68",
-    "Samsung >= 9"
+    "iOS >= 15",
+    "Safari >= 15",
+    "Chrome >= 94",
+    "Edge >= 94",
+    "Firefox >= 93",
+    "Samsung >= 16"
   ],
   "devDependencies": {
     "@lucide/svelte": "^1.92.0",
     "@sveltejs/vite-plugin-svelte": "^5.1.1",
     "@tailwindcss/vite": "4.1.17",
     "@tsconfig/svelte": "^5.0.9",
-    "@vitejs/plugin-legacy": "^6.1.1",
     "svelte": "^5.61.1",
     "svelte-check": "^4.8.1",
     "tailwindcss": "4.1.17",
-    "terser": "^5.51.2",
     "typescript": "^5.9.3",
     "vite": "^6.4.5"
   }

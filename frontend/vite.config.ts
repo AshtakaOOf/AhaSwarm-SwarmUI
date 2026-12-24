@@ -3,7 +3,6 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import legacy from '@vitejs/plugin-legacy';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 
@@ -97,10 +96,6 @@ export default defineConfig(({ mode }) => ({
         buildTime(),
         pwa(),
         tailwindcss(),
-        legacy({
-            // older mobile browsers get a transpiled + polyfilled SystemJS bundle via <script nomodule>
-            targets: ['defaults', 'iOS >= 12', 'Safari >= 12', 'Chrome >= 64', 'Firefox >= 68', 'Samsung >= 9'],
-        }),
     ],
     build: {
         // `npm run build:dist` (the GitHub Action) writes the tracked build, plain `npm run build` the ignored local one
@@ -108,6 +103,7 @@ export default defineConfig(({ mode }) => ({
         emptyOutDir: true,
         assetsDir: 'assets',
         sourcemap: false,
+        target: ['es2021', 'safari15', 'ios15', 'chrome94', 'edge94', 'firefox93'],
     },
     server: {
         port: devPort,

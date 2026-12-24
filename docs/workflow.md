@@ -7,7 +7,7 @@ Requires Node.js 18+. All commands run in `frontend/`.
 ```bash
 npm ci            # once
 npm run check     # svelte-check + TypeScript: must report 0 errors and 0 warnings
-npm run build     # writes ../Assets/app/dev (modern + legacy bundle, gitignored)
+npm run build     # writes ../Assets/app/dev (gitignored)
 npm run build:dist  # writes ../Assets/app/dist (the GitHub Action runs this; don't commit it by hand)
 npm run dev       # Vite on :5173, open http://localhost:5173/Ahadev/
 The `/Ahadev/` proxy in SwarmUI only answers loopback clients (it would expose the dev server and source files); develop remotely through an SSH port forward or tunnel.
