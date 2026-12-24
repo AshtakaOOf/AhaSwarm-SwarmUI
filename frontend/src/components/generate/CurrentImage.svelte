@@ -139,10 +139,10 @@
     .welcome :global(a) { color: var(--color-link); }
     .meta { min-height: 0; overflow: auto; }
     /* portrait / square image and room for it: metadata column to the right; otherwise (landscape or narrow) below */
-    @container (min-width: 440px) {
+    @container (min-width: 600px) {
         .body.side { flex-direction: row; }
         .body.side .stage { flex: 1 1 auto; }
-        .body.side .extras { flex: 0 0 clamp(220px, 36%, 420px); max-height: none; padding: var(--space-2); overflow: hidden; }
+        .body.side .extras { flex: 0 0 clamp(260px, 36%, 420px); max-height: none; padding: var(--space-2); overflow: hidden; }
     }
     @media (max-width: 768px) {
         .cur { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; overscroll-behavior-x: none; touch-action: pan-y; }
