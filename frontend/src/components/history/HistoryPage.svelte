@@ -58,6 +58,7 @@
     let error = $state<string | null>(null);
     let sort = $state(localStorage.getItem('ahaswarm.history.sort') ?? 'Name');
     let reverse = $state(localStorage.getItem('ahaswarm.history.reverse') === 'true');
+    let treeReverse = $state(localStorage.getItem('ahaswarm.history.treeReverse') === 'true');
     const DEPTH_MAX = 10;
     let depth = $state(Number(localStorage.getItem('ahaswarm.history.depth') ?? DEPTH_MAX) || DEPTH_MAX);
     const usedDepth = $derived(ui.settings.hideFolderDepth ? DEPTH_MAX : depth);
@@ -111,6 +112,9 @@
         untrack(load);
     });
     $effect(() => {
+        localStorage.setItem('ahaswarm.history.treeReverse', `${treeReverse}`);
+    });
+    $effect(() => {
         if (ui.historyPath !== null) {
             path = ui.historyPath;
             ui.historyPath = null;
@@ -162,7 +166,8 @@
         }
     });
     const treeItems = $derived.by((): TreeItem[] => {
-        const build = (p: string): TreeItem[] => (tree[p] ?? []).map(name => {
+        const ordered = (p: string) => treeReverse ? [...(tree[p] ?? [])].reverse() : (tree[p] ?? []);
+        const build = (p: string): TreeItem[] => ordered(p).map(name => {
             const full = p ? `${p}/${name}` : name;
             const kids = tree[full];
             return kids === undefined ? { id: full, label: name, title: full, lazy: true } : { id: full, label: name, title: full, children: build(full) };
@@ -173,7 +178,8 @@
         const p = `${it.id}`;
         const r = await api.listImages(p, 1, 'Name', false, null).catch(() => null);
         rememberFolders(p, r?.folders ?? []);
-        return (tree[p] ?? []).map(name => ({ id: `${p}/${name}`, label: name, title: `${p}/${name}`, lazy: true }));
+        const kids = treeReverse ? [...(tree[p] ?? [])].reverse() : (tree[p] ?? []);
+        return kids.map(name => ({ id: `${p}/${name}`, label: name, title: `${p}/${name}`, lazy: true }));
     }
 
     let multi = $state(false);
@@ -425,8 +431,11 @@
 
 {#snippet folderTree()}
     <nav class="tree" aria-label="History folders">
-        <Tree label="History folders" items={treeItems} bind:expanded={openKeys} selected={path} loadChildren={loadFolder}
-            onselect={(it: TreeItem) => { path = `${it.id}`; treeOpen = false; }} />
+        <div class="tree-ctl"><Toggle label="Reverse" bind:checked={treeReverse} /></div>
+        <div class="tree-body">
+            <Tree label="History folders" items={treeItems} bind:expanded={openKeys} selected={path} loadChildren={loadFolder}
+                onselect={(it: TreeItem) => { path = `${it.id}`; treeOpen = false; }} />
+        </div>
     </nav>
 {/snippet}
 
@@ -510,11 +519,13 @@
     .tree-bar { flex: none; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2); }
     .tree-bar span { flex: 1; font-weight: 600; }
     .tree-pop .tree { flex: 1; min-height: 0; height: auto; }
-    .tree { height: 100%; overflow: auto; padding: var(--space-1); }
+    .tree { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+    .tree-ctl { flex: none; display: flex; align-items: center; padding: var(--space-1) var(--space-2); }
+    .tree-body { flex: 1; min-height: 0; overflow: auto; padding: var(--space-1); }
     .main { height: 100%; min-width: 0; display: flex; flex-direction: column; container: hist / inline-size; }
     @media (max-width: 768px) { .page :global(.ui-splitter > .pane:first-child), .page :global(.ui-splitter > .ui-split-wrap) { display: none; } }
     @media (max-width: 768px) {
-        .page, .main, .list, .tree { min-width: 0; overflow-x: hidden; overscroll-behavior-x: none; }
+        .page, .main, .list, .tree, .tree-body { min-width: 0; overflow-x: hidden; overscroll-behavior-x: none; }
         .list { touch-action: pan-y; }
     }
     .top { flex: 0 1 auto; min-height: 0; overflow: auto; padding: var(--space-2); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }

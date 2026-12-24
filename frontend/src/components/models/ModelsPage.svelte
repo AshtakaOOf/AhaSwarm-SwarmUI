@@ -79,7 +79,8 @@
                 cur = next;
             }
         }
-        const build = (p: string): TreeItem[] => [...(kids.get(p) ?? [])].sort().map(name => {
+        const byName = (a: string, b: string) => treeReverse ? b.localeCompare(a) : a.localeCompare(b);
+        const build = (p: string): TreeItem[] => [...(kids.get(p) ?? [])].sort(byName).map(name => {
             const full = p ? `${p}/${name}` : name;
             return { id: full, label: name, title: full, count: counts.get(full), children: kids.has(full) ? build(full) : undefined };
         });
@@ -93,6 +94,7 @@
     }
     let sortBy = $state(localStorage.getItem('ahaswarm.models.sort') ?? 'Name');
     let sortReverse = $state(localStorage.getItem('ahaswarm.models.reverse') === 'true');
+    let treeReverse = $state(localStorage.getItem('ahaswarm.models.treeReverse') === 'true');
     let selected = $state<ModelInfo | null>(null);
     let formats = $state<Record<string, string>>({});
     const format = $derived(formats[subtype] ?? loadFormat(`models.${subtype}`, 'Cards'));
@@ -141,6 +143,9 @@
         localStorage.setItem('ahaswarm.models.sort', sortBy);
         localStorage.setItem('ahaswarm.models.reverse', `${sortReverse}`);
         untrack(() => load(false));
+    });
+    $effect(() => {
+        localStorage.setItem('ahaswarm.models.treeReverse', `${treeReverse}`);
     });
 
     let textRev = $state(0);
@@ -230,7 +235,10 @@
 
 {#snippet folderTree()}
     <nav class="tree" aria-label="{rootLabel} folders">
-        <Tree label="{rootLabel} folders" items={treeItems} bind:expanded={openKeys} selected={folder} onselect={(it: TreeItem) => { folder = `${it.id}`; treeOpen = false; }} />
+        <div class="tree-ctl"><Toggle label="Reverse" bind:checked={treeReverse} /></div>
+        <div class="tree-body">
+            <Tree label="{rootLabel} folders" items={treeItems} bind:expanded={openKeys} selected={folder} onselect={(it: TreeItem) => { folder = `${it.id}`; treeOpen = false; }} />
+        </div>
     </nav>
 {/snippet}
 
@@ -338,11 +346,13 @@
     .tree-bar { flex: none; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2); }
     .tree-bar span { flex: 1; font-weight: 600; }
     .tree-pop .tree { flex: 1; min-height: 0; height: auto; }
-    .tree { height: 100%; overflow: auto; padding: var(--space-1); }
+    .tree { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+    .tree-ctl { flex: none; display: flex; align-items: center; padding: var(--space-1) var(--space-2); }
+    .tree-body { flex: 1; min-height: 0; overflow: auto; padding: var(--space-1); }
     .main { height: 100%; min-width: 0; display: flex; flex-direction: column; }
     @media (max-width: 768px) { .page :global(.ui-splitter > .pane:first-child), .page :global(.ui-splitter > .ui-split-wrap) { display: none; } }
     @media (max-width: 768px) {
-        .page, .main, .list, .tree { min-width: 0; overflow-x: hidden; overscroll-behavior-x: none; }
+        .page, .main, .list, .tree, .tree-body { min-width: 0; overflow-x: hidden; overscroll-behavior-x: none; }
         .list { touch-action: pan-y; }
     }
     .lbl { font-size: var(--text-small); color: var(--color-ink-3); }
