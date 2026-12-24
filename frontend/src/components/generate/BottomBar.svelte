@@ -249,7 +249,7 @@
     .gen { flex: none; display: flex; align-items: stretch; padding: var(--space-1) var(--space-2) var(--space-1) 0; }
     .gen :global(.gc) { height: 100%; }
     .gen :global(.gc .btn), .gen :global(.gc .ui-group-btns), .gen :global(.gc .ctl) { height: 100%; }
-    .gen :global(.gc .int-btn) { width: auto; aspect-ratio: 1; }
+    .gen :global(.gc .int-btn) { width: var(--spacing-hero); }
     .tabs { padding: 0 var(--space-2) var(--space-1); }
     .content { flex: 1; min-height: 0; min-width: 0; overflow: hidden; overscroll-behavior-x: none; position: relative; }
     .hold { height: 100%; min-height: 0; min-width: 0; overflow: hidden; }
@@ -274,6 +274,7 @@
         .gen-row :global(.gc .btn),
         .gen-row :global(.gc .ui-group-btns),
         .gen-row :global(.gc .ctl) { height: var(--size-control); }
+        .gen-row :global(.gc .int-btn) { width: var(--size-control); }
         .gen-row :global(.gc.block),
         .gen-row :global(.gc.block .btn) { flex: 1; width: 100%; min-width: 0; }
     }

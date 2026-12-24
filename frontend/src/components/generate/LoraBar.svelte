@@ -80,7 +80,7 @@
 
 <style>
     .loras { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); min-width: 0; }
-    .lora { display: inline-flex; align-items: center; }
+    .lora { display: inline-flex; align-items: center; max-width: 100%; min-width: 0; }
     .lora :global(.chip) { gap: 0; padding: 0; background: transparent; }
     .lora :global(.chip > .chip-label) { height: 100%; padding: 0 6px; background: var(--color-raised); border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
     .lora :global(.chip > .chip-label:hover:not(:active)) { background: var(--color-hover); }
