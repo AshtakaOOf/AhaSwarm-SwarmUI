@@ -32,7 +32,7 @@
     import type { Editor, ToolId } from '../../lib/editor/editor.svelte';
     import { editorState } from '../../lib/state/editor.svelte';
     import { ui } from '../../lib/state/ui.svelte';
-    import { BottomSheet, Button, Icon, IconButton, Menu, Popover, Toolbar, type LucideIcon, type MenuItem } from '../ui';
+    import { BottomSheet, Button, Icon, IconButton, InfoButton, Menu, Popover, Toolbar, type LucideIcon, type MenuItem } from '../ui';
     import { textBounds } from '../../lib/editor/text';
     import EditorColor from './EditorColor.svelte';
     import EditorLayers from './EditorLayers.svelte';
@@ -290,6 +290,21 @@
         { label: 'Discard Edits', icon: LTrash2, danger: true, title: 'Closes the editor; generations stop using the edit', onselect: () => editorState.discard() },
     ];
 
+    const toolInfo = $derived.by<{ label: string; text: string } | null>(() => {
+        if (editor.xform) return {
+            label: 'Transform',
+            text: editor.xformRev >= 0 && editor.xform.mesh
+                ? 'Drag the points to warp.'
+                : 'Drag handles to resize (Shift keeps proportions), outside the box to rotate.',
+        };
+        if (editor.tool === 'text' && editor.editingText === null) return { label: 'Text', text: 'Click the canvas to add text, or click existing text to edit or drag it. The outline uses the secondary colour.' };
+        if (editor.tool === 'lassofill') return { label: 'Lasso fill', text: 'Draw a shape to fill it with the primary colour.' };
+        if (editor.tool === 'move') return { label: 'Move', text: `${editor.hasSelection ? 'Drag to move the selected pixels.' : 'Drag to move the layer.'} Shift locks the direction.` };
+        if (editor.tool === 'eyedropper') return { label: 'Eyedropper', text: 'Click to pick a colour. Alt + click works with any tool.' };
+        if (editor.tool === 'hand') return { label: 'Pan', text: 'Drag to pan. Space + drag, middle mouse or two fingers work with any tool.' };
+        return null;
+    });
+
 </script>
 
 <svelte:window {onkeydown} {onkeyup} {onpaste} onblur={() => { editor.setKeyState('space', false); editor.setKeyState('alt', false); editor.clipMaybeStale = true; }} />
@@ -321,6 +336,7 @@
                 </Menu>
             {/if}
         </Toolbar>
+        {#if toolInfo}<InfoButton label={toolInfo.label} text={toolInfo.text} />{/if}
         {#if narrow}
             <Popover bind:open={optsOpen} title="Tool options" label="Tool options">
                 {#snippet trigger(p)}<IconButton {...p} icon={LSlidersHorizontal} label="Tool options" pressed={optsOpen} />{/snippet}

@@ -35,15 +35,10 @@
             <IconButton icon={LRotateCw} label="Rotate 90° right" onclick={() => editor.xformRotate90(1)} />
         </div>
         <div class="warp"><span class="lbl">Warp</span><Dropdown ariaLabel="Warp grid" options={MESH} value={meshCells} onchange={(v: string) => editor.xformMesh(Number(v) || null)} /></div>
-        <span class="hint">{meshCells !== '0' ? 'Drag the points to warp.' : 'Drag handles to resize (Shift keeps proportions), outside the box to rotate.'}</span>
         <div class="sel">
             <Button icon={LX} onclick={() => editor.cancelTransform()}>Cancel</Button>
             <Button variant="primary" icon={LCheck} onclick={() => editor.applyTransform()}>Apply</Button>
         </div>
-    {:else if editor.tool === 'text'}
-        {#if editor.editingText === null}
-            <span class="hint">Click the canvas to add text, or click existing text to edit or drag it. The outline uses the secondary colour.</span>
-        {/if}
     {:else if b}
         <div class="sl"><span class="lbl">Size</span><Slider ariaLabel="Size" min={1} max={1000} viewMax={300} step={1} scale="pot" value={b.size} oninput={(v: number) => (b.size = v)} onchange={(v: number) => (b.size = v)} /></div>
         <div class="sl"><span class="lbl">Opacity</span><Slider ariaLabel="Opacity" min={1} max={100} step={1} value={pct(b.opacity)} oninput={(v: number) => (b.opacity = v / 100)} onchange={(v: number) => (b.opacity = v / 100)} /></div>
@@ -61,15 +56,8 @@
     {:else if editor.tool === 'liquify'}
         <div class="sl"><span class="lbl">Size</span><Slider ariaLabel="Size" min={4} max={600} step={1} value={editor.liquify.size} oninput={(v: number) => (editor.liquify.size = v)} onchange={(v: number) => (editor.liquify.size = v)} /></div>
         <div class="sl"><span class="lbl">Strength</span><Slider ariaLabel="Strength" min={1} max={100} step={1} value={pct(editor.liquify.strength)} oninput={(v: number) => (editor.liquify.strength = v / 100)} onchange={(v: number) => (editor.liquify.strength = v / 100)} /></div>
-    {:else if editor.tool === 'lassofill'}
-        <span class="hint">Draw a shape to fill it with the primary colour.</span>
     {:else if editor.tool === 'move'}
-        <span class="hint">{editor.hasSelection ? 'Drag to move the selected pixels.' : 'Drag to move the layer.'} Shift locks the direction.</span>
         <Button icon={LScaling} onclick={() => editor.startTransform()}>Transform</Button>
-    {:else if editor.tool === 'eyedropper'}
-        <span class="hint">Click to pick a colour. Alt + click works with any tool.</span>
-    {:else if editor.tool === 'hand'}
-        <span class="hint">Drag to pan. Space + drag, middle mouse or two fingers work with any tool.</span>
     {/if}
     {#if !editor.xform && (selTool || editor.hasSelection)}
         <div class="sel">
@@ -90,6 +78,5 @@
     .warp :global(button) { width: max-content; flex: none; }
     .sl > :global(*:last-child) { flex: 1; min-width: 0; }
     .lbl { flex: none; font-size: var(--text-small); color: var(--color-ink-2); white-space: nowrap; }
-    .hint { color: var(--color-ink-3); font-size: var(--text-small); }
     .sel { display: flex; gap: var(--space-1); flex-wrap: wrap; align-items: center; }
 </style>
