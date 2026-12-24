@@ -3,6 +3,7 @@ import type { T2IParam, T2IGroup, ListT2IParamsResponse, ComfyInstallFeature, Pa
 import type { ComfyBuilt } from '../util/comfyParams';
 import { load, save } from '../util/storage';
 import { userSettings } from './usersettings.svelte';
+import { noteParamIds } from '../swarmUpdate';
 
 export const PARAMETER_REMAPS: Record<string, string> = {
     saveintermediateimages: 'outputintermediateimages',
@@ -357,6 +358,7 @@ class ParamState {
         }
         this.restored = Object.keys(persisted.values ?? {}).length > 0;
         this.raw = data;
+        noteParamIds(data.list.map(p => p.id));
         this.paramEdits = { groups: {}, params: {}, ...(data.param_edits ?? {}) };
         this.models = data.models ?? {};
         this.wildcards = data.wildcards ?? [];

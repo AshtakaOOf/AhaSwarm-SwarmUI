@@ -9,7 +9,7 @@
     import { ui } from './lib/state/ui.svelte';
     import { paramState } from './lib/state/params.svelte';
     import { gen } from './lib/state/gen.svelte';
-    import { newSession, impersonating, stopImpersonating, getSessionInfo, onSession, SwarmApiError } from './lib/api/client';
+    import { newSession, impersonating, stopImpersonating, getSessionInfo, SwarmApiError } from './lib/api/client';
     import LVenetian from '@lucide/svelte/icons/venetian-mask';
     import { userSettings } from './lib/state/usersettings.svelte';
     import { startSettingsSync } from './lib/state/settingsSync';
@@ -20,6 +20,7 @@
     import { installNavGuard } from './lib/util/navGestures';
     import { checkAppVersion } from './lib/pwa.svelte';
     import { keepTabAwake } from './lib/util/tabLock';
+    import { watchSwarmUpdates } from './lib/swarmUpdate';
 
     // pages other than Generate are separate chunks, loaded and mounted on first visit, then kept alive
     const LAZY: Partial<Record<Page, () => Promise<{ default: Component }>>> = {
@@ -43,17 +44,10 @@
     $effect(() => applyMotionMode(ui.settings.motion));
     $effect(() => setAccent(ui.settings.accents[ui.settings.theme] ?? ''));
 
+    watchSwarmUpdates();
     let bootError = $state<string | null>(null);
     let needsLogin = $state(false);
     let booted = $state(false);
-    // classic getSession: a changed server version means this page's API may no longer match
-    let serverVersion: string | null = null;
-    onSession(s => {
-        if (!s.version || serverVersion === s.version) return;
-        const first = serverVersion == null;
-        serverVersion = s.version;
-        if (!first) ui.toast('The server has updated since you opened the page, please refresh.', 'warning', 0);
-    });
 
     async function boot() {
         bootError = null;
