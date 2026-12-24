@@ -122,16 +122,14 @@
     .krow > :global(:first-child) { flex: 1; min-width: 0; }
     .krow > :global(.key-input) { --color-field: var(--color-bg); }
     .uname { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    @media (max-width: 768px) {
-        .menu { width: auto; gap: 2px; }
-        .uname { display: none; }
-        .muted { display: none; }
-        h4 { margin: 2px 0 0; }
-        .key { flex-direction: column; align-items: stretch; gap: 2px; padding: 2px 0; }
-        .khead { width: 100%; }
-        .krow { width: 100%; }
-        .krow > :global(:first-child) { flex: 1 1 0; width: 0; min-width: 0; }
-        .krow > :global(:not(:first-child)) { flex: none; }
-        .menu :global(.ui-group .body) { padding-inline: 0; }
-    }
+    :global(:where(:root[data-mobile])) .menu { width: auto; gap: 2px; }
+    :global(:where(:root[data-mobile])) .uname { display: none; }
+    :global(:where(:root[data-mobile])) .muted { display: none; }
+    :global(:where(:root[data-mobile])) h4 { margin: 2px 0 0; }
+    :global(:where(:root[data-mobile])) .key { flex-direction: column; align-items: stretch; gap: 2px; padding: 2px 0; }
+    :global(:where(:root[data-mobile])) .khead { width: 100%; }
+    :global(:where(:root[data-mobile])) .krow { width: 100%; }
+    :global(:where(:root[data-mobile])) .krow > :global(:first-child) { flex: 1 1 0; width: 0; min-width: 0; }
+    :global(:where(:root[data-mobile])) .krow > :global(:not(:first-child)) { flex: none; }
+    :global(:where(:root[data-mobile])) .menu :global(.ui-group .body) { padding-inline: 0; }
 </style>

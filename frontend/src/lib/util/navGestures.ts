@@ -1,4 +1,4 @@
-import { MOBILE_MQ } from '../state/ui.svelte';
+import { ui } from '../state/ui.svelte';
 
 const EDGE = 32;
 const AXIS = 12;
@@ -23,7 +23,6 @@ function canScrollX(start: EventTarget | null, dx: number): boolean {
 
 // block browser back/forward shortcuts and edge-swipe navigation
 export function installNavGuard(): () => void {
-    const mq = typeof matchMedia === 'function' ? matchMedia(MOBILE_MQ) : null;
     let x0 = 0;
     let y0 = 0;
     let edge = false;
@@ -46,7 +45,7 @@ export function installNavGuard(): () => void {
     }
 
     function onTouchStart(e: TouchEvent) {
-        if (!mq?.matches) {
+        if (!ui.mobile) {
             edge = false;
             return;
         }

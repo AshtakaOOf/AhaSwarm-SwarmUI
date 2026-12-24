@@ -152,13 +152,11 @@
         .body.side .extras { flex: 0 0 clamp(260px, 36%, 420px); max-height: none; padding: var(--space-2); overflow: hidden; }
         .body.side .meta { overflow: auto; }
     }
-    @media (max-width: 768px) {
-        .body.side { flex: 1 0 auto; flex-direction: column; height: auto; min-height: 100%; overflow: visible; }
-        .body.side .stage { flex: none; min-height: 0; overflow: visible; }
-        .body.side .stage.idle { flex: 1 1 auto; }
-        .body.side .imgbtn { height: auto; }
-        .stage img, .stage :global(.ui-video), .body.side .stage img, .body.side .stage :global(.ui-video) { height: auto; max-height: none; }
-        .body.side .extras { flex: none; max-height: none; padding: 0 var(--space-2) var(--space-1); overflow: visible; width: 100%; }
-        .body.side .meta { overflow: visible; }
-    }
+    :global(:where(:root[data-mobile])) .body.side { flex: 1 0 auto; flex-direction: column; height: auto; min-height: 100%; overflow: visible; }
+    :global(:where(:root[data-mobile])) .body.side .stage { flex: none; min-height: 0; overflow: visible; }
+    :global(:where(:root[data-mobile])) .body.side .stage.idle { flex: 1 1 auto; }
+    :global(:where(:root[data-mobile])) .body.side .imgbtn { height: auto; }
+    :global(:where(:root[data-mobile])) .stage img, :global(:where(:root[data-mobile])) .stage :global(.ui-video), :global(:where(:root[data-mobile])) .body.side .stage img, :global(:where(:root[data-mobile])) .body.side .stage :global(.ui-video) { height: auto; max-height: none; }
+    :global(:where(:root[data-mobile])) .body.side .extras { flex: none; max-height: none; padding: 0 var(--space-2) var(--space-1); overflow: visible; width: 100%; }
+    :global(:where(:root[data-mobile])) .body.side .meta { overflow: visible; }
 </style>

@@ -194,7 +194,7 @@
 
 <style>
     .app { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 100%; height: 100dvh; }
-    @media (max-width: 768px) { .app { overscroll-behavior-x: none; } }
+    :global(:where(:root[data-mobile])) .app { overscroll-behavior-x: none; }
     .content { min-height: 0; overflow: hidden; }
     .top { min-width: 0; }
     .imp { display: flex; align-items: center; justify-content: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); background: var(--color-warning-bg); color: var(--color-warning-fg); font-size: var(--text-ui, 13px); }

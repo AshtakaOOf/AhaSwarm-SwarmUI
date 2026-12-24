@@ -111,13 +111,11 @@
     /* prompt on its own line under time/seed/model, like the old meta line */
     .qprompt { grid-column: 1 / -1; font-size: var(--text-small, 12px); font-weight: 400; line-height: 17px; color: var(--color-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .qmodel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    @media (max-width: 768px) {
-        /* time and seed share the first line; the model wraps below, and the prompt gets its own last row that scrolls sideways */
-        .qhead { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-3); }
-        .qhead > :not(.qtail) { white-space: nowrap; }
-        .qtail { display: block; flex: 1 0 100%; min-width: 0; }
-        .qmodel { display: block; white-space: normal; overflow: visible; overflow-wrap: anywhere; }
-        .qprompt { display: block; overflow-x: auto; text-overflow: clip; pointer-events: auto; scrollbar-width: none; }
-    }
+    /* time and seed share the first line; the model wraps below, and the prompt gets its own last row that scrolls sideways */
+    :global(:where(:root[data-mobile])) .qhead { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-3); }
+    :global(:where(:root[data-mobile])) .qhead > :not(.qtail) { white-space: nowrap; }
+    :global(:where(:root[data-mobile])) .qtail { display: block; flex: 1 0 100%; min-width: 0; }
+    :global(:where(:root[data-mobile])) .qmodel { display: block; white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+    :global(:where(:root[data-mobile])) .qprompt { display: block; overflow-x: auto; text-overflow: clip; pointer-events: auto; scrollbar-width: none; }
     .hint { margin: 0; padding: var(--space-2) 0; font-size: var(--text-small, 12px); color: var(--color-ink-3); }
 </style>

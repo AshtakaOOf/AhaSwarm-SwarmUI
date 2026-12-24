@@ -350,11 +350,9 @@
     .tree-ctl { flex: none; display: flex; align-items: center; padding: var(--space-1) var(--space-2); }
     .tree-body { flex: 1; min-height: 0; overflow: auto; padding: var(--space-1); }
     .main { height: 100%; min-width: 0; display: flex; flex-direction: column; }
-    @media (max-width: 768px) { .page :global(.ui-splitter > .pane:first-child), .page :global(.ui-splitter > .ui-split-wrap) { display: none; } }
-    @media (max-width: 768px) {
-        .page, .main, .list, .tree, .tree-body { min-width: 0; overflow-x: hidden; overscroll-behavior-x: none; }
-        .list { touch-action: pan-y; }
-    }
+    :global(:where(:root[data-mobile])) .page :global(.ui-splitter > .pane:first-child), :global(:where(:root[data-mobile])) .page :global(.ui-splitter > .ui-split-wrap) { display: none; }
+    :global(:where(:root[data-mobile])) .page, :global(:where(:root[data-mobile])) .main, :global(:where(:root[data-mobile])) .list, :global(:where(:root[data-mobile])) .tree, :global(:where(:root[data-mobile])) .tree-body { min-width: 0; overflow-x: hidden; overscroll-behavior-x: none; }
+    :global(:where(:root[data-mobile])) .list { touch-action: pan-y; }
     .lbl { font-size: var(--text-small); color: var(--color-ink-3); }
     .num { width: 72px; }
     .top { flex: 0 1 auto; min-height: 0; overflow: auto; padding: var(--space-2) var(--space-2) 0; display: flex; flex-direction: column; gap: var(--space-2); }

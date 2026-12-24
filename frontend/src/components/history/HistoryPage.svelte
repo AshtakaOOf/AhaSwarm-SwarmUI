@@ -523,11 +523,9 @@
     .tree-ctl { flex: none; display: flex; align-items: center; padding: var(--space-1) var(--space-2); }
     .tree-body { flex: 1; min-height: 0; overflow: auto; padding: var(--space-1); }
     .main { height: 100%; min-width: 0; display: flex; flex-direction: column; container: hist / inline-size; }
-    @media (max-width: 768px) { .page :global(.ui-splitter > .pane:first-child), .page :global(.ui-splitter > .ui-split-wrap) { display: none; } }
-    @media (max-width: 768px) {
-        .page, .main, .list, .tree, .tree-body { min-width: 0; overflow-x: hidden; overscroll-behavior-x: none; }
-        .list { touch-action: pan-y; }
-    }
+    :global(:where(:root[data-mobile])) .page :global(.ui-splitter > .pane:first-child), :global(:where(:root[data-mobile])) .page :global(.ui-splitter > .ui-split-wrap) { display: none; }
+    :global(:where(:root[data-mobile])) .page, :global(:where(:root[data-mobile])) .main, :global(:where(:root[data-mobile])) .list, :global(:where(:root[data-mobile])) .tree, :global(:where(:root[data-mobile])) .tree-body { min-width: 0; overflow-x: hidden; overscroll-behavior-x: none; }
+    :global(:where(:root[data-mobile])) .list { touch-action: pan-y; }
     .top { flex: 0 1 auto; min-height: 0; overflow: auto; padding: var(--space-2); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
     .crumbs { flex: 1 1 100%; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); align-items: center; }
     /* one row, never wraps: search and selects shrink first; quick actions stay last at the right */

@@ -278,27 +278,21 @@
     .hold { height: 100%; min-height: 0; min-width: 0; overflow: hidden; }
     .hold:not(.on) { visibility: hidden; position: absolute; inset: 0; pointer-events: none; content-visibility: hidden; }
     .bottom:not(.open) .content { content-visibility: hidden; }
-    @media (max-width: 768px) {
-        .bottom { height: 100%; min-height: 0; }
-        .bottom:not(.open) .content { visibility: hidden; pointer-events: none; content-visibility: hidden; }
-        .bottom.open { padding-bottom: env(safe-area-inset-bottom); }
-        .bottom:not(.open) .strip.mob { padding-bottom: env(safe-area-inset-bottom); }
-        .bottom.open .content { min-height: 0; background: var(--color-panel); overflow-x: hidden; overscroll-behavior: contain; overscroll-behavior-x: none; touch-action: pan-y; }
-        .bottom.open .content :global(.list), .bottom.open .content :global(.tree) { overflow-x: hidden; overscroll-behavior-x: none; }
-        .strip.mob { flex-direction: column; align-items: stretch; }
-        .rail { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding: var(--space-1) var(--space-2); }
-        .rail .model { width: auto; min-width: 160px; max-width: none; flex: none; }
-        .rail .chips { flex: none; flex-wrap: nowrap; }
-        .rail :global(.loras) { flex: none; flex-wrap: nowrap; }
-        .gen-row { display: flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2) var(--space-4); }
-        .gen-row > :global(.inline-flex) > :global(.menu-btn) { flex: none; max-width: 130px; }
-        .gen-row .gen { flex: 1; min-width: 0; align-items: stretch; align-self: auto; padding: 0; }
-        .gen-row :global(.gc),
-        .gen-row :global(.gc .btn),
-        .gen-row :global(.gc .ui-group-btns),
-        .gen-row :global(.gc .ctl) { height: var(--size-control); }
-        .gen-row :global(.gc .int-btn) { width: var(--size-control); }
-        .gen-row :global(.gc.block),
-        .gen-row :global(.gc.block .btn) { flex: 1; width: 100%; min-width: 0; }
-    }
+    :global(:where(:root[data-mobile])) .bottom { height: 100%; min-height: 0; }
+    :global(:where(:root[data-mobile])) .bottom:not(.open) .content { visibility: hidden; pointer-events: none; content-visibility: hidden; }
+    :global(:where(:root[data-mobile])) .bottom.open { padding-bottom: env(safe-area-inset-bottom); }
+    :global(:where(:root[data-mobile])) .bottom:not(.open) .strip.mob { padding-bottom: env(safe-area-inset-bottom); }
+    :global(:where(:root[data-mobile])) .bottom.open .content { min-height: 0; background: var(--color-panel); overflow-x: hidden; overscroll-behavior: contain; overscroll-behavior-x: none; touch-action: pan-y; }
+    :global(:where(:root[data-mobile])) .bottom.open .content :global(.list), :global(:where(:root[data-mobile])) .bottom.open .content :global(.tree) { overflow-x: hidden; overscroll-behavior-x: none; }
+    :global(:where(:root[data-mobile])) .strip.mob { flex-direction: column; align-items: stretch; }
+    :global(:where(:root[data-mobile])) .rail { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; padding: var(--space-1) var(--space-2); }
+    :global(:where(:root[data-mobile])) .rail .model { width: auto; min-width: 160px; max-width: none; flex: none; }
+    :global(:where(:root[data-mobile])) .rail .chips { flex: none; flex-wrap: nowrap; }
+    :global(:where(:root[data-mobile])) .rail :global(.loras) { flex: none; flex-wrap: nowrap; }
+    :global(:where(:root[data-mobile])) .gen-row { display: flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-2) var(--space-4); }
+    :global(:where(:root[data-mobile])) .gen-row > :global(.inline-flex) > :global(.menu-btn) { flex: none; max-width: 130px; }
+    :global(:where(:root[data-mobile])) .gen-row .gen { flex: 1; min-width: 0; align-items: stretch; align-self: auto; padding: 0; }
+    :global(:where(:root[data-mobile])) .gen-row :global(.gc), :global(:where(:root[data-mobile])) .gen-row :global(.gc .btn), :global(:where(:root[data-mobile])) .gen-row :global(.gc .ui-group-btns), :global(:where(:root[data-mobile])) .gen-row :global(.gc .ctl) { height: var(--size-control); }
+    :global(:where(:root[data-mobile])) .gen-row :global(.gc .int-btn) { width: var(--size-control); }
+    :global(:where(:root[data-mobile])) .gen-row :global(.gc.block), :global(:where(:root[data-mobile])) .gen-row :global(.gc.block .btn) { flex: 1; width: 100%; min-width: 0; }
 </style>

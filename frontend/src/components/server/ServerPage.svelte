@@ -487,14 +487,12 @@
     .ext-h a { color: var(--color-ink); text-decoration: none; display: inline-flex; align-items: center; gap: var(--space-1); }
     .ext-desc { display: -webkit-box; -webkit-box-orient: vertical; line-clamp: 2; -webkit-line-clamp: 2; overflow: hidden; }
     .ext-acts { flex: none; justify-content: flex-end; }
-    @media (max-width: 768px) {
-        .ext { flex-wrap: wrap; }
-        .ext-acts { flex: 1 0 100%; }
-        .act-row { flex-direction: column; align-items: stretch; }
-        .act-t, .upd-ctl { flex: none; }
-        .upd-ctl { align-items: stretch; }
-        .act-row > .aha-acts, .upd-ctl > .aha-acts { justify-content: flex-start; }
-    }
+    :global(:where(:root[data-mobile])) .ext { flex-wrap: wrap; }
+    :global(:where(:root[data-mobile])) .ext-acts { flex: 1 0 100%; }
+    :global(:where(:root[data-mobile])) .act-row { flex-direction: column; align-items: stretch; }
+    :global(:where(:root[data-mobile])) .act-t, :global(:where(:root[data-mobile])) .upd-ctl { flex: none; }
+    :global(:where(:root[data-mobile])) .upd-ctl { align-items: stretch; }
+    :global(:where(:root[data-mobile])) .act-row > .aha-acts, :global(:where(:root[data-mobile])) .upd-ctl > .aha-acts { justify-content: flex-start; }
     .form { display: flex; flex-direction: column; gap: 2px; }
     .frow { display: flex; align-items: center; gap: var(--space-2); }
     .frow > span { flex: 0 0 30%; font-size: var(--text-small, 12px); color: var(--color-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

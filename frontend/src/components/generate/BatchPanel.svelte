@@ -254,22 +254,18 @@
     .batch > :global(.ui-selbar) { flex: 0 1 auto; }
     .title { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .list { flex: 1; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; overscroll-behavior-x: none; touch-action: pan-y; padding-bottom: var(--space-2); }
-    @media (max-width: 768px) {
-        .list { padding-bottom: var(--space-6); }
-    }
+    :global(:where(:root[data-mobile])) .list { padding-bottom: var(--space-6); }
     .grid { display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--space-1); padding: var(--space-1) var(--space-2) 0; }
     .grid.sep + .grid.sep { margin-top: var(--space-1); border-top: 1px solid var(--color-hover); padding-top: var(--space-2); }
     .set { flex: 1 0 100%; box-sizing: border-box; display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--space-1);
         padding: var(--space-1); margin: 0 calc(-1 * var(--space-1)); border-radius: var(--radius-ui); background: var(--color-veil); box-shadow: inset 0 0 0 1px var(--color-border); }
     .set + .set { margin-top: var(--space-1); }
-    @media (max-width: 768px) and (orientation: portrait) {
-        .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; }
-        .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :global(:where(:root[data-portrait])) .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: start; }
+    :global(:where(:root[data-portrait])) .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         /* flex row + absolute image: the card's max-content width is 0 */
-        .set { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .grid.cols-2 .set { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .grid :global(.card) { width: 100%; }
-    }
+    :global(:where(:root[data-portrait])) .set { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    :global(:where(:root[data-portrait])) .grid.cols-2 .set { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    :global(:where(:root[data-portrait])) .grid :global(.card) { width: 100%; }
     .hint { margin: 2px 0; padding: 0 var(--space-2); font-size: var(--text-mini, 11px); color: var(--color-ink-3); opacity: 0.7; }
     .opts { display: flex; flex-direction: column; gap: 2px; width: 230px; max-width: 100%; }
     .size { display: flex; flex-direction: column; gap: 1px; padding-left: var(--space-0); margin-bottom: var(--space-1); }

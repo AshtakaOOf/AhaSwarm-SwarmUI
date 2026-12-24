@@ -89,7 +89,7 @@ function applyRemote(dest: Record<string, any>, incoming: Record<string, any>, l
     return { changed, last: nextLast };
 }
 
-export const MOBILE_MQ = '(max-width: 768px)';
+const MOBILE_MQ = '(max-width: 768px)';
 const PORTRAIT_MQ = '(max-width: 768px) and (orientation: portrait)';
 const COARSE_MQ = '(pointer: coarse)';
 
@@ -474,10 +474,20 @@ export function afterSettingsLoad(fn: () => void): void {
 export const ui = new UiState();
 ui.applyHash();
 
+// css reads the device mode from the root, so it follows ui instead of repeating media queries
+function syncRootMode() {
+    const root = document.documentElement;
+    root.toggleAttribute('data-mobile', ui.mobile);
+    root.toggleAttribute('data-tablet', ui.tablet);
+    root.toggleAttribute('data-portrait', ui.portrait);
+}
+syncRootMode();
+
 if (typeof matchMedia === 'function') {
     const mq = matchMedia(MOBILE_MQ);
     mq.addEventListener('change', () => {
         ui.mobile = mq.matches;
+        syncRootMode();
         if (!mq.matches) {
             ui.paramsOpen = false;
             ui.batchOpen = false;
@@ -486,11 +496,13 @@ if (typeof matchMedia === 'function') {
     const cq = matchMedia(COARSE_MQ);
     const syncTablet = () => {
         ui.tablet = !mq.matches && cq.matches;
+        syncRootMode();
     };
     mq.addEventListener('change', syncTablet);
     cq.addEventListener('change', syncTablet);
     const pq = matchMedia(PORTRAIT_MQ);
     pq.addEventListener('change', () => {
         ui.portrait = pq.matches;
+        syncRootMode();
     });
 }

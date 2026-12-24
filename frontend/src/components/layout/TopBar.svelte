@@ -208,17 +208,13 @@
     .classic-narrow { display: none; }
     .grow { flex: 1; min-width: 0; }
     .top > .status { flex: 0 1 auto; }
-    @media (max-width: 768px) {
-        .top { padding: var(--space-1) var(--space-2); padding-top: max(var(--space-1), env(safe-area-inset-top)); gap: var(--space-1); }
-        .classic-wide { display: none; }
-        .classic-narrow { display: flex; }
-        .status { max-width: none; }
-        .queue-pop { width: auto; max-width: none; flex: 1; min-height: 0; max-height: none; overflow-x: hidden; overflow-y: auto; }
-        .brand { margin-left: var(--space-3); }
-        .brand-only .brand { margin-left: 0; }
-        .top :global(.back:disabled),
-        .top :global(.back[aria-disabled='true']) { background: var(--color-control); color: var(--color-ink-3); opacity: 1; }
-        .top :global(.back:disabled > *),
-        .top :global(.back[aria-disabled='true'] > *) { opacity: 1; color: var(--color-ink-3); }
-    }
+    :global(:where(:root[data-mobile])) .top { padding: var(--space-1) var(--space-2); padding-top: max(var(--space-1), env(safe-area-inset-top)); gap: var(--space-1); }
+    :global(:where(:root[data-mobile])) .classic-wide { display: none; }
+    :global(:where(:root[data-mobile])) .classic-narrow { display: flex; }
+    :global(:where(:root[data-mobile])) .status { max-width: none; }
+    :global(:where(:root[data-mobile])) .queue-pop { width: auto; max-width: none; flex: 1; min-height: 0; max-height: none; overflow-x: hidden; overflow-y: auto; }
+    :global(:where(:root[data-mobile])) .brand { margin-left: var(--space-3); }
+    :global(:where(:root[data-mobile])) .brand-only .brand { margin-left: 0; }
+    :global(:where(:root[data-mobile])) .top :global(.back:disabled), :global(:where(:root[data-mobile])) .top :global(.back[aria-disabled='true']) { background: var(--color-control); color: var(--color-ink-3); opacity: 1; }
+    :global(:where(:root[data-mobile])) .top :global(.back:disabled > *), :global(:where(:root[data-mobile])) .top :global(.back[aria-disabled='true'] > *) { opacity: 1; color: var(--color-ink-3); }
 </style>
