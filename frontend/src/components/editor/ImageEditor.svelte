@@ -340,7 +340,7 @@
         {#if narrow}
             <Popover bind:open={optsOpen} title="Tool options" label="Tool options">
                 {#snippet trigger(p)}<IconButton {...p} icon={LSlidersHorizontal} label="Tool options" pressed={optsOpen} />{/snippet}
-                <div class="pop-opts"><EditorToolOptions {editor} /></div>
+                <div class="pop-opts"><EditorToolOptions {editor} popover={true} /></div>
             </Popover>
             <button type="button" class="swatch" style="background:{editor.color}" aria-label="Colour" title="Colour" onclick={() => (colorOpen = true)}></button>
             <IconButton icon={LLayers} label="Layers" onclick={() => (layersOpen = true)} />
@@ -351,7 +351,7 @@
             {#if ui.tablet}
                 <Popover bind:open={optsOpen} title="Tool options" label="Tool options">
                     {#snippet trigger(p)}<Button {...p} icon={LSlidersHorizontal} aria-pressed={optsOpen}>Options</Button>{/snippet}
-                    <div class="pop-opts"><EditorToolOptions {editor} /></div>
+                    <div class="pop-opts"><EditorToolOptions {editor} popover={true} /></div>
                 </Popover>
                 <span class="grow"></span>
             {:else}

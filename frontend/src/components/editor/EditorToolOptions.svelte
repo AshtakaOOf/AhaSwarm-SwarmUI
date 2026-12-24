@@ -1,5 +1,6 @@
 <script lang="ts">
     import LCheck from '@lucide/svelte/icons/check';
+    import LChevronDown from '@lucide/svelte/icons/chevron-down';
     import LContrast from '@lucide/svelte/icons/contrast';
     import LFlipH from '@lucide/svelte/icons/flip-horizontal-2';
     import LFlipV from '@lucide/svelte/icons/flip-vertical-2';
@@ -13,9 +14,9 @@
     import LX from '@lucide/svelte/icons/x';
     import type { Editor } from '../../lib/editor/editor.svelte';
     import type { BrushKind } from '../../lib/editor/brush';
-    import { Button, Dropdown, IconButton, Slider, Toggle } from '../ui';
+    import { Button, Dropdown, Icon, IconButton, Menu, Slider, Toggle, type MenuItem } from '../ui';
 
-    let { editor }: { editor: Editor } = $props();
+    let { editor, popover = false }: { editor: Editor; popover?: boolean } = $props();
 
     const MESH = [{ value: '0', label: 'Off' }, ...[2, 3, 4, 5, 6].map(n => ({ value: `${n}`, label: `${n} × ${n} grid` }))];
     const meshCells = $derived(editor.xformRev >= 0 && editor.xform?.mesh ? `${editor.xform.cells}` : '0');
@@ -24,6 +25,14 @@
     const isBrush = $derived(editor.tool === 'brush' || editor.tool === 'airbrush' || editor.tool === 'eraser');
     const b = $derived(isBrush ? editor.brushes[editor.tool as BrushKind] : null);
     const selTool = $derived(editor.tool === 'rect' || editor.tool === 'ellipse' || editor.tool === 'lasso');
+    const selMenuItems = $derived<MenuItem[]>([
+        { label: 'Deselect', icon: LSquareX, shortcut: 'Ctrl+D', onselect: () => editor.deselect() },
+        { label: 'Invert', icon: LContrast, shortcut: 'Ctrl+Shift+I', onselect: () => editor.invertSelection() },
+        { label: 'Transform', icon: LScaling, shortcut: 'Ctrl+T', onselect: () => editor.startTransform() },
+        { label: 'Fill', icon: LPaintBucket, onselect: () => editor.fillSelected() },
+        { separator: true },
+        { label: 'Clear', icon: LTrash2, danger: true, onselect: () => editor.clearSelected() },
+    ]);
 </script>
 
 <div class="opts">
@@ -59,15 +68,30 @@
     {:else if editor.tool === 'move'}
         <Button icon={LScaling} onclick={() => editor.startTransform()}>Transform</Button>
     {/if}
-    {#if !editor.xform && (selTool || editor.hasSelection)}
+    {#if !editor.xform && selTool}
         <div class="sel">
-            {#if selTool}<Button icon={LSquareDashed} onclick={() => editor.selectAll()}>All</Button>{/if}
+            <Button icon={LSquareDashed} onclick={() => editor.selectAll()}>All</Button>
             <Button icon={LSquareX} disabled={!editor.hasSelection} onclick={() => editor.deselect()}>Deselect</Button>
             <Button icon={LContrast} disabled={!editor.hasSelection} onclick={() => editor.invertSelection()}>Invert</Button>
             <Button icon={LScaling} disabled={!editor.hasSelection} onclick={() => editor.startTransform()}>Transform</Button>
             <Button icon={LPaintBucket} disabled={!editor.hasSelection} onclick={() => editor.fillSelected()}>Fill</Button>
             <Button variant="danger" icon={LTrash2} disabled={!editor.hasSelection} onclick={() => editor.clearSelected()}>Clear</Button>
         </div>
+    {:else if !editor.xform && editor.hasSelection}
+        {#if popover}
+            <div class="font-semibold text-ink mb-1">Selection</div>
+            <div class="sel">
+                <Button icon={LSquareX} onclick={() => editor.deselect()}>Deselect</Button>
+                <Button icon={LContrast} onclick={() => editor.invertSelection()}>Invert</Button>
+                <Button icon={LScaling} onclick={() => editor.startTransform()}>Transform</Button>
+                <Button icon={LPaintBucket} onclick={() => editor.fillSelected()}>Fill</Button>
+                <Button variant="danger" icon={LTrash2} onclick={() => editor.clearSelected()}>Clear</Button>
+            </div>
+        {:else}
+            <Menu items={selMenuItems} label="Selection">
+                {#snippet trigger(p)}<Button {...p} icon={LSquareDashed}>Selection <Icon icon={LChevronDown} /></Button>{/snippet}
+            </Menu>
+        {/if}
     {/if}
 </div>
 
