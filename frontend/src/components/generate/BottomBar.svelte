@@ -20,6 +20,25 @@
     const loadModels = lazy(() => import('../models/ModelsPage.svelte'));
     const loadModelInfo = lazy(() => import('../models/ModelInfoDialog.svelte'));
     let modelInfo = $state<ModelInfo | null>(null);
+    let lorasEl = $state<HTMLDivElement>();
+    let loraFade = $state(false);
+    function syncLoraFade() {
+        const el = lorasEl;
+        loraFade = !!el && el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+    }
+    $effect(() => {
+        const el = lorasEl;
+        if (!el) return;
+        const ro = new ResizeObserver(syncLoraFade);
+        ro.observe(el);
+        if (el.firstElementChild) ro.observe(el.firstElementChild);
+        syncLoraFade();
+        return () => ro.disconnect();
+    });
+    $effect(() => {
+        paramState.loras.length;
+        queueMicrotask(syncLoraFade);
+    });
     // right-click the model selector: same info modal as the models browser
     async function openModelInfo(e: MouseEvent) {
         e.preventDefault();
@@ -186,7 +205,7 @@
             {/each}
         </div>
     {/if}
-    <div class="loras"><LoraBar /></div>
+    <div class="loras" class:fade={loraFade} bind:this={lorasEl} onscroll={syncLoraFade}><LoraBar /></div>
 {/snippet}
 
 {#if modelInfo}
@@ -246,6 +265,10 @@
     .lbl { white-space: nowrap; font-size: var(--font-size-sm); }
     .chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
     .loras { flex: 1 1 140px; min-width: 0; }
+    .info .loras { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+    .info .loras.fade { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+    .info .loras > :global(.loras) { flex-wrap: nowrap; }
+    .info .loras :global(.lora) { flex: none; max-width: none; }
     .gen { flex: none; display: flex; align-items: stretch; padding: var(--space-1) var(--space-2) var(--space-1) 0; }
     .gen :global(.gc) { height: 100%; }
     .gen :global(.gc .btn), .gen :global(.gc .ui-group-btns), .gen :global(.gc .ctl) { height: 100%; }
