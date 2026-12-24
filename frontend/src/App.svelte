@@ -20,7 +20,7 @@
     import { installNavGuard } from './lib/util/navGestures';
     import { checkAppVersion } from './lib/pwa.svelte';
     import { keepTabAwake } from './lib/util/tabLock';
-    import { watchSwarmUpdates } from './lib/swarmUpdate';
+    import { watchSwarmUpdates, checkSwarmUpdates } from './lib/swarmUpdate';
 
     // pages other than Generate are separate chunks, loaded and mounted on first visit, then kept alive
     const LAZY: Partial<Record<Page, () => Promise<{ default: Component }>>> = {
@@ -102,7 +102,7 @@
     onMount(() => {
         boot();
         const onHash = () => ui.applyHash();
-        const onVis = () => { if (!document.hidden) void checkAppVersion(); };
+        const onVis = () => { if (!document.hidden) { void checkAppVersion(); void checkSwarmUpdates(); } };
         window.addEventListener('hashchange', onHash);
         window.addEventListener('popstate', onHash);
         window.addEventListener('focus', onVis);

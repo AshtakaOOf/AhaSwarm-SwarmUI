@@ -2,6 +2,7 @@ import { api } from '../api/swarm';
 import type { CurrentStatus, GenWSMessage } from '../api/types';
 import { resolveUrl, type WSHandle } from '../api/client';
 import { paramState } from './params.svelte';
+import { checkSwarmUpdates } from '../swarmUpdate';
 import { ui } from './ui.svelte';
 import { presetState } from './presets.svelte';
 import { userSettings } from './usersettings.svelte';
@@ -216,6 +217,7 @@ class GenState {
     startStatusPolling(): void {
         let polling = false;
         let failMs = 0;
+        let backendKey = '';
         const tick = async () => {
             // one at a time: a stalled poll every 2s fills the browser's per-host connection pool
             if (document.hidden || polling) {
@@ -225,6 +227,12 @@ class GenState {
             try {
                 const st = await api.getCurrentStatus();
                 this.applyStatus(st);
+                const b = st.backend_status;
+                const key = `${b?.status ?? ''}|${b?.any_loading ?? ''}|${(st.supported_features ?? []).join(',')}`;
+                if (this.statusError || (backendKey && key !== backendKey)) {
+                    void checkSwarmUpdates(true);
+                }
+                backendKey = key;
                 this.statusError = null;
                 this.clearUpdating();
                 failMs = 0;
