@@ -72,7 +72,7 @@
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (focusable so the details can be scrolled with the keyboard) -->
     <div class="desc" tabindex="0" use:scrollHint>
         {#if ontitleclick}<button type="button" class="head tbtn" onclick={ontitleclick}>{title}</button>{:else}<div class="head">{title}</div>{/if}
-        {#if subtitle}<div class="sub">{subtitle}</div>{/if}
+        {#if subtitle}{#if ontitleclick}<button type="button" class="sub tbtn" onclick={ontitleclick}>{subtitle}</button>{:else}<div class="sub">{subtitle}</div>{/if}{/if}
         {#if extra}<div class="extra">{@render extra()}</div>{/if}
         {#if facts.length}<KeyValueList label="Details" items={facts} inline />{/if}
         {#if description}<div class="blurb">{#if html}{@html description}{:else}{description}{/if}</div>{/if}

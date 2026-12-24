@@ -304,7 +304,7 @@
                                 {/if}
                             {/snippet}
                             {#snippet overlay()}
-                                <IconButton icon={LStar} fill={isStarred(m) ? 'currentColor' : 'none'} label="{isStarred(m) ? 'Unstar' : 'Star'} {m.name}" pressed={isStarred(m)} onclick={() => toggleModelStar(m)} />
+                                <IconButton class="model-star" icon={LStar} fill={isStarred(m) ? 'currentColor' : 'none'} label="{isStarred(m) ? 'Unstar' : 'Star'} {m.name}" pressed={isStarred(m)} onclick={() => toggleModelStar(m)} />
                                 <IconButton icon={LInfo} label="Details for {m.name}" pressed={selected?.name === m.name} onclick={() => (selected = selected?.name === m.name ? null : m)} />
                             {/snippet}
                         </BrowserCard>

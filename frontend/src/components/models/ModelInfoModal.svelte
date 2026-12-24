@@ -312,6 +312,7 @@
     :global(.mi-modal > footer)::before { content: ""; position: absolute; inset: -56px 0 0; z-index: -1; pointer-events: none;
         background: linear-gradient(to top, var(--param-panel-bg) 40%, transparent); }
     :global(.mi-modal > .body) { padding-bottom: 64px; }
+    @media (max-width: 768px) { :global(.mi-modal > .body) { padding-bottom: 128px; } }
     .desc { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--color-ink-2); font-size: var(--text-ui); line-height: 1.5; }
     @container (max-width: 560px) { .mi { flex-direction: column; align-items: stretch; } .pv { flex: none; width: 180px; max-width: 100%; margin-inline: auto; } }
     @media (max-width: 560px) { .mi { flex-direction: column; align-items: stretch; } .pv { flex: none; width: 180px; max-width: 100%; margin-inline: auto; } }

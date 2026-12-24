@@ -82,8 +82,15 @@
 .bf .info .ctl[aria-pressed="true"]:hover:not(:active) { background: var(--color-accent-hover); }
 .bf .info .ctl-danger { background: var(--color-danger); color: var(--color-danger-fg); }
 .bf .info .ctl-danger:hover:not(:active) { background: var(--color-danger-hover); }
+.bf-cards .tile:has(> .info .model-star):where(:hover, :focus-within, :has([aria-pressed="true"]), :has([aria-expanded="true"])) :is(.head, .sub) { padding-right: calc(var(--spacing-ctl) * 2 + 4px); }
+@media (max-width: 768px), (pointer: coarse) {
+  .bf-cards .tile:has(> .info .model-star) > .info { flex-direction: column; }
+  .bf-cards .tile:has(> .info .model-star) > .desc { padding-right: calc(var(--spacing-ctl) + 2px); }
+  .bf-cards .tile:has(> .info .model-star) :is(.head, .sub) { padding-right: 0; }
+}
 
 :where(.bf) .tbtn { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: inherit; cursor: pointer; border-radius: var(--radius-sm); }
-.bf .tbtn:hover .ft, .bf .head.tbtn:hover { text-decoration: underline; color: var(--color-ink); }
+.bf .tbtn:hover .ft, .bf :is(.head, .sub).tbtn:hover,
+.bf .head.tbtn:hover + .sub.tbtn, .bf .head.tbtn:has(+ .sub.tbtn:hover) { text-decoration: underline; color: var(--color-ink); }
 .bf-list .fname.tbtn, .bf-details .fname.tbtn { width: auto; }
 .bf .tbtn:focus-visible { outline: var(--focus-ring); }
