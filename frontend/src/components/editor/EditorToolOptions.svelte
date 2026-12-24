@@ -1,10 +1,15 @@
 <script lang="ts">
     import LCheck from '@lucide/svelte/icons/check';
+    import LContrast from '@lucide/svelte/icons/contrast';
     import LFlipH from '@lucide/svelte/icons/flip-horizontal-2';
     import LFlipV from '@lucide/svelte/icons/flip-vertical-2';
+    import LPaintBucket from '@lucide/svelte/icons/paint-bucket';
     import LRotateCcw from '@lucide/svelte/icons/rotate-ccw';
     import LRotateCw from '@lucide/svelte/icons/rotate-cw';
     import LScaling from '@lucide/svelte/icons/scaling';
+    import LSquareDashed from '@lucide/svelte/icons/square-dashed';
+    import LSquareX from '@lucide/svelte/icons/square-x';
+    import LTrash2 from '@lucide/svelte/icons/trash-2';
     import LX from '@lucide/svelte/icons/x';
     import type { Editor } from '../../lib/editor/editor.svelte';
     import type { BrushKind } from '../../lib/editor/brush';
@@ -21,7 +26,7 @@
     const selTool = $derived(editor.tool === 'rect' || editor.tool === 'ellipse' || editor.tool === 'lasso');
 </script>
 
-<div class="opts ui-dense">
+<div class="opts">
     {#if editor.xform}
         <div class="sel">
             <IconButton icon={LFlipH} label="Flip horizontal" onclick={() => editor.xformFlip(true)} />
@@ -29,11 +34,11 @@
             <IconButton icon={LRotateCcw} label="Rotate 90° left" onclick={() => editor.xformRotate90(-1)} />
             <IconButton icon={LRotateCw} label="Rotate 90° right" onclick={() => editor.xformRotate90(1)} />
         </div>
-        <div class="warp"><span class="lbl">Warp</span><Dropdown size="sm" ariaLabel="Warp grid" options={MESH} value={meshCells} onchange={(v: string) => editor.xformMesh(Number(v) || null)} /></div>
+        <div class="warp"><span class="lbl">Warp</span><Dropdown ariaLabel="Warp grid" options={MESH} value={meshCells} onchange={(v: string) => editor.xformMesh(Number(v) || null)} /></div>
         <span class="hint">{meshCells !== '0' ? 'Drag the points to warp.' : 'Drag handles to resize (Shift keeps proportions), outside the box to rotate.'}</span>
         <div class="sel">
-            <Button size="sm" icon={LX} onclick={() => editor.cancelTransform()}>Cancel</Button>
-            <Button size="sm" variant="primary" icon={LCheck} onclick={() => editor.applyTransform()}>Apply</Button>
+            <Button icon={LX} onclick={() => editor.cancelTransform()}>Cancel</Button>
+            <Button variant="primary" icon={LCheck} onclick={() => editor.applyTransform()}>Apply</Button>
         </div>
     {:else if editor.tool === 'text'}
         {#if editor.editingText === null}
@@ -60,7 +65,7 @@
         <span class="hint">Draw a shape to fill it with the primary colour.</span>
     {:else if editor.tool === 'move'}
         <span class="hint">{editor.hasSelection ? 'Drag to move the selected pixels.' : 'Drag to move the layer.'} Shift locks the direction.</span>
-        <Button size="sm" icon={LScaling} onclick={() => editor.startTransform()}>Transform</Button>
+        <Button icon={LScaling} onclick={() => editor.startTransform()}>Transform</Button>
     {:else if editor.tool === 'eyedropper'}
         <span class="hint">Click to pick a colour. Alt + click works with any tool.</span>
     {:else if editor.tool === 'hand'}
@@ -68,12 +73,12 @@
     {/if}
     {#if !editor.xform && (selTool || editor.hasSelection)}
         <div class="sel">
-            {#if selTool}<Button size="sm" onclick={() => editor.selectAll()}>All</Button>{/if}
-            <Button size="sm" disabled={!editor.hasSelection} onclick={() => editor.deselect()}>Deselect</Button>
-            <Button size="sm" disabled={!editor.hasSelection} onclick={() => editor.invertSelection()}>Invert</Button>
-            <Button size="sm" icon={LScaling} disabled={!editor.hasSelection} onclick={() => editor.startTransform()}>Transform</Button>
-            <Button size="sm" disabled={!editor.hasSelection} onclick={() => editor.fillSelected()}>Fill</Button>
-            <Button size="sm" variant="danger" disabled={!editor.hasSelection} onclick={() => editor.clearSelected()}>Clear</Button>
+            {#if selTool}<Button icon={LSquareDashed} onclick={() => editor.selectAll()}>All</Button>{/if}
+            <Button icon={LSquareX} disabled={!editor.hasSelection} onclick={() => editor.deselect()}>Deselect</Button>
+            <Button icon={LContrast} disabled={!editor.hasSelection} onclick={() => editor.invertSelection()}>Invert</Button>
+            <Button icon={LScaling} disabled={!editor.hasSelection} onclick={() => editor.startTransform()}>Transform</Button>
+            <Button icon={LPaintBucket} disabled={!editor.hasSelection} onclick={() => editor.fillSelected()}>Fill</Button>
+            <Button variant="danger" icon={LTrash2} disabled={!editor.hasSelection} onclick={() => editor.clearSelected()}>Clear</Button>
         </div>
     {/if}
 </div>
