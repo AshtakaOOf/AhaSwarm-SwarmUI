@@ -122,40 +122,42 @@
 </section>
 
 <style>
-    .cur { height: 100%; display: flex; flex-direction: column; min-height: 0; container-type: size; }
-    .body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-    .stage { position: relative; flex: 1 1 60%; min-height: 120px; display: flex; align-items: center; justify-content: center; padding: var(--space-1); overflow: hidden; }
+    .cur { height: 100%; display: flex; flex-direction: column; min-height: 0; container-type: size; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; overscroll-behavior-x: none; touch-action: pan-y; }
+    .cur:has(.stage.idle) { overflow: hidden; }
+    .body { flex: 1 0 auto; min-height: 100%; display: flex; flex-direction: column; }
+    .body:has(.stage.idle) { flex: 1 1 0; height: 100%; min-height: 0; }
+    .stage { position: relative; flex: none; height: auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: var(--space-1); overflow: visible; }
+    .stage:only-child { flex: 1 1 auto; }
     .stage.idle > :global(.mx-auto) { position: absolute; top: 50%; left: 50%; width: max-content; max-width: calc(100% - 2 * var(--space-4)); transform: translate(-50%, -50%); margin-top: 0; }
-    .imgbtn { all: unset; display: block; width: 100%; height: 100%; cursor: zoom-in; }
+    .imgbtn { all: unset; display: block; width: 100%; height: auto; cursor: zoom-in; }
     .imgbtn:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
-    .stage img, .stage :global(.ui-video) { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .stage img, .stage :global(.ui-video) { width: 100%; height: auto; max-height: calc(60cqh - 2 * var(--space-1)); object-fit: contain; display: block; }
+    .stage:only-child img, .stage:only-child :global(.ui-video) { max-height: calc(100cqh - 2 * var(--space-1)); }
     .stage { --vp-clear-x: 30px; --vp-clear-b: 30px; }
     .stage :global(.ui-audio) { max-width: calc(100% - 60px); }
     .stage.cover img { object-fit: cover; }
-    .extras { flex: 0 1 auto; min-height: 0; max-height: 40%; display: flex; flex-direction: column; gap: var(--space-1); padding: 0 var(--space-2) var(--space-1); }
+    .extras { flex: none; min-height: 0; max-height: none; display: flex; flex-direction: column; gap: var(--space-1); padding: 0 var(--space-2) var(--space-1); overflow: visible; }
     .over { position: absolute; z-index: 2; }
     .edit { position: absolute; z-index: 2; top: var(--space-2); right: var(--space-2); display: flex; align-items: center; gap: var(--space-1); }
     .dropping { background: var(--color-control-active); }
     .welcome { white-space: pre-wrap; }
     .welcome :global(a) { color: var(--color-link); }
-    .meta { min-height: 0; overflow: auto; }
+    .meta { min-height: 0; overflow: visible; }
     /* portrait / square image and room for it: metadata column to the right; otherwise (landscape or narrow) below */
     @container (min-width: 600px) {
-        .body.side { flex-direction: row; }
-        .body.side .stage { flex: 1 1 auto; }
+        .body.side { flex: 1 1 0; flex-direction: row; height: 100%; min-height: 0; overflow: hidden; }
+        .body.side .stage { flex: 1 1 auto; min-height: 120px; overflow: hidden; }
+        .body.side .imgbtn { height: 100%; }
+        .body.side .stage img, .body.side .stage :global(.ui-video) { height: 100%; max-height: none; }
         .body.side .extras { flex: 0 0 clamp(260px, 36%, 420px); max-height: none; padding: var(--space-2); overflow: hidden; }
+        .body.side .meta { overflow: auto; }
     }
     @media (max-width: 768px) {
-        .cur { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; overscroll-behavior-x: none; touch-action: pan-y; }
-        .body, .body.side { flex-direction: column; height: auto; min-height: 100%; }
-        .stage { flex: none; height: auto; min-height: 0; overflow: visible; }
-        .cur:has(.stage.idle) { overflow: hidden; }
-        .body:has(.stage.idle) { height: 100%; min-height: 0; }
-        .stage.idle { flex: 1 1 auto; }
-        .stage img, .stage :global(.ui-video) { height: auto; max-height: none; }
-        .imgbtn { height: auto; }
-        .extras { flex: none; max-height: none; overflow: visible; }
-        .body.side .extras { flex: none; max-height: none; overflow: visible; width: 100%; }
-        .meta { overflow: visible; }
+        .body.side { flex: 1 0 auto; flex-direction: column; height: auto; min-height: 100%; overflow: visible; }
+        .body.side .stage { flex: none; min-height: 0; overflow: visible; }
+        .body.side .imgbtn { height: auto; }
+        .stage img, .stage :global(.ui-video), .body.side .stage img, .body.side .stage :global(.ui-video) { height: auto; max-height: none; }
+        .body.side .extras { flex: none; max-height: none; padding: 0 var(--space-2) var(--space-1); overflow: visible; width: 100%; }
+        .body.side .meta { overflow: visible; }
     }
 </style>
