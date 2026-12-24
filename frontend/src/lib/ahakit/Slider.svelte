@@ -81,7 +81,7 @@
     String(Math.trunc(Math.abs(lo))).length + (lo < 0 ? 1 : 0) + (stepDecimals ? stepDecimals + 1 : 0),
     String(Math.trunc(Math.abs(hi))).length + (hi < 0 ? 1 : 0) + (stepDecimals ? stepDecimals + 1 : 0),
   ));
-  const numWidth = $derived(`calc(${numChars}ch + 16px + ${steppers ? 'var(--size-stepper)' : '0px'})`);
+  const numWidth = $derived(`calc(${numChars}ch + 16px + ${steppers ? 'var(--size-steps, var(--size-stepper))' : '0px'})`);
   const pos = $derived(clamp(pot ? potToLinear(value, hi, lo) : value, rMin, rMax));
   const pct = $derived(rMax > rMin ? ((pos - rMin) / (rMax - rMin)) * 100 : 0);
 

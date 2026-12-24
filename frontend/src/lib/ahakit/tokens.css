@@ -117,3 +117,9 @@
     --size-control-sm: var(--spacing-ctl);
   }
 }
+
+@media (max-width: 768px) {
+  :root {
+    --size-steps: calc(var(--size-stepper) * 2 + 1px);
+  }
+}

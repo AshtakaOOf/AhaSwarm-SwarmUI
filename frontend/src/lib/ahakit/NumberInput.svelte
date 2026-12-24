@@ -361,4 +361,22 @@
     padding: 0 var(--space-1);
     text-align: center;
   }
+  @media (max-width: 768px) {
+    .md.steppers .steps {
+      flex-direction: row-reverse;
+      width: var(--size-steps, var(--size-stepper));
+      gap: 1px;
+    }
+    /* narrow .num rows (folder depth) keep the stacked column */
+    :global(.num) .md.steppers .steps {
+      flex-direction: column;
+      width: var(--size-stepper);
+      gap: 0;
+    }
+    :global(.ui-slider .num) .md.steppers .steps {
+      flex-direction: row-reverse;
+      width: var(--size-steps, var(--size-stepper));
+      gap: 1px;
+    }
+  }
 </style>
