@@ -87,7 +87,19 @@
             const res = await api.listImages(at, usedDepth, sort, reverse, filter.trim() || null);
             if (seq !== loadSeq) return;
             folders = (res.folders ?? []).filter(f => !f.includes('/')).sort();
-            files = (res.files ?? []).filter(f => !f.src.endsWith('.html'));
+            const next = (res.files ?? []).filter(f => !f.src.endsWith('.html'));
+            const previous = filesPath === at && files.length ? files : hit?.files ?? [];
+            const same = (x: HistoryFile, y: HistoryFile | undefined) => !!y && x.src === y.src && x.metadata === y.metadata;
+            if (previous.length === next.length && next.every((f, i) => same(f, previous[i]))) {
+                files = previous;
+            }
+            else if (previous.length) {
+                const bySrc = new Map(previous.map(f => [f.src, f]));
+                files = next.map(f => { const old = bySrc.get(f.src); return same(f, old) ? old! : f; });
+            }
+            else {
+                files = next;
+            }
             filesPath = at;
             listings.set(key, { path: at, folders, files });
             rememberFolders(path, res.folders ?? []);
@@ -320,13 +332,19 @@
 
     const canStar = $derived(hasPermission('user_star_images') && imageActionOn('star'));
     const canDelete = $derived(hasPermission('user_delete_image') && imageActionOn('delete'));
+    const stars = new WeakMap<HistoryFile, boolean>();
     const isStarredFile = (f: HistoryFile) => {
-        try {
-            return !!JSON.parse(f.metadata ?? '{}')?.is_starred;
+        let starred = stars.get(f);
+        if (starred === undefined) {
+            try {
+                starred = !!JSON.parse(f.metadata ?? '{}')?.is_starred;
+            }
+            catch {
+                starred = false;
+            }
+            stars.set(f, starred);
         }
-        catch {
-            return false;
-        }
+        return starred;
     };
     async function bulkStar(on: boolean) {
         for (const f of selFiles) {
@@ -476,10 +494,10 @@
             <!-- windowed: only visible rows are mounted -->
             <VirtualGrid items={visFiles} key={(f: HistoryFile, i: number) => visEachKeys[i]} {...layout} class={formatClass(viewFormat)} label="Images">
                 {#snippet item(f: HistoryFile, i: number)}
-                    {@const inf = info(f)}
+                    {@const inf = viewFormat.includes('Cards') || viewFormat === 'Details List' ? info(f) : null}
                     <div class="cell" data-hist-i={i}>
-                    <BrowserCard thumb={0} labelFit={labelFit(viewFormat)} src={thumb(f)} alt={fileName(f.src)} title={fileName(f.src)} facts={facts(inf)} description={inf.prompt}
-                        cols={[inf.prompt, inf.model, inf.res, inf.seed]}
+                    <BrowserCard format={viewFormat} thumb={0} labelFit={labelFit(viewFormat)} src={thumb(f)} alt={fileName(f.src)} title={fileName(f.src)} facts={inf && viewFormat.includes('Cards') ? facts(inf) : []} description={inf && viewFormat.includes('Cards') ? inf.prompt : ''}
+                        cols={inf && viewFormat === 'Details List' ? [inf.prompt, inf.model, inf.res, inf.seed] : []}
                         selectable={multi} selecting={multi} checked={selected.has(f.src)} selected={!multi && gen.current?.src === fullSrc(f)}
                         onclick={(e: MouseEvent) => clickFile(f, i, e)}
                         oncheck={(_c: boolean, e: MouseEvent) => clickFile(f, i, { shiftKey: e.shiftKey, ctrlKey: true, metaKey: false } as MouseEvent)}

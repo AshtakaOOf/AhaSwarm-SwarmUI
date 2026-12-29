@@ -253,13 +253,30 @@
       shade();
     }
     // re-check what is under the chevron after layout settles (pane resized, image loaded, content scrolled)
-    const settle = () => requestAnimationFrame(shade);
+    let shadeFrame = 0;
+    // every loaded thumbnail fires this, so combine them into one hit test
+    const settle = () => {
+      if (shadeFrame) return;
+      shadeFrame = requestAnimationFrame(() => { shadeFrame = 0; shade(); });
+    };
     let idle = 0;
-    const scrolled = () => { clearTimeout(idle); idle = window.setTimeout(shade, 120); };
+    const scrolled = () => {
+      clearTimeout(idle);
+      idle = window.setTimeout(() => { idle = 0; shade(); }, 120);
+    };
+    let loadTimer = 0;
+    // thumbnails load throughout a scroll; only recheck the splitter once they settle
+    const imageLoaded = () => {
+      if (idle || loadTimer) return;
+      loadTimer = window.setTimeout(() => {
+        loadTimer = 0;
+        if (!idle) settle();
+      }, 120);
+    };
     const ro = new ResizeObserver(settle);
     ro.observe(host);
     host.addEventListener('scroll', scrolled, { capture: true, passive: true });
-    host.addEventListener('load', settle, true);
+    host.addEventListener('load', imageLoaded, true);
     settle();
     const onmove = (e: PointerEvent) => {
       if (e.pointerType === 'touch') return;
@@ -272,10 +289,12 @@
       ro.disconnect();
       host.removeEventListener('scroll', scrolled, true);
       clearTimeout(idle);
-      host.removeEventListener('load', settle, true);
+      clearTimeout(loadTimer);
+      host.removeEventListener('load', imageLoaded, true);
       host.removeEventListener('pointermove', onmove);
       host.removeEventListener('pointerleave', onmove);
       if (raf) cancelAnimationFrame(raf);
+      if (shadeFrame) cancelAnimationFrame(shadeFrame);
     };
   });
 

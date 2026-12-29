@@ -89,9 +89,20 @@ function archCorrect(m: ModelInfo, cur: string | null): boolean {
     return true;
 }
 
+const archIndexes = new WeakMap<[string, string][], Map<string, string>>();
 function archOfModel(subtype: string, name: string): string | null {
-    const clean = cleanModelName(name);
-    return (paramState.models[subtype] ?? []).find(([n]) => cleanModelName(n) === clean)?.[1] ?? null;
+    const list = paramState.models[subtype];
+    if (!list) return null;
+    let index = archIndexes.get(list);
+    if (!index) {
+        index = new Map();
+        for (const [n, arch] of list) {
+            const clean = cleanModelName(n);
+            if (!index.has(clean)) index.set(clean, arch);
+        }
+        archIndexes.set(list, index);
+    }
+    return index.get(cleanModelName(name)) ?? null;
 }
 
 function compatOfModel(name: string): string | null {
@@ -141,14 +152,20 @@ export function checkIncompatibleEnabled(): void {
 }
 
 // classic greys sub-models (loras, vaes, embeddings, controlnets) that fit none of the enabled base-model params
-export function isModelArchCorrect(m: ModelInfo): boolean {
+export function modelArchChecker(): (m: ModelInfo) => boolean {
+    const compats: string[] = [];
     for (const p of paramState.params) {
         if (p.type !== 'model' || p.subtype !== 'Stable-Diffusion' || !paramState.isEnabled(p)) continue;
         const v = `${paramState.values[p.id] ?? ''}`;
         const compat = v ? compatOfModel(v) : null;
-        if (compat && archCorrect(m, compat)) return true;
+        if (compat) compats.push(compat);
     }
-    return archCorrect(m, paramState.model?.compat || null);
+    const main = paramState.model?.compat || null;
+    return (m) => compats.some((compat) => archCorrect(m, compat)) || archCorrect(m, main);
+}
+
+export function isModelArchCorrect(m: ModelInfo): boolean {
+    return modelArchChecker()(m);
 }
 
 // shared by the models browser and the model selector's right-click info modal

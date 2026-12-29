@@ -17,7 +17,7 @@
     import type { ModelInfo } from '../../lib/api/types';
     import { resolveUrl } from '../../lib/api/client';
     import { cleanModelName, paramState } from '../../lib/state/params.svelte';
-    import { isModelActive, isModelArchCorrect, isModelStarred, modelActionLabel, modelFoldersOf, modelPreviewSrc, toggleModelStar as toggleModelStarShared, useBrowserModel } from '../../lib/state/models';
+    import { isModelActive, modelArchChecker, modelActionLabel, modelFoldersOf, modelPreviewSrc, toggleModelStar as toggleModelStarShared, useBrowserModel } from '../../lib/state/models';
     import { ui } from '../../lib/state/ui.svelte';
     import { presetState } from '../../lib/state/presets.svelte';
     import { untrack } from 'svelte';
@@ -100,6 +100,15 @@
     function setFormat(v: string) { formats[subtype] = v; saveFormat(`models.${subtype}`, v); }
     const viewFormat = $derived(coerceFormat(format, ui.portrait));
     const strip = (h: unknown) => stripHtml(h, true);
+    const descriptions = new WeakMap<ModelInfo, string>();
+    function cachedDescription(m: ModelInfo): string {
+        let d = descriptions.get(m);
+        if (d === undefined) {
+            d = strip(m.description) ? descriptionHtml(m.description) : '';
+            descriptions.set(m, d);
+        }
+        return d;
+    }
     const isCards = $derived(viewFormat.includes('Cards'));
     const layout = $derived(formatLayout(viewFormat, ui.portrait));
 
@@ -171,10 +180,12 @@
         return files.filter(f => inFolder(f.name) && (!q || (haystacks.get(f.name) ?? '').includes(q)));
     });
 
-    const isStarred = (m: ModelInfo) => isModelStarred(subtype, m);
+    const isStarred = (m: ModelInfo) => starred.has(m.name);
     const toggleModelStar = (m: ModelInfo) => toggleModelStarShared(subtype, m);
 
-    const ordered = $derived([...shown].sort((a, b) => Number(isStarred(b)) - Number(isStarred(a))));
+    const starred = $derived(new Set(presetState.userData?.starred_models?.[subtype] ?? []));
+    const ordered = $derived(starred.size ? [...shown].sort((a, b) => Number(starred.has(b.name)) - Number(starred.has(a.name))) : shown);
+    const archCorrect = $derived(modelArchChecker());
 
     const canEditWc = $derived(subtype === 'Wildcards' && hasPermission('edit_wildcards'));
     const isActive = (m: ModelInfo) => isModelActive(subtype, m);
@@ -265,13 +276,13 @@
                 <VirtualGrid items={ordered} key={(m: ModelInfo) => m.name} {...layout} class={formatClass(viewFormat)} label={subtype}>
                     {#snippet item(m: ModelInfo)}
                         {@const wc = subtype === 'Wildcards'}
-                        <BrowserCard thumb={isListFormat(viewFormat) ? 96 : layout.rowHeight * 2} labelFit={labelFit(viewFormat)} src={modelPreviewSrc(m.preview_image || m.image)} placeholder="No preview"
+                        <BrowserCard format={viewFormat} thumb={isListFormat(viewFormat) ? 96 : layout.rowHeight * 2} labelFit={labelFit(viewFormat)} src={modelPreviewSrc(m.preview_image || m.image)} placeholder="No preview"
                             title={wc ? (m.name.split('/').pop() ?? m.name) : (m.title || clean(m.name.split('/').pop() ?? m.name))}
                             subtitle={wc ? (m.name.includes('/') ? m.name.slice(0, m.name.lastIndexOf('/')) : '') : (m.author ? `by ${m.author}` : '')}
                             facts={isCards && !wc ? modelFacts(m, subtype, viewFormat.startsWith('Small') ? 'small' : 'card') : []}
-                            description={wc ? (isCards ? wildcardPreview(m.raw) : '') : (isCards && strip(m.description) ? descriptionHtml(m.description) : '')} html={!wc}
+                            description={wc ? (isCards ? wildcardPreview(m.raw) : '') : (isCards ? cachedDescription(m) : '')} html={!wc}
                             selected={isActive(m)} onclick={() => use(m)}
-                            dimmed={!wc && subtype !== 'Stable-Diffusion' && !isActive(m) && !m.loaded && !isModelArchCorrect(m)}
+                            dimmed={!wc && subtype !== 'Stable-Diffusion' && !isActive(m) && !m.loaded && !archCorrect(m)}
                             ontitleclick={() => (selected = m)}
                             oncontextmenu={canEditWc ? (e: MouseEvent) => openWcMenu(m, e) : undefined}
                             ontileclick={(e: MouseEvent) => { if (isListFormat(viewFormat) && !(e.target as HTMLElement).closest('button, a, .desc')) use(m); }}>

@@ -4,7 +4,7 @@
   import ImageOff from '@lucide/svelte/icons/image-off';
   import ImageIcon from '@lucide/svelte/icons/image';
   import LoaderCircle from '@lucide/svelte/icons/loader-circle';
-  import { cachedImage, holdImage, loadImage } from './imageCache';
+  import { cachedImage, holdImage, requestImage, watchImage } from './imageCache';
 
   type Props = {
     src: string;
@@ -41,6 +41,7 @@
   let { src, alt = '', title, caption, badge, rowHeight, ratio, selected = false, aspect = '1 / 1', fit = 'cover', eager = false, video = false, autoplay = true, live = false, busy = false, cache = false, thumb = 0, area = false, selectable = false, checked = $bindable(false), selecting = false, onclick, oncontextmenu, oncheck, overlay, placeholder }: Props = $props();
 
   let img: HTMLImageElement | undefined = $state();
+  let figure: HTMLElement;
   const useCache = $derived(cache && !video && !live);
   let cachedSrc = $state<string | undefined>(untrack(() => (useCache ? cachedImage(src, thumb, area) : undefined)));
   const shownSrc = $derived(useCache ? cachedSrc ?? '' : src);
@@ -48,10 +49,22 @@
     if (!useCache || !src) return;
     let alive = true;
     let release = () => {};
+    let cancel = () => {};
     const hit = cachedImage(src, thumb, area);
     if (hit) { cachedSrc = hit; release = holdImage(src, thumb, area); }
-    else loadImage(src, thumb, area).then((u) => { if (!alive) return; cachedSrc = u; release = holdImage(src, thumb, area); });
-    return () => { alive = false; release(); };
+    else {
+      const s = src, t = thumb, a = area;
+      const watch = figure && !eager ? watchImage(figure) : undefined;
+      const req = requestImage(s, t, a, () => (watch ? watch.state.visible : true));
+      cancel = () => { req.cancel(); watch?.stop(); };
+      req.promise.then((u) => {
+        watch?.stop();
+        if (!alive) return;
+        cachedSrc = u;
+        release = holdImage(s, t, a);
+      });
+    }
+    return () => { alive = false; cancel(); release(); };
   });
   let vid: HTMLVideoElement | undefined = $state();
   let status = $state<'loading' | 'done' | 'error'>('loading');
@@ -76,7 +89,7 @@
   };
 </script>
 
-<figure class="card group relative isolate m-0 flex min-w-0 flex-col overflow-hidden rounded-ui {selected || checked ? 'bg-active is-sel' : onclick ? 'bg-panel hover:bg-hover' : 'bg-panel'} {selecting || checked ? 'is-selecting' : ''} {rowHeight ? 'is-row' : ''}" style:height={rowHeight} {title} {oncontextmenu}>
+<figure bind:this={figure} class="card group relative isolate m-0 flex min-w-0 flex-col overflow-hidden rounded-ui {selected || checked ? 'bg-active is-sel' : onclick ? 'bg-panel hover:bg-hover' : 'bg-panel'} {selecting || checked ? 'is-selecting' : ''} {rowHeight ? 'is-row' : ''}" style:height={rowHeight} {title} {oncontextmenu}>
   <svelte:element this={onclick ? 'button' : 'div'} class="card-btn shim relative block {rowHeight ? 'h-full w-auto' : 'w-full'} overflow-hidden bg-[var(--color-media)] p-0 {onclick ? 'cursor-pointer focus-visible:shadow-[inset_0_0_0_2px_var(--color-ring)]' : ''} {status === 'loading' && (src || !placeholder) ? 'is-loading' : ''}" style="aspect-ratio: {aspect === 'auto' ? natural ?? ratio ?? '1 / 1' : aspect}" type={onclick ? 'button' : undefined} aria-pressed={onclick ? selected : undefined} aria-label={onclick ? alt || title || caption : undefined} role={onclick ? undefined : 'presentation'} {onclick}>
     {#if video}
       <video

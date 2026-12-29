@@ -161,7 +161,7 @@
                 <div class={formatClass(viewFormat)}>
                     {#each shown as w, i (shownKeys[i])}
                         {@const slash = w.name.lastIndexOf('/')}
-                        <BrowserCard labelFit={labelFit(viewFormat)} src={w.image ? resolveUrl(w.image) : ''} title={slash >= 0 ? w.name.slice(slash + 1) : w.name}
+                        <BrowserCard format={viewFormat} labelFit={labelFit(viewFormat)} src={w.image ? resolveUrl(w.image) : ''} title={slash >= 0 ? w.name.slice(slash + 1) : w.name}
                             label={w.name} subtitle={slash >= 0 ? w.name.slice(0, slash) : ''} description={w.description ?? ''}
                             onclick={() => open(w)}
                             ontileclick={(e: MouseEvent) => { if (!(e.target as HTMLElement).closest('button, .desc')) open(w); }} />

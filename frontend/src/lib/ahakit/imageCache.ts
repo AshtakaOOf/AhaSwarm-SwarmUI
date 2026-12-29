@@ -7,7 +7,7 @@ import { areaDownscale } from './areaDownscale';
 type Entry = { url: string; size: number; refs: number };
 const MAX_BYTES = 96 * 1024 * 1024;
 const entries = new Map<string, Entry>();
-const pending = new Map<string, Promise<string>>();
+const pending = new Map<string, Job>();
 let bytes = 0;
 
 const cacheable = (src: string) => !!src && !/^(data|blob):/.test(src);
@@ -79,29 +79,143 @@ export function cachedImage(src: string, max = 0, area = false): string | undefi
   return e?.url;
 }
 
+type Subscriber = { visible: () => boolean | undefined };
+type Job = {
+  key: string;
+  src: string;
+  max: number;
+  area: boolean;
+  ctrl: AbortController;
+  subs: Set<Subscriber>;
+  pinned: boolean;
+  done: boolean;
+  promise: Promise<string>;
+  resolve: (url: string) => void;
+};
+
+let running = 0;
+const queued = new Set<Job>();
+let pumping = false;
+
+function priority(job: Job): number {
+  if (job.pinned) return 2;
+  let best = 0;
+  for (const s of job.subs) {
+    const v = s.visible();
+    best = Math.max(best, v === true ? 2 : v === undefined ? 1 : 0);
+  }
+  return best;
+}
+
+async function run(job: Job) {
+  running++;
+  try {
+    const r = await fetch(job.src, { credentials: 'same-origin', signal: job.ctrl.signal });
+    if (!r.ok) throw new Error(String(r.status));
+    const b = await r.blob();
+    if (job.done) return;
+    const out = await shrink(b, job.max, job.area);
+    if (job.done) return;
+    const e: Entry = { url: URL.createObjectURL(out), size: out.size, refs: 0 };
+    entries.set(job.key, e);
+    bytes += e.size;
+    evict();
+    job.resolve(e.url);
+  } catch {
+    if (!job.done) job.resolve(job.src);
+  } finally {
+    job.done = true;
+    if (pending.get(job.key) === job) pending.delete(job.key);
+    running--;
+    pump();
+  }
+}
+
+function pump() {
+  pumping = false;
+  while (running < 6 && queued.size) {
+    let next: Job | undefined;
+    let best = -1;
+    for (const job of queued) {
+      const p = priority(job);
+      if (p > best) { next = job; best = p; }
+      if (best === 2) break;
+    }
+    if (!next) break;
+    queued.delete(next);
+    void run(next);
+  }
+}
+
+function jobFor(src: string, max: number, area: boolean): Job {
+  const key = keyOf(src, max, area);
+  const existing = pending.get(key);
+  if (existing) return existing;
+  let resolve!: (url: string) => void;
+  const promise = new Promise<string>((r) => { resolve = r; });
+  const job: Job = { key, src, max, area, ctrl: new AbortController(), subs: new Set(), pinned: false, done: false, promise, resolve };
+  pending.set(key, job);
+  queued.add(job);
+  if (!pumping) {
+    pumping = true;
+    queueMicrotask(pump);
+  }
+  return job;
+}
+
 // fetch `src` once (concurrent callers share the request) and cache it
 export function loadImage(src: string, max = 0, area = false): Promise<string> {
   if (!cacheable(src)) return Promise.resolve(src);
   const hit = cachedImage(src, max, area);
   if (hit) return Promise.resolve(hit);
-  const key = keyOf(src, max, area);
-  let p = pending.get(key);
-  if (!p) {
-    p = fetch(src, { credentials: 'same-origin' })
-      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`${r.status}`))))
-      .then((b) => shrink(b, max, area))
-      .then((b) => {
-        const e: Entry = { url: URL.createObjectURL(b), size: b.size, refs: 0 };
-        entries.set(key, e);
-        bytes += b.size;
-        evict();
-        return e.url;
-      })
-      .catch(() => src)
-      .finally(() => pending.delete(key));
-    pending.set(key, p);
-  }
-  return p;
+  const job = jobFor(src, max, area);
+  job.pinned = true;
+  return job.promise;
+}
+
+// cancel images whose cards left the grid before loading finished
+export function requestImage(src: string, max: number, area: boolean, visible: () => boolean | undefined): { promise: Promise<string>; cancel: () => void } {
+  if (!cacheable(src)) return { promise: Promise.resolve(src), cancel: () => {} };
+  const job = jobFor(src, max, area);
+  const sub = { visible };
+  job.subs.add(sub);
+  return {
+    promise: job.promise,
+    cancel: () => {
+      job.subs.delete(sub);
+      if (job.done || job.pinned || job.subs.size) return;
+      job.done = true;
+      job.ctrl.abort();
+      queued.delete(job);
+      if (pending.get(job.key) === job) pending.delete(job.key);
+      job.resolve('');
+    },
+  };
+}
+
+const watched = new WeakMap<Element, { visible: boolean | undefined }>();
+let watcher: IntersectionObserver | undefined;
+
+export function watchImage(el: Element): { state: { visible: boolean | undefined }; stop: () => void } {
+  const state: { visible: boolean | undefined } = { visible: undefined };
+  if (typeof IntersectionObserver !== 'undefined') {
+    watcher ??= new IntersectionObserver((items) => {
+      for (const it of items) {
+        const s = watched.get(it.target);
+        if (s) s.visible = it.isIntersecting;
+      }
+    });
+    watched.set(el, state);
+    watcher.observe(el);
+  } else state.visible = true;
+  return {
+    state,
+    stop: () => {
+      if (watched.get(el) !== state) return;
+      watched.delete(el);
+      watcher?.unobserve(el);
+    },
+  };
 }
 
 export function holdImage(src: string, max = 0, area = false): () => void {

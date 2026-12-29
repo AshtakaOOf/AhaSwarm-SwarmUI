@@ -369,8 +369,8 @@
             <p>Click a preset to add or remove it from the current presets. Current presets are applied at generate time.</p>
             <VirtualGrid items={shown} key={(p: Preset, i: number) => shownEachKeys[i]} {...layout} class={formatClass(viewFormat)} label="Presets">
                 {#snippet item(p: Preset)}
-                    <BrowserCard labelFit={labelFit(viewFormat)} src={resolveUrl(p.preview_image)} title={p.title} subtitle={p.author ? `by ${p.author}` : ''}
-                        facts={isCards ? presetFacts(p) : []} description={p.description} cols={[p.description, paramSummary(p)]}
+                    <BrowserCard format={viewFormat} labelFit={labelFit(viewFormat)} src={resolveUrl(p.preview_image)} title={p.title} subtitle={p.author ? `by ${p.author}` : ''}
+                        facts={isCards ? presetFacts(p) : []} description={p.description} cols={viewFormat === 'Details List' ? [p.description, paramSummary(p)] : []}
                         selected={presetState.isCurrent(p.title)} onclick={() => presetState.toggle(p.title)}
                         ontileclick={(e: MouseEvent) => { if (isListFormat(viewFormat) && !(e.target as HTMLElement).closest('button, a, .desc')) presetState.toggle(p.title); }}>
                         {#snippet extra()}

@@ -55,7 +55,7 @@
         }
     }
     $effect(() => {
-        if (!(ui.mobile || ui.tablet) || ui.page !== 'generate') return;
+        if (ui.page !== 'generate') return;
         const go = () => { loadHistory(); loadPresets(); loadModels(); };
         if (typeof requestIdleCallback === 'function') {
             const id = requestIdleCallback(go, { timeout: 1500 });
@@ -94,6 +94,7 @@
     // keep the current tab and the previous one
     let held = $state<BottomTab[]>([]);
     let opened = false;
+    let wasClosed = false;
     function hold(tab: BottomTab) {
         held = [tab, ...held.filter((t) => t !== tab)].slice(0, 2);
     }
@@ -131,6 +132,7 @@
         return untrack(() => {
             if (!isOpen) {
                 opened = false;
+                wasClosed = true;
                 sawBusy = false;
                 if (defer && warmed && !held.includes(tab)) hold(tab);
                 return;
@@ -139,11 +141,12 @@
                 opened = true;
                 return;
             }
-            if (defer && busy) {
+            if ((defer || wasClosed) && busy) {
                 sawBusy = true;
                 return;
             }
-            if (opened || !defer || sawBusy) {
+            // desktop starts open, so only defer mounting after the drawer has been closed
+            if (opened || !(defer || wasClosed) || sawBusy) {
                 hold(tab);
                 opened = true;
                 sawBusy = false;

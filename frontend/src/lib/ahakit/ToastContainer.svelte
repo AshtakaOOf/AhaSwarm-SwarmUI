@@ -43,13 +43,23 @@
   const SETTLE = 400;
   $effect(() => {
     if (!anchor || !toasts.length) return;
-    let raf = 0, until = 0;
+    let raf = 0, until = 0, innerTimer = 0;
     const tick = () => {
       const b = locate();
       if (b?.right !== box?.right || b?.bottom !== box?.bottom || b?.width !== box?.width) box = b;
       raf = performance.now() < until ? requestAnimationFrame(tick) : 0;
     };
-    const kick = () => { until = performance.now() + SETTLE; if (!raf) raf = requestAnimationFrame(tick); };
+    const kick = (e?: Event) => {
+      // image and button effects inside browser cards don't move the drawer
+      if (e && (e.type === 'transitionend' || e.type === 'animationend') && e.target instanceof Element && e.target.closest('.bf .tile')) return;
+      if (e?.type === 'scroll' && e.target instanceof Element && anchor && e.target.closest(anchor) && !e.target.matches(anchor)) {
+        clearTimeout(innerTimer);
+        innerTimer = window.setTimeout(() => { innerTimer = 0; kick(); }, 150);
+        return;
+      }
+      until = performance.now() + SETTLE;
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
     const drag = (e: PointerEvent) => { if (e.buttons) kick(); };
     const opts = { capture: true, passive: true };
     const evs = ['pointerdown', 'pointerup', 'keydown', 'keyup', 'scroll', 'transitionend', 'animationend'] as const;
@@ -62,6 +72,7 @@
       removeEventListener('pointermove', drag, opts);
       removeEventListener('resize', kick);
       cancelAnimationFrame(raf);
+      clearTimeout(innerTimer);
     };
   });
 </script>

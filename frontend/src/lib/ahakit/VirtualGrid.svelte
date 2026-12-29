@@ -19,13 +19,15 @@
     scroller?: HTMLElement;
     item: Snippet<[T, number]>;
   };
-  let { items, key, columns, rowHeight, rowExtra, gap = 8, colGap = gap, overscan = 2, class: cls = '', label, scroller, item }: Props = $props();
+  let { items, key, columns, rowHeight, rowExtra, gap = 8, colGap = gap, overscan = 1, class: cls = '', label, scroller, item }: Props = $props();
 
   let outer: HTMLDivElement | undefined = $state();
   let width = $state(0);
   let viewTop = $state(0);
   let viewH = $state(0);
   let offset = $state(0);
+  let fullWindow = $state(false);
+  const measured = $derived(viewH > 0);
 
   const cols = $derived(
     typeof columns === 'number' ? Math.max(1, columns)
@@ -43,10 +45,28 @@
   const stride = $derived(rowH + gap);
   const rows = $derived(Math.ceil(items.length / cols));
   const total = $derived(rows ? rows * stride - gap : 0);
-  const extra = $derived(Math.ceil((viewH * overscan) / stride) + 1);
+  const extra = $derived(Math.ceil((viewH * (fullWindow ? overscan : 0)) / stride) + 1);
   const first = $derived(Math.max(0, Math.floor((viewTop - offset) / stride) - extra));
   const last = $derived(viewH ? Math.min(rows, Math.ceil((viewTop - offset + viewH) / stride) + extra) : 0);
   const visible = $derived(items.slice(first * cols, last * cols));
+
+  $effect(() => {
+    if (!measured || fullWindow) return;
+    let idle = 0, timer = 0, second = 0;
+    const expand = () => { fullWindow = true; };
+    const firstFrame = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => {
+        if (typeof requestIdleCallback === 'function') idle = requestIdleCallback(expand, { timeout: 300 });
+        else timer = window.setTimeout(expand, 100);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(second);
+      if (idle) cancelIdleCallback(idle);
+      clearTimeout(timer);
+    };
+  });
 
   function findScroller(el: HTMLElement): HTMLElement {
     for (let p = el.parentElement; p; p = p.parentElement) {
@@ -74,15 +94,16 @@
     const ro = new ResizeObserver(() => { width = el.clientWidth; schedule(); });
     ro.observe(el);
     ro.observe(sc);
-    sc.addEventListener('scroll', schedule, { passive: true });
+    const scrolled = () => { fullWindow = true; schedule(); };
+    sc.addEventListener('scroll', scrolled, { passive: true });
     width = el.clientWidth;
     measure();
-    return () => { ro.disconnect(); sc.removeEventListener('scroll', schedule); cancelAnimationFrame(frame); };
+    return () => { ro.disconnect(); sc.removeEventListener('scroll', scrolled); cancelAnimationFrame(frame); };
   });
 </script>
 
 <div bind:this={outer} class="ui-vgrid" style="height: {total}px" role={label ? 'group' : undefined} aria-label={label}>
-  <div class="ui-vgrid-win {cls}" style="transform: translateY({first * stride}px); grid-template-columns: {template}; justify-content: center; grid-auto-rows: {rowH}px; row-gap: {gap}px; column-gap: {colGap}px">
+  <div class="ui-vgrid-win {cls}" style="--ui-vgrid-row: {rowH}px; transform: translateY({first * stride}px); grid-template-columns: {template}; justify-content: center; grid-auto-rows: {rowH}px; row-gap: {gap}px; column-gap: {colGap}px">
     {#each visible as it, i (key(it, first * cols + i))}{@render item(it, first * cols + i)}{/each}
   </div>
 </div>

@@ -66,7 +66,8 @@
 
 .bf-cards .card-btn > img, .bf-cards .card-btn > video, .bf-thumbs .card-btn > img, .bf-thumbs .card-btn > video { object-fit: var(--bf-fit, contain); }
 
-.bf .tile { position: relative; min-width: 0; }
+.bf .tile { position: relative; min-width: 0; contain: layout style; }
+.ui-vgrid-win.bf .tile { content-visibility: auto; contain-intrinsic-size: auto var(--ui-vgrid-row); }
 .bf .ft { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .bf .fname { display: block; min-width: 0; overflow: hidden;
   font-size: var(--font-size-label); line-height: 16px; color: var(--color-ink-2); margin-top: var(--space-1); }
