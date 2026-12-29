@@ -8,6 +8,7 @@
     import { presetState } from '../../lib/state/presets.svelte';
     import { selectModel } from '../../lib/state/models';
     import LMenu from '@lucide/svelte/icons/menu';
+    import LImage from '@lucide/svelte/icons/image';
     import { Tabs, Dropdown, Chip, Menu, Button, IconButton, reducedMotion, type MenuItem } from '../ui';
     import LoraBar from './LoraBar.svelte';
     import GenerateControls from './GenerateControls.svelte';
@@ -168,16 +169,17 @@
             onopen?.();
         }
     }
-    const currentMenu = $derived(ui.paramsOpen ? 'Parameters' : ui.batchOpen ? 'Output' : (tabs.find(t => t.id === ui.bottomTab)?.label ?? 'Browsers'));
+    const currentMenu = $derived(tabs.find(t => t.id === ui.bottomTab)?.label ?? 'Browsers');
     const modelOpts = $derived((paramState.models['Stable-Diffusion'] ?? []).map(([name]) => ({ value: cleanModelName(name), label: cleanModelName(name) })));
     const drawerItems = $derived<MenuItem[]>([
-        { id: 'params', label: 'Parameters', onselect: () => { onclose?.(); ui.batchOpen = false; ui.paramsOpen = true; } },
-        { id: 'output', label: 'Output', onselect: () => { onclose?.(); ui.paramsOpen = false; ui.batchOpen = true; } },
+        { id: 'current', label: 'Current', icon: LImage, checked: !ui.paramsOpen && !ui.batchOpen && !open, onselect: () => { onclose?.(); ui.paramsOpen = false; ui.batchOpen = false; } },
+        { id: 'params', label: 'Parameters', checked: ui.paramsOpen, onselect: () => { onclose?.(); ui.batchOpen = false; ui.paramsOpen = true; } },
+        { id: 'output', label: 'Output', checked: ui.batchOpen, onselect: () => { onclose?.(); ui.paramsOpen = false; ui.batchOpen = true; } },
         { separator: true },
         ...tabs.map(t => ({
             id: t.id,
             label: t.label,
-            checked: ui.bottomTab === t.id,
+            checked: open && !ui.paramsOpen && !ui.batchOpen && ui.bottomTab === t.id,
             onselect: () => {
                 if (t.id === ui.bottomTab && open) {
                     onclose?.();
