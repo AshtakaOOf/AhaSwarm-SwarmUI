@@ -504,8 +504,8 @@ class GenState {
         if (!on) {
             return;
         }
-        const delay = Math.max(Math.round(parseFloat(`${userSettings.get('generateforeverdelay', '0.1')}`) * 1000) || 0, 1);
-        const minQueue = Math.max(1, parseInt(`${userSettings.get('generateforeverqueuesize', '1')}`) || 1);
+        const delay = Math.max(Math.round(parseFloat(`${userSettings.get('ui.generate.generateforeverdelay', '0.1', 'generateforeverdelay')}`) * 1000) || 0, 1);
+        const minQueue = Math.max(1, parseInt(`${userSettings.get('ui.generate.generateforeverqueuesize', '1', 'generateforeverqueuesize')}`) || 1);
         this.foreverTimer = window.setInterval(() => {
             if (this.running.length >= minQueue || !paramState.loaded) {
                 return;

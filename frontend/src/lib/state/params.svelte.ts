@@ -352,7 +352,7 @@ class ParamState {
 
     ingest(data: ListT2IParamsResponse): void {
         let persisted = load<Persisted>('params', { values: {}, toggles: {}, groupToggles: {}, groupOpen: {} });
-        const hours = Number(userSettings.get('parametermemorydurationhours', 6));
+        const hours = Number(userSettings.get('ui.parameters.parametermemorydurationhours', 6, 'parametermemorydurationhours'));
         if (persisted.savedAt && Number.isFinite(hours) && Date.now() - persisted.savedAt > hours * 3600_000) {
             persisted = { values: {}, toggles: {}, groupToggles: {}, groupOpen: persisted.groupOpen ?? {} };
         }
@@ -392,7 +392,7 @@ class ParamState {
         this.toggles = toggles;
         this.groupToggles = groupToggles;
         this.groupOpen = groupOpen;
-        if (this.byId['batchsize'] && `${userSettings.get('resetbatchsizetoone', false)}` === 'true') {
+        if (this.byId['batchsize'] && `${userSettings.get('ui.parameters.resetbatchsizetoone', false, 'resetbatchsizetoone')}` === 'true') {
             this.values['batchsize'] = 1;
         }
         if (this.model && this.byId['model']) {
@@ -888,7 +888,7 @@ class ParamState {
         if (!('aspectratio' in metadata) && 'width' in metadata && 'height' in metadata) {
             metadata.aspectratio = 'Custom';
         }
-        const exclude = `${userSettings.get('reuseparamexcludelist', '')}`.split(',').map(cleanParamName).filter(Boolean);
+        const exclude = `${userSettings.get('ui.outputview.reuseparamexcludelist', '', 'reuseparamexcludelist')}`.split(',').map(cleanParamName).filter(Boolean);
         const resetExclude = [...exclude, ...Object.keys(metadata), ...Object.keys(extra).filter(e => e.endsWith('_filename')).map(e => e.slice(0, -'_filename'.length))];
         this.resetToDefaults(resetExclude);
         const applied: string[] = [];

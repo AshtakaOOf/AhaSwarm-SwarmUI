@@ -218,7 +218,7 @@
             applyEdit(key, moveCommaElement(el.value, el.selectionStart, el.selectionEnd, e.key === 'ArrowLeft'));
             return;
         }
-        if (e.key === 'Enter' && !e.isComposing && ((e.ctrlKey || e.metaKey) || (!e.shiftKey && userSettings.get('ui.enterkeygenerates', true)))) {
+        if (e.key === 'Enter' && !e.isComposing && ((e.ctrlKey || e.metaKey) || (!e.shiftKey && userSettings.get('ui.generate.enterkeygenerates', true, 'enterkeygenerates')))) {
             e.preventDefault();
             gen.generate();
         }

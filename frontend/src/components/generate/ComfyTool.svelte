@@ -153,7 +153,7 @@
             objectInfo: await objectInfo(),
             serverParamIds: paramState.baseParamIds(),
             models: (paramState.models['Stable-Diffusion'] ?? []).map(([name]) => cleanModelName(name)),
-            resetBatchSize: `${userSettings.get('resetbatchsizetoone', false)}` === 'true',
+            resetBatchSize: `${userSettings.get('ui.parameters.resetbatchsizetoone', false, 'resetbatchsizetoone')}` === 'true',
             requireSave,
         });
     }

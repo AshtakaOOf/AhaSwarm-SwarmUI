@@ -33,14 +33,16 @@ class UserSettings {
         }
     }
 
-    get<T>(id: string, def: T): T {
-        id = id.toLowerCase();
-        if (id in this.values) {
-            return this.values[id] as T;
-        }
-        const bare = id.startsWith('ui.') ? id.substring(3) : `ui.${id}`;
-        if (bare in this.values) {
-            return this.values[bare] as T;
+    get<T>(id: string, def: T, ...legacyKeys: string[]): T {
+        for (const key of [id, ...legacyKeys]) {
+            const k = key.toLowerCase();
+            if (k in this.values) {
+                return this.values[k] as T;
+            }
+            const bare = k.startsWith('ui.') ? k.substring(3) : `ui.${k}`;
+            if (bare in this.values) {
+                return this.values[bare] as T;
+            }
         }
         return def;
     }
