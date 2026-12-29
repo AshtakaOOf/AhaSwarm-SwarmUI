@@ -250,5 +250,6 @@
     .th { width: 72px; flex: none; }
     .media { width: 72px; height: 72px; border-radius: var(--radius-ui); background: var(--color-raised); font-size: 11px; }
     .media.on { outline: 2px solid var(--color-accent); }
-    @media (max-width: 760px) { .run { flex-direction: column; overflow-y: auto; } .inputs { flex: none; } }
+    :global(:where(:root[data-mobile])) .run { flex-direction: column; overflow-y: auto; }
+    :global(:where(:root[data-mobile])) .inputs { flex: none; }
 </style>

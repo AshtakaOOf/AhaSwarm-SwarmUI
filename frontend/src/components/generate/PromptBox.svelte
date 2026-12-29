@@ -3,7 +3,6 @@
 </script>
 
 <script lang="ts">
-    import { mediaQuery } from '../../lib/util/mediaQuery.svelte';
     import LImage from '@lucide/svelte/icons/image';
     import LImagePlus from '@lucide/svelte/icons/image-plus';
     import LPlus from '@lucide/svelte/icons/plus';
@@ -77,8 +76,7 @@
     import { longPress } from '$ahakit';
     import GenerateControls from './GenerateControls.svelte';
     import { lazy } from '../../lib/util/lazy';
-    const narrowQuery = mediaQuery('(max-width: 760px)');
-    const narrow = $derived(narrowQuery.current);
+    const narrow = $derived(ui.mobile);
 
     const MEDIA_PARAM = (type: string) => (type.startsWith('image/') ? 'promptimages' : type.startsWith('audio/') ? 'promptaudios' : type.startsWith('video/') ? 'promptvideos' : null);
     let fileInput: HTMLInputElement | undefined = $state();

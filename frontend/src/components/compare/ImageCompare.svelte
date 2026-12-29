@@ -19,6 +19,7 @@
     import { resolveUrl } from '../../lib/api/client';
     import { gen } from '../../lib/state/gen.svelte';
     import { compare, type CompareMode, type ComparePick } from '../../lib/state/compare.svelte';
+    import { ui } from '../../lib/state/ui.svelte';
     import { fileName, fileToDataUrl, mediaType } from '../../lib/util/metadata';
     import { formatMetadataEntries, type MetaEntry } from '../../lib/util/metadataFormat';
     import { attachPanZoom, localPoint, zoomBy, type Pt } from '../../lib/util/viewport';
@@ -34,9 +35,8 @@
         { value: 'single', label: 'Single', icon: LSquare },
     ];
 
-    const narrowQuery = mediaQuery('(max-width: 760px)');
     const sideQuery = mediaQuery('(max-width: 900px)');
-    const narrow = $derived(narrowQuery.current);
+    const narrow = $derived(ui.mobile);
     const stackSide = $derived(sideQuery.current);
 
     const curOk = $derived(!!gen.current && mediaType(gen.current.src) !== 'audio');

@@ -1,5 +1,4 @@
 <script lang="ts">
-    import { mediaQuery } from '../../lib/util/mediaQuery.svelte';
     import LBrush from '@lucide/svelte/icons/paintbrush';
     import LChevronDown from '@lucide/svelte/icons/chevron-down';
     import LEllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical';
@@ -43,8 +42,7 @@
     let { editor }: { editor: Editor } = $props();
 
     // phones get the whole screen (same breakpoint as GeneratePage)
-    const narrowQuery = mediaQuery('(max-width: 760px)');
-    const narrow = $derived(narrowQuery.current);
+    const narrow = $derived(ui.mobile);
 
     const TOOLS: { id: ToolId; icon: LucideIcon; label: string; key: string }[] = [
         { id: 'brush', icon: LBrush, label: 'Brush', key: 'B' },
