@@ -266,6 +266,12 @@
         untrack(() => { void loadBackends(); });
     });
     const s = $derived(gen.status);
+    // GetCurrentStatus only counts this session; Server Manager shows every user's sessions
+    const counts = $derived.by(() => {
+        if (!users.length) return s?.status;
+        const total = (key: 'live_gens' | 'waiting_gens' | 'loading_models' | 'waiting_backends') => users.reduce((n, u) => n + (u[key] ?? 0), 0);
+        return { live_gens: total('live_gens'), waiting_gens: total('waiting_gens'), loading_models: total('loading_models'), waiting_backends: total('waiting_backends') };
+    });
     const down = $derived(gen.statusError);
     const session = getSessionInfo();
 </script>
@@ -278,8 +284,8 @@
             <Section icon={LActivity} title="Status">
                 {#snippet actions()}<span class="grow"></span><span class="be-meta"><StatusDot status={down ? 'offline' : dotFor(s?.backend_status?.status)} label={down ? 'Disconnected' : (s?.backend_status?.message || (s?.backend_status?.status === 'running' ? 'Ready' : (s?.backend_status?.status ?? 'unknown')))} showLabel /></span>{/snippet}
                 <Stats variant="tiles" label="Server status" items={[
-                    { icon: LZap, label: 'Live', value: s?.status?.live_gens }, { icon: LHourglass, label: 'Waiting', value: s?.status?.waiting_gens },
-                    { icon: LLoader, label: 'Loading models', value: s?.status?.loading_models }, { icon: LServer, label: 'Waiting for backend', value: s?.status?.waiting_backends },
+                    { icon: LZap, label: 'Live', value: counts?.live_gens }, { icon: LHourglass, label: 'Waiting', value: counts?.waiting_gens },
+                    { icon: LLoader, label: 'Loading models', value: counts?.loading_models }, { icon: LServer, label: 'Waiting for backend', value: counts?.waiting_backends },
                 ]} />
                 <KeyValueList dense label="Server" items={[{ key: 'SwarmUI version', value: session?.version ?? '?', mono: true }, { key: 'Signed in as', value: session?.user_id ?? '?' }]} />
             </Section>
