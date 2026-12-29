@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { mediaQuery } from '../../lib/util/mediaQuery.svelte';
     import LStar from '@lucide/svelte/icons/star';
     import LCheck from '@lucide/svelte/icons/check';
     import LPlus from '@lucide/svelte/icons/plus';
@@ -83,13 +84,8 @@
     // classic: docs link of the model's class, shared by its compat class
     const docsUrl = $derived(safeUrl(`${paramState.modelClasses[m.architecture ?? '']?.docs_url ?? ''}`));
     // stacked (mobile) layout: "set as refiner" moves into more
-    let stacked = $state(typeof matchMedia === 'function' && matchMedia('(max-width: 560px)').matches);
-    $effect(() => {
-        const mq = matchMedia('(max-width: 560px)');
-        const on = () => (stacked = mq.matches);
-        mq.addEventListener('change', on);
-        return () => mq.removeEventListener('change', on);
-    });
+    const stackedQuery = mediaQuery('(max-width: 560px)');
+    const stacked = $derived(stackedQuery.current);
     const refinerInMore = $derived(stacked && subtype === 'Stable-Diffusion');
     const moreItems = $derived<MenuItem[]>([
         ...(refinerInMore ? [{ label: 'Set as refiner', onselect: setRefiner }] : []),
