@@ -1,5 +1,5 @@
 import { api, hasPermission } from '../api/swarm';
-import type { T2IParam, T2IGroup, ListT2IParamsResponse, ComfyInstallFeature, ParamInstallButton } from '../api/types';
+import { isMediaType, type T2IParam, type T2IGroup, type ListT2IParamsResponse, type ComfyInstallFeature, type ParamInstallButton } from '../api/types';
 import type { ComfyBuilt } from '../util/comfyParams';
 import { load, save } from '../util/storage';
 import { userSettings } from './usersettings.svelte';
@@ -127,15 +127,8 @@ export function defaultFor(p: T2IParam): any {
             return `${p.default}`.toLowerCase() === 'true';
         case 'list':
             return p.default ? `${p.default}`.split(',').map(s => s.trim()).filter(Boolean) : [];
-        case 'image':
-        case 'audio':
-        case 'video':
-        case 'image_list':
-        case 'audio_list':
-        case 'video_list':
-            return null;
         default:
-            return p.default ?? '';
+            return isMediaType(p.type) ? null : p.default ?? '';
     }
 }
 
@@ -544,7 +537,7 @@ class ParamState {
         }
         const values: Record<string, any> = {};
         for (const p of this.params) {
-            if (p.do_not_save || ['image', 'image_list', 'audio', 'audio_list', 'video', 'video_list'].includes(p.type)) {
+            if (p.do_not_save || isMediaType(p.type)) {
                 continue;
             }
             values[p.id] = $state.snapshot(this.values[p.id]);
@@ -812,7 +805,7 @@ class ParamState {
             if (!p || p.nonreusable || (opts.skipSeed && key === 'seed')) {
                 continue;
             }
-            if (['image', 'audio', 'video', 'image_list', 'audio_list', 'video_list'].includes(p.type)) {
+            if (isMediaType(p.type)) {
                 continue;
             }
             this.values[key] = coerce(p, val);
@@ -898,7 +891,7 @@ class ParamState {
             }
             const val = metadata[p.id];
             if (val !== undefined && val !== null && val !== '') {
-                if (['image', 'audio', 'video', 'image_list', 'audio_list', 'video_list'].includes(p.type)) {
+                if (isMediaType(p.type)) {
                     continue;
                 }
                 for (const g of this.groupChain(p.group)) {
@@ -932,7 +925,7 @@ class ParamState {
             if (v == null) {
                 continue;
             }
-            if (p.type === 'image' || p.type === 'video' || p.type === 'audio') {
+            if (isMediaType(p.type) && !p.type.endsWith('_list')) {
                 if (typeof v === 'object') {
                     if (v.filename) {
                         extra[`${p.id}_filename`] = v.filename;
@@ -946,7 +939,7 @@ class ParamState {
                     continue;
                 }
             }
-            if (p.type === 'image_list' || p.type === 'audio_list' || p.type === 'video_list') {
+            if (isMediaType(p.type) && p.type.endsWith('_list')) {
                 if (!Array.isArray(v) || v.length === 0) {
                     continue;
                 }

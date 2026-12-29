@@ -8,6 +8,7 @@
     import LTrash from '@lucide/svelte/icons/trash-2';
     import { api, hasPermission, outputPrefix } from '../../lib/api/swarm';
     import { resolveUrl } from '../../lib/api/client';
+    import { isMediaType, mediaKind } from '../../lib/api/types';
     import { gen, playCompletionSound } from '../../lib/state/gen.svelte';
     import { paramState } from '../../lib/state/params.svelte';
     import { toolState } from '../../lib/state/tools.svelte';
@@ -40,7 +41,7 @@
     ]);
 
     let inputFiles = $state<string[] | null>(null);
-    const isMedia = (t?: string) => ['image', 'image_list', 'video', 'audio'].includes(t ?? '');
+    const isMedia = (t?: string) => isMediaType(t);
     $effect(() => {
         if (inputFiles || !axes.some(a => isMedia(paramState.byId[a.mode]?.type))) return;
         api.listImages('inputs/', 10, 'Name', false).then(r => (inputFiles = (r.files ?? []).map(f => 'inputs/' + f.src))).catch(() => (inputFiles = []));
@@ -53,9 +54,9 @@
         if (p.type === 'model' || (p.subtype && p.subtype in paramState.models)) return (paramState.models[p.subtype || 'Stable-Diffusion'] ?? []).map(m => m[0]).filter(m => m !== '(None)');
         const files = inputFiles ?? [];
         const ext = (f: string) => f.split('.').pop()?.toLowerCase() ?? '';
-        if (p.type === 'image' || p.type === 'image_list') return files.filter(f => !['mp3', 'wav', 'aac', 'ogg', 'flac'].includes(ext(f)));
-        if (p.type === 'video') return files.filter(f => ['mp4', 'mpeg', 'mov', 'webm'].includes(ext(f)));
-        if (p.type === 'audio') return files.filter(f => ['mp3', 'wav', 'aac', 'ogg', 'flac'].includes(ext(f)));
+        if (mediaKind(p.type) === 'image') return files.filter(f => !['mp3', 'wav', 'aac', 'ogg', 'flac'].includes(ext(f)));
+        if (mediaKind(p.type) === 'video') return files.filter(f => ['mp4', 'mpeg', 'mov', 'webm'].includes(ext(f)));
+        if (mediaKind(p.type) === 'audio') return files.filter(f => ['mp3', 'wav', 'aac', 'ogg', 'flac'].includes(ext(f)));
         if (p.values) return p.values;
         if (p.type === 'boolean') return ['true', 'false'];
         if (p.examples) return p.examples;

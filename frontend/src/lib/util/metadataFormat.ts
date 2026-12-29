@@ -1,4 +1,4 @@
-import type { T2IParam } from '../api/types';
+import { isMediaType, type T2IParam } from '../api/types';
 import { LORA_CONFINEMENTS, cleanModelName } from '../state/params.svelte';
 
 export interface MetaEntry {
@@ -13,7 +13,6 @@ export interface MetaEntry {
 }
 
 const promptCidMatcher = /<(.*?)\/\/cid=\d+>/g;
-const MEDIA = ['image', 'audio', 'video', 'image_list', 'audio_list', 'video_list'];
 
 export function formatMetadataEntries(metadata: string | null, getParam: (id: string) => T2IParam | undefined): { entries: MetaEntry[]; error: string } {
     if (!metadata) {
@@ -94,7 +93,7 @@ export function formatMetadataEntries(metadata: string | null, getParam: (id: st
         for (const fk of Object.keys(data.sui_extra_data).filter(k => k.endsWith('_filename'))) {
             const pid = fk.slice(0, -'_filename'.length);
             const param = getParam(pid);
-            if (!param || !MEDIA.includes(param.type)) {
+            if (!param || !isMediaType(param.type)) {
                 continue;
             }
             const arr = (v: any) => (Array.isArray(v) ? v : [v]);

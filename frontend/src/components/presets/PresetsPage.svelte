@@ -11,7 +11,7 @@
     import LStar from '@lucide/svelte/icons/star';
     import LTriangleAlert from '@lucide/svelte/icons/triangle-alert';
     import { api, hasPermission } from '../../lib/api/swarm';
-    import type { Preset } from '../../lib/api/types';
+    import { isMediaType, type Preset } from '../../lib/api/types';
     import { resolveUrl } from '../../lib/api/client';
     import { mediaType } from '../../lib/util/metadata';
     import { eachKeys } from '../../lib/util/eachKeys';
@@ -39,10 +39,9 @@
     let useCurrentImage = $state(true);
     let include = $state<Record<string, boolean>>({});
     let candidate = $state<Record<string, any>>({});
-    const MEDIA = ['image', 'audio', 'video', 'image_list', 'audio_list', 'video_list'];
     // the panel edits these through the LoRA bar, so ParamInput has no fitting control for them
     const LORA_PARAMS = ['loras', 'loraweights', 'lorasectionconfinement'];
-    const readOnly = (k: string) => LORA_PARAMS.includes(k) || MEDIA.includes(paramState.byId[k]?.type);
+    const readOnly = (k: string) => LORA_PARAMS.includes(k) || isMediaType(paramState.byId[k]?.type);
     // every listed param counts as enabled here; `include` decides what gets saved
     const editToggles = $derived(Object.fromEntries(Object.keys(candidate).map(k => [k, true])));
     const editStore = {

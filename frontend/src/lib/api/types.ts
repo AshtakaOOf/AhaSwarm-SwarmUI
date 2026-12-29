@@ -1,7 +1,22 @@
 
+export const MEDIA_TYPES = ['image', 'image_list', 'audio', 'audio_list', 'video', 'video_list'] as const;
+
+type MediaParamType = typeof MEDIA_TYPES[number];
+
+export function isMediaType(type?: string | null): type is MediaParamType {
+    return (MEDIA_TYPES as readonly (string | null | undefined)[]).includes(type);
+}
+
+export function mediaKind(type?: string | null): 'image' | 'audio' | 'video' | null {
+    if (!isMediaType(type)) {
+        return null;
+    }
+    return type.replace('_list', '') as 'image' | 'audio' | 'video';
+}
+
 type ParamType =
     | 'text' | 'integer' | 'decimal' | 'boolean' | 'dropdown' | 'list' | 'model'
-    | 'image' | 'image_list' | 'audio' | 'audio_list' | 'video' | 'video_list' | string;
+    | MediaParamType | string;
 
 export interface T2IParam {
     name: string;

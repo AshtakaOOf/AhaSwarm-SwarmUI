@@ -3,7 +3,7 @@
     import LDices from '@lucide/svelte/icons/dices';
     import LArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
     import LStar from '@lucide/svelte/icons/star';
-    import type { T2IParam } from '../../lib/api/types';
+    import { isMediaType, type T2IParam } from '../../lib/api/types';
     import { paramState, defaultFor } from '../../lib/state/params.svelte';
     import { presetState } from '../../lib/state/presets.svelte';
     import { fileToDataUrl, parseMetadata } from '../../lib/util/metadata';
@@ -19,7 +19,7 @@
     const st = $derived<Store>(store ?? paramState);
     const id = $derived(`${bare ? 'ps' : 'p'}-${param.id}`);
     const changed = $derived(`${st.values[param.id]}` !== `${defaultFor(param)}`);
-    const isMedia = $derived(['image', 'image_list', 'audio', 'audio_list', 'video', 'video_list'].includes(param.type));
+    const isMedia = $derived(isMediaType(param.type));
 
     const options = $derived.by(() => {
         if (param.type === 'model' && !(param.values && param.values.length)) {
