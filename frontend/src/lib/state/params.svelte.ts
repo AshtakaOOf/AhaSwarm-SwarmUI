@@ -97,7 +97,7 @@ const SPECIAL_PARAMS = new Set(['prompt', 'negativeprompt', 'model', 'loras', 'l
 
 const BUILTIN_INSTALL_BUTTONS: ParamInstallButton[] = [
     { group_id: 'controlnet', feature_id: 'controlnetpreprocessors', install_id: 'controlnet_preprocessors', label: 'Install Controlnet Preprocessors', keep_visible: true },
-    { group_id: 'imageprompting', feature_id: 'ipadapter', install_id: 'ipadapter', label: 'Install IP Adapter', keep_visible: false },
+    { group_id: 'imageprompting', feature_id: 'ipadapter', install_id: 'ipadapter', label: 'Install IP Adapter', keep_visible: false, requires_feature: 'model_has_ipadapter' },
     { group_id: 'advancedvideo', feature_id: 'frameinterps', install_id: 'frame_interpolation', label: 'Install Frame Interpolation', keep_visible: true },
 ];
 
@@ -266,7 +266,7 @@ class ParamState {
     }
 
     private showsInstallButton(b: ParamInstallButton): boolean {
-        return !this.installDismissed[b.install_id] && this.hasInstallButtonTarget(b);
+        return !this.installDismissed[b.install_id] && this.hasInstallButtonTarget(b) && (!b.requires_feature || this.features.includes(b.requires_feature));
     }
 
     installButtonsFor(groupId: string): ParamInstallButton[] {

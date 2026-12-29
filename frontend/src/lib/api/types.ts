@@ -210,6 +210,7 @@ export interface ComfyInstallFeature {
 export interface ParamInstallButton {
     group_id: string;
     feature_id: string;
+    requires_feature?: string;
     install_id: string;
     label: string;
     keep_visible?: boolean;
