@@ -328,9 +328,12 @@ export function buildComfyParams(input: ComfyBuildInput): ComfyBuilt {
             let viewType = 'normal';
             let step = 1;
             let idDirect = inputIdDirect;
-            if (typeof val === 'number') {
+            if (typeof val === 'number' || typeof val === 'boolean') {
                 let asSeed = false;
-                if (inputId === 'seed' || inputId === 'noise_seed') {
+                if (typeof val === 'boolean') {
+                    type = 'boolean';
+                }
+                else if (inputId === 'seed' || inputId === 'noise_seed') {
                     type = 'integer';
                     viewType = 'seed';
                     asSeed = true;
@@ -406,14 +409,23 @@ export function buildComfyParams(input: ComfyBuildInput): ComfyBuilt {
                 else if (node.class_type === 'SwarmLoadImageB64') {
                     type = 'image';
                 }
-                else if (paramDataRaw && paramDataRaw.length === 1 && paramDataRaw[0]?.length > 1) {
-                    type = 'dropdown';
-                    const fixArr = (arr: any[]) => arr.map(x => Array.isArray(x) ? x[0] : x);
-                    values = fixArr(paramDataRaw[0]);
-                }
                 else {
-                    viewType = 'prompt';
-                    type = 'text';
+                    const getOptions = (): any[] => {
+                        const input = objectInfo[node.class_type]?.input;
+                        const data = input?.required?.[inputId] ?? input?.optional?.[inputId];
+                        const options = data?.[0] === 'COMBO' ? data[1]?.options : data?.[0];
+                        return Array.isArray(options) ? options : [];
+                    };
+                    const options = getOptions();
+                    if (options.length > 1) {
+                        type = 'dropdown';
+                        const fixArr = (arr: any[]) => arr.map(x => Array.isArray(x) ? x[0] : x);
+                        values = fixArr(options);
+                    }
+                    else {
+                        viewType = 'prompt';
+                        type = 'text';
+                    }
                 }
                 idDirect = injectType(idDirect, type);
                 if (forceUniqueId) {
@@ -435,8 +447,9 @@ export function buildComfyParams(input: ComfyBuildInput): ComfyBuilt {
             return idDirect;
         }
 
+        const claimClass = node.class_type === 'SwarmKSampler' ? 'KSamplerAdvanced' : node.class_type;
         function claimOnce(classType: string, paramName: string, fieldName: string, numeric: boolean): boolean {
-            if (claimedByPrimitives.includes(cleanParamName(paramName)) || node.class_type !== classType) {
+            if (claimedByPrimitives.includes(cleanParamName(paramName)) || claimClass !== classType) {
                 return false;
             }
             let val = node.inputs[fieldName];
@@ -502,17 +515,13 @@ export function buildComfyParams(input: ComfyBuildInput): ComfyBuilt {
             claimOnce('KSamplerAdvanced', 'cfg_scale', 'cfg', true);
             claimOnce('SwarmLoadImageB64', 'init_image', 'image_base64', false);
             claimOnce('LoadImage', 'initimage', 'image', false);
-            if (node.class_type === 'CLIPTextEncode' && groupLabel.startsWith('Positive Prompt') && !defaultParamsRetain.includes('prompt') && typeof node.inputs.text === 'string') {
-                defaultParamsRetain.push('prompt');
-                defaultParamValue['prompt'] = node.inputs.text;
-                node.inputs.text = '${prompt}';
-                continue;
-            }
-            if (node.class_type === 'CLIPTextEncode' && groupLabel.startsWith('Negative Prompt') && !defaultParamsRetain.includes('negativeprompt') && typeof node.inputs.text === 'string') {
-                defaultParamsRetain.push('negativeprompt');
-                defaultParamValue['negativeprompt'] = node.inputs.text;
-                node.inputs.text = '${negativeprompt}';
-                continue;
+            const promptFields: Record<string, string> = { CLIPTextEncode: 'text', SwarmClipTextEncodeAdvanced: 'prompt', SwarmTextEncodeAdvanced: 'prompt' };
+            const promptField = promptFields[node.class_type];
+            const promptParam = groupLabel.startsWith('Positive Prompt') ? 'prompt' : groupLabel.startsWith('Negative Prompt') ? 'negativeprompt' : null;
+            if (promptField && promptParam && !defaultParamsRetain.includes(promptParam) && typeof node.inputs[promptField] === 'string') {
+                defaultParamsRetain.push(promptParam);
+                defaultParamValue[promptParam] = node.inputs[promptField];
+                node.inputs[promptField] = '${' + promptParam + '}';
             }
         }
         for (const inputId of Object.keys(node.inputs)) {
@@ -524,7 +533,7 @@ export function buildComfyParams(input: ComfyBuildInput): ComfyBuilt {
             if (shown.startsWith('${') || shown.startsWith('%%_COMFYFIXME_${')) {
                 continue;
             }
-            if ((node.class_type === 'KSampler' || node.class_type === 'KSamplerAdvanced') && inputId === 'control_after_generate') {
+            if ((claimClass === 'KSampler' || claimClass === 'KSamplerAdvanced') && inputId === 'control_after_generate') {
                 continue;
             }
             if (`${node.class_type ?? ''}`.startsWith('SwarmInput')) {
