@@ -155,6 +155,15 @@ export async function confirmAndDelete(src: string, shift = false): Promise<bool
     return ok;
 }
 
+const imageDeletedListeners = new Set<(path: string) => void>();
+
+export function onImageDeleted(fn: (path: string) => void): () => void {
+    imageDeletedListeners.add(fn);
+    return () => {
+        imageDeletedListeners.delete(fn);
+    };
+}
+
 export async function deleteImage(src: string): Promise<boolean> {
     const path = historyPath(src);
     if (!path) {
@@ -168,6 +177,9 @@ export async function deleteImage(src: string): Promise<boolean> {
         }
         if (ui.fullView?.src === src) {
             ui.fullView = null;
+        }
+        for (const fn of imageDeletedListeners) {
+            fn(path);
         }
         ui.toast('Image deleted.', 'success');
         return true;

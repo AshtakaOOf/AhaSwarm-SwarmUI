@@ -1,6 +1,6 @@
 <script lang="ts" module>
     import type { HistoryFile as CachedFile } from '../../lib/api/types';
-    const listings = new Map<string, { folders: string[]; files: CachedFile[] }>();
+    const listings = new Map<string, { path: string; folders: string[]; files: CachedFile[] }>();
     let lastPath = '';
 </script>
 
@@ -17,7 +17,7 @@
     import { resolveUrl } from '../../lib/api/client';
     import { gen } from '../../lib/state/gen.svelte';
     import { ui } from '../../lib/state/ui.svelte';
-    import { confirmAndDelete, confirmDelete, deleteImage, toggleStar } from '../../lib/state/actions';
+    import { confirmAndDelete, confirmDelete, deleteImage, historyPath, onImageDeleted, toggleStar } from '../../lib/state/actions';
     import { compactMenuItems, imageActionOn, imageMenuItems } from '../../lib/state/imageMenu';
     import { compare } from '../../lib/state/compare.svelte';
     import LImages from '@lucide/svelte/icons/images';
@@ -89,7 +89,7 @@
             folders = (res.folders ?? []).filter(f => !f.includes('/')).sort();
             files = (res.files ?? []).filter(f => !f.src.endsWith('.html'));
             filesPath = at;
-            listings.set(key, { folders, files });
+            listings.set(key, { path: at, folders, files });
             rememberFolders(path, res.folders ?? []);
             selected = new Set();
             anchor = -1;
@@ -378,7 +378,7 @@
                     return it;
                 }
                 const run = it.onselect;
-                return { ...it, onselect: (e?: MouseEvent | KeyboardEvent) => { void Promise.resolve(run(e)).then(() => { if (it.danger) files = files.filter(x => x !== f); else void load(); }); } };
+                return { ...it, onselect: (e?: MouseEvent | KeyboardEvent) => { void Promise.resolve(run(e)).then(() => { if (!it.danger) void load(); }); } };
             }),
         ];
     }
@@ -392,8 +392,8 @@
 
     const crumbs = $derived(path ? path.split('/').filter(Boolean) : []);
     const crumbItems = $derived([{ label: 'Output', title: 'Output root' }, ...crumbs.map(c => ({ label: c, href: '#history' }))].map((c, i, a) => (i < a.length - 1 ? { ...c, href: '#history' } : c)));
-    function fullSrc(f: HistoryFile): string {
-        const prefix = filesPath ? (filesPath.endsWith('/') ? filesPath : filesPath + '/') : '';
+    function fullSrc(f: HistoryFile, base = filesPath): string {
+        const prefix = base ? (base.endsWith('/') ? base : base + '/') : '';
         return `${outputPrefix()}/${prefix}${f.src}`;
     }
     function thumb(f: HistoryFile): string {
@@ -403,10 +403,26 @@
         gen.setCurrent(fullSrc(f), f.metadata);
     }
     async function del(f: HistoryFile, e: { shiftKey: boolean }) {
-        if (await confirmAndDelete(fullSrc(f), e.shiftKey)) {
-            files = files.filter(x => x !== f);
-        }
+        await confirmAndDelete(fullSrc(f), e.shiftKey);
     }
+    onMount(() => onImageDeleted(deleted => {
+        const gone = files.filter(f => historyPath(fullSrc(f)) === deleted);
+        if (gone.length) {
+            files = files.filter(f => !gone.includes(f));
+            if (gone.some(f => selected.has(f.src))) {
+                const next = new Set(selected);
+                for (const f of gone) next.delete(f.src);
+                selected = next;
+            }
+        }
+        for (const [key, listing] of listings) {
+            const remaining = listing.files.filter(f => historyPath(fullSrc(f, listing.path)) !== deleted);
+            if (remaining.length !== listing.files.length) {
+                listings.set(key, { ...listing, files: remaining });
+            }
+        }
+    }));
+
     onMount(() => {
         const onKey = (e: KeyboardEvent) => {
             if (e.defaultPrevented || typingIn(e)) {
