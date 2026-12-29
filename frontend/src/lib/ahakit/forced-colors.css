@@ -8,6 +8,7 @@
     .ctl[aria-pressed="true"], .ctl[aria-selected="true"], .ctl[aria-checked="true"] {
       forced-color-adjust: none; background: Highlight; color: HighlightText; outline-color: Highlight;
     }
+    .kbd { background: Canvas; color: CanvasText; border-color: CanvasText; }
     .card.is-sel { outline: 2px solid Highlight; outline-offset: -2px; }
   }
 }

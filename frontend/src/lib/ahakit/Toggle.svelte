@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { uid } from './util';
+  import Kbd from './Kbd.svelte';
 
   type Props = {
     checked?: boolean;
@@ -23,7 +24,7 @@
 
 <button type="button" role="switch" class="ui-toggle {size}" {id} {title} {disabled} aria-checked={checked} aria-label={hideLabel || children ? label : undefined} onclick={toggle}>
   <span class="track" aria-hidden="true"><span class="thumb"></span></span>
-  {#if children}{@render children()}{:else if label && !hideLabel}<span class="text">{label}</span>{/if}
+  {#if children}{@render children()}{:else if label && !hideLabel}<span class="text"><Kbd text={label} /></span>{/if}
 </button>
 
 <style>

@@ -139,7 +139,7 @@ export async function confirmDelete(count = 1, shift = false): Promise<boolean> 
     }
     const one = count === 1;
     const body = `${one ? 'The file is' : `All ${count} files are`} permanently deleted from disk. This cannot be undone.`;
-    return ui.ask(one ? 'Delete this image?' : `Delete ${count} images?`, ui.mobile ? body : `${body} Hold Shift while deleting to skip this prompt.`, { confirmLabel: 'Delete' });
+    return ui.ask(one ? 'Delete this image?' : `Delete ${count} images?`, body, { confirmLabel: 'Delete', skipKey: ui.mobile ? undefined : 'Shift' });
 }
 
 export async function confirmAndDelete(src: string, shift = false): Promise<boolean> {

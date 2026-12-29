@@ -1,5 +1,6 @@
 <script lang="ts">
   import Self from './MenuList.svelte';
+  import Kbd from './Kbd.svelte';
   import Check from '@lucide/svelte/icons/check';
   import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import { placePopover, portal, type RectLike } from './util';
@@ -111,7 +112,7 @@
       >
         {#if leading}<span class="inline-flex w-[15px] shrink-0 {it.danger ? '' : 'text-ink-2'}">{#if it.checked}<Check size={15} aria-hidden="true" />{:else if it.icon}{@const I = it.icon}<I size={15} aria-hidden="true" fill={it.fill ?? 'none'} />{/if}</span>{/if}
         <span class="min-w-0 flex-1 truncate">{it.label}</span>
-        {#if it.shortcut}<kbd class="kbd ml-2.5">{it.shortcut}</kbd>{/if}
+        {#if it.shortcut}<Kbd keys={it.shortcut} class="ml-2.5" />{/if}
         {#if it.items?.length}<ChevronRight size={15} class="ml-auto shrink-0 text-ink-3" aria-hidden="true" />{/if}
       </div>
       {#if open === i && it.items && el}

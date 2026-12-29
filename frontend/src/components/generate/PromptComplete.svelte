@@ -4,7 +4,7 @@
     import { paramState } from '../../lib/state/params.svelte';
     import { presetState } from '../../lib/state/presets.svelte';
     import { userSettings } from '../../lib/state/usersettings.svelte';
-    import { Suggestions } from '../ui';
+    import { Kbd, Suggestions } from '../ui';
 
     let host: HTMLSpanElement | undefined = $state();
     const el = $derived((host?.parentElement?.querySelector('textarea') ?? null) as HTMLTextAreaElement | null);
@@ -75,7 +75,7 @@
 {#if el}
     <Suggestions anchor={el} items={items} bind:open bind:active={idx} id="pc-{uid}-suggest" label="Suggestions" matchWidth={false} onpick={(it) => apply(it.sg)} onclose={() => (sugg = [])}>
         {#snippet item(it, on)}
-            <span class="min-w-0 flex-1 truncate {it.disabled ? 'text-ink-3' : ''}" style:color={it.tag && !it.disabled ? `color-mix(in srgb, var(--color-ink) 80%, var(--tag-type-${it.tag}, var(--color-ink)))` : undefined}>{it.label}</span>
+            <span class="min-w-0 flex-1 truncate {it.disabled ? 'text-ink-3' : ''}" style:color={it.tag && !it.disabled ? `color-mix(in srgb, var(--color-ink) 80%, var(--tag-type-${it.tag}, var(--color-ink)))` : undefined}>{#if it.disabled}<Kbd text={it.label} />{:else}{it.label}{/if}</span>
             {#if it.detail}<span class="ml-2 max-w-[50%] shrink-0 truncate text-small {on ? 'text-ink-2' : 'text-ink-3'}">{it.detail}</span>{/if}
         {/snippet}
     </Suggestions>

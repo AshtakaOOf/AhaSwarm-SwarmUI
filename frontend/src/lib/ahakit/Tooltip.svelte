@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Kbd from './Kbd.svelte';
   import type { Snippet } from 'svelte';
   import { longPress, onOutside, placePopover, portal, uid } from './util';
 
@@ -87,6 +88,6 @@
   {@render children()}
 </span>
 <div bind:this={tip} use:portal {id} class="pop {open ? 'on' : ''} pointer-events-none! fixed z-[60] box-border max-w-[min(280px,calc(100vw-16px))] rounded-sm bg-active px-2 py-1 text-small leading-[16px] text-ink shadow-[var(--shadow-sm)]" role="tooltip" style={pos}>
-  {#if content}{@render content()}{:else}{text}{/if}
+  {#if content}{@render content()}{:else}<Kbd text={text ?? ''} />{/if}
 </div>
 

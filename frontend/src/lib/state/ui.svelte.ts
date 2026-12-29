@@ -220,16 +220,16 @@ class UiState {
     tablet = $state(typeof matchMedia === 'function' && !matchMedia(MOBILE_MQ).matches && matchMedia(COARSE_MQ).matches);
     historyPath = $state<string | null>(null);
     historyFilter = $state<string | null>(null);
-    confirmReq = $state<{ title: string; message: string; confirmLabel: string; danger: boolean; size: 'sm' | 'md'; optionLabel?: string; resolve: (ok: boolean, option?: boolean) => void } | null>(null);
+    confirmReq = $state<{ title: string; message: string; confirmLabel: string; danger: boolean; size: 'sm' | 'md'; optionLabel?: string; skipKey?: string; resolve: (ok: boolean, option?: boolean) => void } | null>(null);
     private highResAsking = false;
     // Promise-based confirm modal (AhaKit ConfirmDialog), used instead of window.confirm
-    ask(title: string, message: string, opts: { confirmLabel?: string; danger?: boolean; size?: 'sm' | 'md'; optionLabel?: string } = {}): Promise<boolean> {
+    ask(title: string, message: string, opts: { confirmLabel?: string; danger?: boolean; size?: 'sm' | 'md'; optionLabel?: string; skipKey?: string } = {}): Promise<boolean> {
         return this.askOption(title, message, opts).then(r => r.ok);
     }
-    private askOption(title: string, message: string, opts: { confirmLabel?: string; danger?: boolean; size?: 'sm' | 'md'; optionLabel?: string }): Promise<{ ok: boolean; option: boolean }> {
+    private askOption(title: string, message: string, opts: { confirmLabel?: string; danger?: boolean; size?: 'sm' | 'md'; optionLabel?: string; skipKey?: string }): Promise<{ ok: boolean; option: boolean }> {
         this.confirmReq?.resolve(false);
         return new Promise(resolve => {
-            this.confirmReq = { title, message, confirmLabel: opts.confirmLabel ?? 'Confirm', danger: opts.danger ?? true, size: opts.size ?? 'sm', optionLabel: opts.optionLabel, resolve: (ok, option) => resolve({ ok, option: !!option }) };
+            this.confirmReq = { title, message, confirmLabel: opts.confirmLabel ?? 'Confirm', danger: opts.danger ?? true, size: opts.size ?? 'sm', optionLabel: opts.optionLabel, skipKey: opts.skipKey, resolve: (ok, option) => resolve({ ok, option: !!option }) };
         });
     }
 

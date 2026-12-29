@@ -35,6 +35,7 @@ export { default as FitTitle } from './FitTitle.svelte';
 export { cleanTitle, breakParts, fitTitle, middleEllipsis, type FitOptions, type FitResult } from './fitTitle';
 export { default as NumberInput } from './NumberInput.svelte';
 export { default as Chip } from './Chip.svelte';
+export { default as Kbd } from './Kbd.svelte';
 export { default as Badge } from './Badge.svelte';
 export { default as StatusDot } from './StatusDot.svelte';
 export { default as Toolbar } from './Toolbar.svelte';
