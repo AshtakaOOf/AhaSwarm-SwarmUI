@@ -18,7 +18,7 @@
     import { gen } from '../../lib/state/gen.svelte';
     import { ui } from '../../lib/state/ui.svelte';
     import { confirmAndDelete, confirmDelete, deleteImage, historyPath, onImageDeleted, toggleStar } from '../../lib/state/actions';
-    import { compactMenuItems, imageActionOn, imageMenuItems } from '../../lib/state/imageMenu';
+    import { compactMenuItems, imageActionOn, imageMenuItems, imageViewMenu } from '../../lib/state/imageMenu';
     import { compare } from '../../lib/state/compare.svelte';
     import LImages from '@lucide/svelte/icons/images';
     import { fileName, mediaType } from '../../lib/util/metadata';
@@ -384,20 +384,25 @@
     let ctxMenu: ReturnType<typeof Menu> | undefined = $state();
     let ctxFile = $state<HistoryFile | null>(null);
     let ctxIndex = -1;
+    function withReload(items: MenuItem[]): MenuItem[] {
+        return items.map(it => {
+            if (it.items) return { ...it, items: withReload(it.items) };
+            if (it.separator || !it.onselect) return it;
+            const run = it.onselect;
+            return { ...it, onselect: (e?: MouseEvent | KeyboardEvent) => { void Promise.resolve(run(e)).then(() => { if (!it.danger) void load(); }); } };
+        });
+    }
+
     function histMenuItems(f: HistoryFile): MenuItem[] {
         const src = fullSrc(f);
         return [
-            { label: 'Set as Current Image', icon: LImage, onselect: () => select(f) },
-            { label: selected.has(f.src) ? 'Deselect' : 'Select', onselect: () => clickFile(f, ctxIndex, { ctrlKey: true } as MouseEvent) },
-            { label: 'Magnify', title: 'Opens this image full screen without selecting it', onselect: () => (ui.fullView = { src, metadata: f.metadata }) },
+            ...imageViewMenu([
+                { label: 'Set as Current Image', icon: LImage, onselect: () => select(f) },
+                { label: selected.has(f.src) ? 'Deselect' : 'Select', onselect: () => clickFile(f, ctxIndex, { ctrlKey: true } as MouseEvent) },
+                { label: 'Magnify', title: 'Opens this image full screen without selecting it', onselect: () => (ui.fullView = { src, metadata: f.metadata }) },
+            ]),
             { separator: true },
-            ...imageMenuItems({ src, metadata: f.metadata }, isStarredFile(f)).map(it => {
-                if (it.separator || !it.onselect) {
-                    return it;
-                }
-                const run = it.onselect;
-                return { ...it, onselect: (e?: MouseEvent | KeyboardEvent) => { void Promise.resolve(run(e)).then(() => { if (!it.danger) void load(); }); } };
-            }),
+            ...withReload(imageMenuItems({ src, metadata: f.metadata }, isStarredFile(f))),
         ];
     }
     const ctxItems = $derived<MenuItem[]>(ctxFile ? histMenuItems(ctxFile) : []);

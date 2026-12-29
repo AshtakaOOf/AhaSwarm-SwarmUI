@@ -1,5 +1,6 @@
 <script lang="ts">
     import LBrush from '@lucide/svelte/icons/paintbrush';
+    import LSend from '@lucide/svelte/icons/send';
     import LChevronDown from '@lucide/svelte/icons/chevron-down';
     import LEllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical';
     import LClipboardCopy from '@lucide/svelte/icons/clipboard-copy';
@@ -244,9 +245,11 @@
         { label: 'Copy Merged', shortcut: 'Ctrl+Shift+C', disabled: !!editor.xform, onselect: () => editor.copy(true) },
         { label: 'Paste', icon: LClipboardPaste, shortcut: 'Ctrl+V', disabled: !!editor.xform, onselect: pasteFromMenu },
         { separator: true },
-        { label: 'Select All', shortcut: 'Ctrl+A', onselect: () => editor.selectAll() },
-        { label: 'Deselect', shortcut: 'Ctrl+D', disabled: !editor.hasSelection, onselect: () => editor.deselect() },
-        { label: 'Invert Selection', shortcut: 'Ctrl+Shift+I', disabled: !editor.hasSelection, onselect: () => editor.invertSelection() },
+        { label: 'Selection', icon: LScan, items: [
+            { label: 'Select All', shortcut: 'Ctrl+A', onselect: () => editor.selectAll() },
+            { label: 'Deselect', shortcut: 'Ctrl+D', disabled: !editor.hasSelection, onselect: () => editor.deselect() },
+            { label: 'Invert Selection', shortcut: 'Ctrl+Shift+I', disabled: !editor.hasSelection, onselect: () => editor.invertSelection() },
+        ] },
         { label: 'Transform', shortcut: 'Ctrl+T', disabled: !!editor.xform, onselect: () => editor.startTransform() },
     ]);
 
@@ -271,8 +274,10 @@
 
     const exportItems: MenuItem[] = [
         { label: 'Set as Current Image', icon: LImage, onselect: () => editorState.sendToCurrent() },
-        { label: 'Send to Init Image', onselect: () => { void editorState.sendToInit(); } },
-        { label: 'Send to Prompt Image', onselect: () => { void editorState.sendToImagePrompt(); } },
+        { label: 'Send to', icon: LSend, items: [
+            { label: 'Send to Init Image', onselect: () => { void editorState.sendToInit(); } },
+            { label: 'Send to Prompt Image', onselect: () => { void editorState.sendToImagePrompt(); } },
+        ] },
         { separator: true },
         { label: 'Download PNG', icon: LDownload, title: 'Saves the edited image to your device', onselect: () => editorState.download() },
         { label: 'Save To History', icon: LHistory, title: 'Stores the edited image in Image History with the current parameters', onselect: () => saveTo(false) },

@@ -1,4 +1,5 @@
 import { load, save } from '../util/storage';
+import { MOBILE_MQ } from '../util/mediaQuery.svelte';
 import { api, hasPermission } from '../api/swarm';
 import { canOpenPage, subFromHash, subHash, subPages } from '../nav';
 import { toast as uiToast, dismiss as uiDismiss, THEMES, type ContrastMode, type MotionMode } from '$ahakit';
@@ -89,7 +90,6 @@ function applyRemote(dest: Record<string, any>, incoming: Record<string, any>, l
     return { changed, last: nextLast };
 }
 
-const MOBILE_MQ = '(max-width: 768px)';
 const PORTRAIT_MQ = '(max-width: 768px) and (orientation: portrait)';
 const COARSE_MQ = '(pointer: coarse)';
 

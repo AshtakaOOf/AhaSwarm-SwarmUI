@@ -4,6 +4,7 @@
 
 <script lang="ts">
     import LImage from '@lucide/svelte/icons/image';
+    import LRatio from '@lucide/svelte/icons/ratio';
     import LImagePlus from '@lucide/svelte/icons/image-plus';
     import LPlus from '@lucide/svelte/icons/plus';
     import LPin from '@lucide/svelte/icons/pin';
@@ -124,10 +125,12 @@
         img.onload = () => {
             const w = img.naturalWidth, h = img.naturalHeight;
             mediaItems = [
-                { label: 'Use Closest Aspect Ratio', title: "Sets the Aspect Ratio parameter to whatever's closest, avoiding 'Custom'", onselect: () => paramState.useImageResolution('closest', w, h) },
-                { label: 'Use Exact Aspect Ratio', title: 'Sets the Aspect Ratio to Custom, and resolution to a perfectly matched aspect ratio for this image (rounded to x32 pixels)', onselect: () => paramState.useImageResolution('ratio', w, h) },
-                { label: 'Use Resolution', title: "Sets the Aspect Ratio to Custom, and resolution to exactly this image's resolution, with rounding to x32 pixels to avoid errors", onselect: () => paramState.useImageResolution('rounded', w, h) },
-                { label: 'Use Exact Aspect Resolution', title: "Sets the Aspect Ratio to Custom, and resolution to exactly this image's resolution, without any rounding", onselect: () => paramState.useImageResolution('exact', w, h) },
+                { label: 'Use Image Size', icon: LRatio, items: [
+                    { label: 'Use Closest Aspect Ratio', title: "Sets the Aspect Ratio parameter to whatever's closest, avoiding 'Custom'", onselect: () => paramState.useImageResolution('closest', w, h) },
+                    { label: 'Use Exact Aspect Ratio', title: 'Sets the Aspect Ratio to Custom, and resolution to a perfectly matched aspect ratio for this image (rounded to x32 pixels)', onselect: () => paramState.useImageResolution('ratio', w, h) },
+                    { label: 'Use Resolution', title: "Sets the Aspect Ratio to Custom, and resolution to exactly this image's resolution, with rounding to x32 pixels to avoid errors", onselect: () => paramState.useImageResolution('rounded', w, h) },
+                    { label: 'Use Exact Aspect Resolution', title: "Sets the Aspect Ratio to Custom, and resolution to exactly this image's resolution, without any rounding", onselect: () => paramState.useImageResolution('exact', w, h) },
+                ] },
                 { label: 'Remove', onselect: () => removeMedia(x.key, x.i) },
             ];
             mediaMenu?.openAt(px, py);
@@ -263,9 +266,11 @@
         { label: 'Auto Segment Refinement', title: 'Automatically segment and refine part of an image (eg clean up a face)', onselect: () => (segmentOpen = true) },
         { label: 'Regional Prompt', title: 'Supply a different prompt for a sub-region of an image', onselect: () => (regionOpen = true) },
         { separator: true },
-        { label: 'Add Temporary Image', icon: LImage, disabled: !paramState.byId['promptimages'], onselect: () => pickFiles('image/*') },
-        { label: 'Add Temporary Video', disabled: !paramState.byId['promptvideos'], onselect: () => pickFiles('video/*') },
-        { label: 'Add Temporary Audio', disabled: !paramState.byId['promptaudios'], onselect: () => pickFiles('audio/*') },
+        { label: 'Add Temporary Media', icon: LImagePlus, items: [
+            { label: 'Add Temporary Image', icon: LImage, disabled: !paramState.byId['promptimages'], onselect: () => pickFiles('image/*') },
+            { label: 'Add Temporary Video', disabled: !paramState.byId['promptvideos'], onselect: () => pickFiles('video/*') },
+            { label: 'Add Temporary Audio', disabled: !paramState.byId['promptaudios'], onselect: () => pickFiles('audio/*') },
+        ] },
         { label: 'Select or Upload Image', disabled: true, title: 'The Inputs browser is not available in AhaSwarm yet' },
         { separator: true },
         { label: 'Other...', title: 'Start a "<" prompt syntax tag and list the options', onselect: () => insertText(' <') },

@@ -1,16 +1,18 @@
 import LCopy from '@lucide/svelte/icons/copy';
 import LDownload from '@lucide/svelte/icons/download';
 import LExternalLink from '@lucide/svelte/icons/external-link';
+import LEye from '@lucide/svelte/icons/eye';
 import LFolder from '@lucide/svelte/icons/folder';
 import LImageUp from '@lucide/svelte/icons/image-up';
 import LImages from '@lucide/svelte/icons/images';
 import LStar from '@lucide/svelte/icons/star';
 import LTrash2 from '@lucide/svelte/icons/trash-2';
+import LWandSparkles from '@lucide/svelte/icons/wand-sparkles';
 import LEraser from '@lucide/svelte/icons/eraser';
 import { resolveUrl } from '../api/client';
 import { hasPermission } from '../api/swarm';
 import { fileName, mediaType, parseMetadata } from '../util/metadata';
-import { copyText, type MenuItem } from '$ahakit';
+import { copyText, menuGroup, type MenuItem } from '$ahakit';
 import { editorState } from './editor.svelte';
 import { compare } from './compare.svelte';
 import { gen } from './gen.svelte';
@@ -69,6 +71,10 @@ export function imageActionsSummary(): { text: string; dim?: boolean }[] {
     return [{ text: `${IMAGE_ACTIONS.length - hidden.length} of ${IMAGE_ACTIONS.length}` }];
 }
 
+export function imageViewMenu(items: MenuItem[]): MenuItem[] {
+    return menuGroup('View', LEye, items);
+}
+
 export function compactMenuItems(items: MenuItem[]): MenuItem[] {
     const out: MenuItem[] = [];
     for (const it of items) {
@@ -93,6 +99,7 @@ function imageMoreItems(c: ImageRef, ondone?: () => void): MenuItem[] {
     const isData = c.src.startsWith('data:');
     const go = (fn: () => void) => () => { fn(); ondone?.(); };
     const items: MenuItem[] = [];
+    const enhance: MenuItem[] = [], copies: MenuItem[] = [], opens: MenuItem[] = [];
     if (kind === 'image') {
         if (imageActionOn('useAsImagePrompt')) items.push({ label: 'Use As Image Prompt', title: 'Uses this image as an Image Prompt input', onselect: go(() => useAsImagePrompt(c.src)) });
         if (imageActionOn('edit')) items.push({ label: 'Edit Image', title: 'Opens an Image Editor for this image', onselect: () => { void editorState.open(c.src).then(ok => { if (ok) ondone?.(); }); } });
@@ -104,29 +111,32 @@ function imageMoreItems(c: ImageRef, ondone?: () => void): MenuItem[] {
         items.push({ label: 'Compare', icon: LImages, title: 'Opens Image Compare with this image as Image 1', onselect: go(() => compare.open(c)) });
     }
     if (kind !== 'audio' && imageActionOn('upscale2x')) {
-        items.push({ label: 'Upscale 2x', title: 'Runs an instant generation with this image as the input and scale doubled', onselect: go(() => upscale2x(c.src)) });
+        enhance.push({ label: 'Upscale 2x', title: 'Runs an instant generation with this image as the input and scale doubled', onselect: go(() => upscale2x(c.src)) });
     }
     if (kind === 'image' && imageActionOn('refine')) {
-        items.push({ label: 'Refine Image', title: 'Runs an instant generation with Refine / Upscale turned on', onselect: go(() => refineImage(c.src, c.metadata)) });
+        enhance.push({ label: 'Refine Image', title: 'Runs an instant generation with Refine / Upscale turned on', onselect: go(() => refineImage(c.src, c.metadata)) });
     }
     if ((kind === 'image' || kind === 'video') && paramState.byId['seedvrmodel'] && imageActionOn('seedvr')) {
-        items.push({ label: 'Run SeedVR', title: 'Runs SeedVR on this image or video with the current SeedVR settings', onselect: go(() => runSeedVR(c.src, c.metadata)) });
+        enhance.push({ label: 'Run SeedVR', title: 'Runs SeedVR on this image or video with the current SeedVR settings', onselect: go(() => runSeedVR(c.src, c.metadata)) });
     }
     if (!isData && imageActionOn('viewInHistory')) {
-        items.push({ label: 'View In History', icon: LFolder, title: 'Jumps the History browser to where this file is at.', onselect: go(() => viewInHistory(c.src)) });
+        opens.push({ label: 'View In History', icon: LFolder, title: 'Jumps the History browser to where this file is at.', onselect: go(() => viewInHistory(c.src)) });
     }
-    items.push({ separator: true });
     if (c.metadata && imageActionOn('copyMetadata')) {
-        items.push({ label: 'Copy Raw Metadata', icon: LCopy, title: "Copies the raw form of the image's metadata to your clipboard (usually JSON text).", onselect: () => copyText(c.metadata!) });
+        copies.push({ label: 'Copy Raw Metadata', icon: LCopy, title: "Copies the raw form of the image's metadata to your clipboard (usually JSON text).", onselect: () => copyText(c.metadata!) });
     }
     if (!isData) {
-        if (imageActionOn('copyPath')) items.push({ label: 'Copy Path', title: 'Copies the relative file path of this image to your clipboard.', onselect: () => copyText(historyPath(c.src) ?? c.src) });
+        if (imageActionOn('copyPath')) copies.push({ label: 'Copy Path', title: 'Copies the relative file path of this image to your clipboard.', onselect: () => copyText(historyPath(c.src) ?? c.src) });
         if (hasPermission('local_image_folder') && imageActionOn('openInFolder')) {
-            items.push({ label: 'Open In Folder', icon: LFolder, title: 'Opens the folder containing this image in your local PC file explorer.', onselect: () => openInFolder(c.src) });
+            opens.push({ label: 'Open In Folder', icon: imageActionOn('viewInHistory') ? undefined : LFolder, title: 'Opens the folder containing this image in your local PC file explorer.', onselect: () => openInFolder(c.src) });
         }
     }
+    if (imageActionOn('openInNewTab')) opens.push({ label: 'Open In New Tab', icon: LExternalLink, onselect: () => window.open(resolveUrl(c.src), '_blank', 'noopener') });
+    items.push(...menuGroup('Upscale and Refine', LWandSparkles, enhance));
+    items.push({ separator: true });
     if (imageActionOn('download')) items.push({ label: 'Download', icon: LDownload, title: 'Downloads this image to your PC.', onselect: () => downloadImage(c.src) });
-    if (imageActionOn('openInNewTab')) items.push({ label: 'Open In New Tab', icon: LExternalLink, onselect: () => window.open(resolveUrl(c.src), '_blank', 'noopener') });
+    items.push(...menuGroup('Copy', LCopy, copies));
+    items.push(...menuGroup('Open', LExternalLink, opens));
     if (!isData && hasPermission('user_delete_image') && imageActionOn('delete')) {
         items.push({ separator: true });
         items.push({ label: 'Delete', icon: LTrash2, danger: true, title: 'Deletes this image from the server.', onselect: (e) => confirmAndDelete(c.src, !ui.mobile && !!e?.shiftKey) });

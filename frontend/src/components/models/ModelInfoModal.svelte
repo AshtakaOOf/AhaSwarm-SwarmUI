@@ -25,7 +25,7 @@
     import { fileToDataUrl } from '../../lib/util/metadata';
     import { modelFacts, stripHtml } from '../../lib/util/modelInfo';
     import { getCivitaiMetadata, imageToData, parseCivitaiUrl, searchCivitaiForHash } from '../../lib/util/civitai';
-    import { Button, Dropdown, FormRow, GalleryCard, Icon, ImageInput, KeyValueList, Menu, Modal, TextInput, Textarea, Toggle, copyText, safeUrl, type MenuItem } from '../ui';
+    import { menuGroup, Button, Dropdown, FormRow, GalleryCard, Icon, ImageInput, KeyValueList, Menu, Modal, TextInput, Textarea, Toggle, copyText, safeUrl, type MenuItem } from '../ui';
 
     const PREDICTION_TYPES = [
         { value: '', label: 'Unspecified' },
@@ -93,8 +93,10 @@
         ...(m.trigger_phrase ? [{ label: 'Add trigger', icon: LText, onselect: () => append('prompt', `${m.trigger_phrase}`) }] : []),
         ...(subtype === 'LoRA' ? [{ label: 'Add to prompt', icon: LPlus, onselect: () => append('prompt', `<lora:${name}>`) }] : []),
         ...(canBrowseModelHistory(subtype) ? [{ label: 'Browse in history', icon: LHistory, onselect: () => { browseModelHistory(subtype, m.name); onclose(); } }] : []),
-        ...(docsUrl ? [{ label: 'View model type docs', icon: LExternalLink, onselect: () => window.open(docsUrl, '_blank', 'noopener') }] : []),
-        ...(canEdit ? [{ label: 'View raw header', onselect: () => (viewingHeader = true) }] : []),
+        ...menuGroup('View Details', LExternalLink, [
+            ...(docsUrl ? [{ label: 'View model type docs', icon: LExternalLink, onselect: () => window.open(docsUrl, '_blank', 'noopener') }] : []),
+            ...(canEdit ? [{ label: 'View raw header', onselect: () => (viewingHeader = true) }] : []),
+        ]),
         ...(canManage ? [
             { label: 'Rename', onselect: () => (renaming = true) },
             { label: 'Delete', icon: LTrash2, danger: true, onselect: deleteModel },

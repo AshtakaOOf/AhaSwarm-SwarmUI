@@ -8,7 +8,7 @@
     import { ui } from '../../lib/state/ui.svelte';
     import { cancelSwipes } from '../../lib/util/swipe';
     import { Button, ButtonGroup, Menu, type MenuItem } from '../ui';
-    import { longPress } from '$ahakit';
+    import { longPress, menuItemFrom } from '$ahakit';
 
     // simple tab runs its own workflow; the button is otherwise the generate-tab control
     type Run = { ready: boolean; busy: boolean; pct: number; go: (force?: boolean) => void; stop: (all?: boolean) => void | Promise<unknown> };
@@ -78,9 +78,13 @@
         hit?.focus();
     }
     function releaseItem(x: number, y: number) {
-        const i = itemAt(x, y)?.dataset.i;
-        const it = i === undefined ? undefined : genItems[Number(i)];
-        if (!it || it.disabled || it.items?.length) return;
+        const hit = itemAt(x, y);
+        const it = menuItemFrom(genItems, hit);
+        if (it?.items?.length && !it.disabled) {
+            hit?.click();
+            return;
+        }
+        if (!it || it.disabled) return;
         genMenuOpen = false;
         it.onselect?.();
     }

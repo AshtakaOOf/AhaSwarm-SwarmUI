@@ -1,3 +1,5 @@
+export const MOBILE_MQ = '(max-width: 768px)';
+
 export function mediaQuery(query: string): { readonly current: boolean } {
     const mq = typeof matchMedia === 'function' ? matchMedia(query) : null;
     let current = $state(mq?.matches ?? false);

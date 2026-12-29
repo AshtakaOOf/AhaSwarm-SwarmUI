@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import MenuList from './MenuList.svelte';
-  import { longPress, onOutside, pointRect, uid, type RectLike } from './util';
+  import { longPress, menuItemFrom, onOutside, pointRect, uid, type RectLike } from './util';
   import type { MenuItem, MenuTriggerProps } from './types';
 
   type Props = {
@@ -82,9 +82,10 @@
         hit?.focus();
       },
       onholdend: (x, y) => {
-        const i = itemAt(x, y)?.dataset?.i;
-        const it = i === undefined ? undefined : items[Number(i)];
-        if (it && !it.disabled && !it.items?.length) pick(it);
+        const hit = itemAt(x, y);
+        const it = menuItemFrom(items, hit);
+        if (hit?.dataset.i === 'back' || (it?.items?.length && !it.disabled)) hit?.click();
+        else if (it && !it.disabled) pick(it);
       },
     });
     return () => lp.destroy();

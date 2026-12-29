@@ -1,3 +1,5 @@
+import type { MenuItem } from './types';
+
 let n = 0;
 export const uid = (p = 'ui') => `${p}-${++n}`;
 export const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -67,6 +69,23 @@ export function rovingKeys(e: KeyboardEvent, root: HTMLElement, selector: string
 export type RectLike = { left: number; top: number; right: number; bottom: number; width: number; height: number };
 export const pointRect = (x: number, y: number, h = 0): RectLike => ({ left: x, right: x, top: y, bottom: y + h, width: 0, height: h });
 
+export function menuGroup(label: string, icon: MenuItem['icon'], items: MenuItem[]): MenuItem[] {
+  if (items.length < 2) return items;
+  return [{ label, icon, items }];
+}
+
+export function menuItemFrom(items: MenuItem[], hit?: HTMLElement | null): MenuItem | undefined {
+  const path = hit?.dataset.path;
+  if (!path) return undefined;
+  let level: MenuItem[] | undefined = items;
+  let item: MenuItem | undefined;
+  for (const part of path.split('.')) {
+    item = level?.[Number(part)];
+    level = item?.items;
+  }
+  return item;
+}
+
 export function placePopover(anchor: Element | RectLike, pop: HTMLElement, side: 'bottom' | 'top' | 'right' = 'bottom', matchWidth = true, align: 'start' | 'center' = 'start') {
   const r = 'getBoundingClientRect' in anchor ? anchor.getBoundingClientRect() : anchor;
   const vw = window.innerWidth, vh = window.innerHeight, m = 8;
@@ -76,7 +95,10 @@ export function placePopover(anchor: Element | RectLike, pop: HTMLElement, side:
   const w = Math.min(Math.max(matchWidth ? r.width : 0, pop.scrollWidth), vw - m * 2);
   if (side === 'right') {
     const h = Math.min(want, vh - m * 2);
-    const left = r.right + w + m <= vw ? r.right : Math.max(m, r.left - w);
+    const parent = 'closest' in anchor ? anchor.closest('.ui-menu')?.getBoundingClientRect() : undefined;
+    const right = parent?.right ?? r.right, start = parent?.left ?? r.left;
+    const fitsRight = right + w + m <= vw;
+    const left = clamp(fitsRight || (start - w < m && vw - right >= start) ? right : start - w, m, Math.max(m, vw - w - m));
     const top = Math.min(Math.max(m, r.top - 4), vh - h - m);
     return `left:${left}px;min-width:${w}px;max-height:${h}px;top:${top}px`;
   }

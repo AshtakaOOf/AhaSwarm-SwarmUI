@@ -1,6 +1,8 @@
 <script lang="ts">
     import LArrowDown from '@lucide/svelte/icons/arrow-down';
     import LArrowUp from '@lucide/svelte/icons/arrow-up';
+    import LMoveVertical from '@lucide/svelte/icons/move-vertical';
+    import LClipboard from '@lucide/svelte/icons/clipboard';
     import LCopy from '@lucide/svelte/icons/copy';
     import LEllipsis from '@lucide/svelte/icons/ellipsis';
     import LEye from '@lucide/svelte/icons/eye';
@@ -175,11 +177,15 @@
         const i = editor.layers.indexOf(l), below = editor.layers[i - 1];
         return [
             { label: 'Rename', onselect: () => startRename(l) },
-            { label: 'Move Up', icon: LArrowUp, disabled: i === editor.layers.length - 1, onselect: () => editor.moveLayer(l, 1) },
-            { label: 'Move Down', icon: LArrowDown, disabled: i === 0, onselect: () => editor.moveLayer(l, -1) },
+            { label: 'Move', icon: LMoveVertical, items: [
+                { label: 'Move Up', icon: LArrowUp, disabled: i === editor.layers.length - 1, onselect: () => editor.moveLayer(l, 1) },
+                { label: 'Move Down', icon: LArrowDown, disabled: i === 0, onselect: () => editor.moveLayer(l, -1) },
+            ] },
             { label: 'Duplicate', icon: LCopy, onselect: () => editor.duplicateLayer(l) },
-            { label: 'Copy Layer', onselect: () => editor.copyLayer(l) },
-            { label: 'Paste As New Layer', disabled: !editor.hasClipboard, onselect: () => editor.paste() },
+            { label: 'Clipboard', icon: LClipboard, items: [
+                { label: 'Copy Layer', onselect: () => editor.copyLayer(l) },
+                { label: 'Paste As New Layer', disabled: !editor.hasClipboard, onselect: () => editor.paste() },
+            ] },
             { label: 'Merge Down', icon: LMerge, disabled: !below || below.isMask !== l.isMask, onselect: () => editor.mergeDown(l) },
             { label: l.isMask ? 'Invert Mask' : 'Invert Colours', onselect: () => editor.invertLayer(l) },
             { label: l.isMask ? 'Convert To Image Layer' : 'Convert To Mask Layer', onselect: () => editor.setLayerProps(l, { isMask: !l.isMask }) },
