@@ -12,10 +12,9 @@
     import { hasPermission } from '../../lib/api/swarm';
     import { mediaType, parseMetadata } from '../../lib/util/metadata';
     import { ui } from '../../lib/state/ui.svelte';
-    import { deleteImage, toggleStar } from '../../lib/state/actions';
+    import { confirmDelete, deleteImage, toggleStar } from '../../lib/state/actions';
     import { clearItem, compactMenuItems, imageActionOn, imageMenuItems } from '../../lib/state/imageMenu';
     import { compare } from '../../lib/state/compare.svelte';
-    import { userSettings } from '../../lib/state/usersettings.svelte';
     import { typingIn } from '../../lib/util/keys';
     import { eachKeys } from '../../lib/util/eachKeys';
     import { GalleryCard, IconButton, Menu, Popover, SelectionBar, Slider, SwitchRow, Toolbar, multiSelect, type MenuItem } from '../ui';
@@ -100,8 +99,7 @@
     }
     async function bulkDelete(e?: KeyboardEvent | MouseEvent) {
         const n = selOuts.length;
-        const ask = `${userSettings.get('ui.checkifsurebeforedelete', true)}` !== 'false';
-        if (ask && !(e && 'shiftKey' in e && e.shiftKey) && !(await ui.ask(`Delete ${n} image${n === 1 ? '' : 's'}?`, 'Hold shift to bypass.', { confirmLabel: 'Delete' }))) {
+        if (!(await confirmDelete(n, !!(e && 'shiftKey' in e && e.shiftKey)))) {
             return;
         }
         for (const o of selOuts) {
@@ -121,7 +119,7 @@
         ] : []),
         ...(canDelete ? [
             { separator: true },
-            { label: 'Delete', icon: LTrash2, danger: true, disabled: !selected.size, title: 'Deletes the selected images from the server', onselect: () => bulkDelete() },
+            { label: 'Delete', icon: LTrash2, danger: true, disabled: !selected.size, title: 'Deletes the selected images from the server', onselect: (e?: MouseEvent | KeyboardEvent) => bulkDelete(ui.mobile ? undefined : e) },
         ] : []),
         ...(imageActionOn('clearFromBatch') ? [clearItem('batch', selOuts.map(o => o.src), () => setMulti(false))] : []),
     ]));

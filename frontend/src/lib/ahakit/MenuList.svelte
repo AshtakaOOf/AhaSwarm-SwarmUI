@@ -13,7 +13,7 @@
     labelledby?: string;
     sub?: boolean;
     focusLast?: boolean;
-    onpick: (item: MenuItem) => void;
+    onpick: (item: MenuItem, e?: MouseEvent | KeyboardEvent) => void;
     onback: (all?: boolean) => void;
     dense?: boolean;
   };
@@ -48,13 +48,13 @@
     const k = abs ?? (u.indexOf(document.activeElement as HTMLElement) + d + u.length) % u.length;
     u[k]?.focus();
   }
-  function activate(i: number, key = false) {
+  function activate(i: number, key = false, e?: MouseEvent | KeyboardEvent) {
     const it = items[i];
     if (!it || it.disabled) return;
     if (it.items?.length) {
       openKey = key;
       open = i;
-    } else onpick(it);
+    } else onpick(it, e);
   }
   function hover(i: number, e: PointerEvent) {
     clearTimeout(timer);
@@ -67,7 +67,7 @@
     else if (k === 'ArrowUp') move(-1);
     else if (k === 'Home') move(0, 0);
     else if (k === 'End') move(0, usable().length - 1);
-    else if (k === 'Enter' || k === ' ' || (k === 'ArrowRight' && items[i].items?.length)) activate(i, true);
+    else if (k === 'Enter' || k === ' ' || (k === 'ArrowRight' && items[i].items?.length)) activate(i, true, e);
     else if (k === 'ArrowLeft' && sub) onback();
     else if (k === 'Escape') onback(false);
     else if (k === 'Tab') onback(true);
@@ -105,7 +105,7 @@
         aria-haspopup={it.items?.length ? 'menu' : undefined}
         aria-expanded={it.items?.length ? open === i : undefined}
         tabindex="-1"
-        onclick={() => activate(i)}
+        onclick={(e) => activate(i, false, e)}
         onkeydown={(e) => key(e, i)}
         onpointerenter={(e) => hover(i, e)}
       >

@@ -129,7 +129,7 @@ function imageMoreItems(c: ImageRef, ondone?: () => void): MenuItem[] {
     if (imageActionOn('openInNewTab')) items.push({ label: 'Open In New Tab', icon: LExternalLink, onselect: () => window.open(resolveUrl(c.src), '_blank', 'noopener') });
     if (!isData && hasPermission('user_delete_image') && imageActionOn('delete')) {
         items.push({ separator: true });
-        items.push({ label: 'Delete', icon: LTrash2, danger: true, title: 'Deletes this image from the server.', onselect: () => confirmAndDelete(c.src) });
+        items.push({ label: 'Delete', icon: LTrash2, danger: true, title: 'Deletes this image from the server.', onselect: (e) => confirmAndDelete(c.src, !ui.mobile && !!e?.shiftKey) });
     }
     return compactMenuItems(items);
 }

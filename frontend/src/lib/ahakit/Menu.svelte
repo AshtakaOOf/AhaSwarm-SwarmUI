@@ -35,9 +35,9 @@
     if (refocus) (point ? restore : anchor())?.focus?.();
     point = null;
   }
-  function pick(it: MenuItem) {
+  function pick(it: MenuItem, e?: MouseEvent | KeyboardEvent) {
     if (!(stayOpen && it.checked !== undefined && !it.items?.length)) close();
-    it.onselect?.();
+    it.onselect?.(e);
     onselect?.(it);
   }
   $effect(() => {

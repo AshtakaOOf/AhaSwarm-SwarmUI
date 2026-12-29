@@ -51,7 +51,7 @@ export interface MenuItem {
   separator?: boolean;
   header?: boolean;
   items?: MenuItem[];
-  onselect?: () => void;
+  onselect?: (e?: MouseEvent | KeyboardEvent) => void;
 }
 export interface MenuTriggerProps {
   id: string;

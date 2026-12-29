@@ -17,11 +17,10 @@
     import { resolveUrl } from '../../lib/api/client';
     import { gen } from '../../lib/state/gen.svelte';
     import { ui } from '../../lib/state/ui.svelte';
-    import { confirmAndDelete, deleteImage, toggleStar } from '../../lib/state/actions';
+    import { confirmAndDelete, confirmDelete, deleteImage, toggleStar } from '../../lib/state/actions';
     import { compactMenuItems, imageActionOn, imageMenuItems } from '../../lib/state/imageMenu';
     import { compare } from '../../lib/state/compare.svelte';
     import LImages from '@lucide/svelte/icons/images';
-    import { userSettings } from '../../lib/state/usersettings.svelte';
     import { fileName, mediaType } from '../../lib/util/metadata';
     import { Breadcrumb, Button, Dropdown, EmptyState, IconButton, LoadMore, Menu, SelectionBar, VirtualGrid, NumberInput, TextInput, Toggle, multiSelect, type KeyValue, type MenuItem, type TreeItem } from '../ui';
     import { typingIn } from '../../lib/util/keys';
@@ -339,8 +338,7 @@
     }
     async function bulkDelete(e?: KeyboardEvent | MouseEvent) {
         const n = selFiles.length;
-        const ask = `${userSettings.get('ui.checkifsurebeforedelete', true)}` !== 'false';
-        if (ask && !(e && 'shiftKey' in e && e.shiftKey) && !(await ui.ask(`Delete ${n} image${n === 1 ? '' : 's'}?`, 'Hold shift to bypass.', { confirmLabel: 'Delete' }))) {
+        if (!(await confirmDelete(n, !!(e && 'shiftKey' in e && e.shiftKey)))) {
             return;
         }
         for (const f of selFiles) {
@@ -361,7 +359,7 @@
         ] : []),
         ...(canDelete ? [
             { separator: true },
-            { label: 'Delete', icon: LTrash2, danger: true, disabled: !selected.size, title: 'Deletes the selected images from the server', onselect: () => bulkDelete() },
+            { label: 'Delete', icon: LTrash2, danger: true, disabled: !selected.size, title: 'Deletes the selected images from the server', onselect: (e?: MouseEvent | KeyboardEvent) => bulkDelete(ui.mobile ? undefined : e) },
         ] : []),
     ]));
 
@@ -380,7 +378,7 @@
                     return it;
                 }
                 const run = it.onselect;
-                return { ...it, onselect: () => { void Promise.resolve(run()).then(() => { if (it.danger) files = files.filter(x => x !== f); else void load(); }); } };
+                return { ...it, onselect: (e?: MouseEvent | KeyboardEvent) => { void Promise.resolve(run(e)).then(() => { if (it.danger) files = files.filter(x => x !== f); else void load(); }); } };
             }),
         ];
     }

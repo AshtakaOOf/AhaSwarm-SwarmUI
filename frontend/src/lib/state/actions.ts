@@ -132,9 +132,18 @@ export function browseModelHistory(subtype: string, modelName: string): void {
     ui.go('generate', 'history');
 }
 
-export async function confirmAndDelete(src: string, shift = false): Promise<boolean> {
+export async function confirmDelete(count = 1, shift = false): Promise<boolean> {
     const ask = `${userSettings.get('ui.checkifsurebeforedelete', true)}` !== 'false';
-    if (!shift && ask && !(await ui.ask('Delete this image?', 'Hold shift to bypass.', { confirmLabel: 'Delete' }))) {
+    if (!ask || shift) {
+        return true;
+    }
+    const one = count === 1;
+    const body = `${one ? 'The file is' : `All ${count} files are`} permanently deleted from disk. This cannot be undone.`;
+    return ui.ask(one ? 'Delete this image?' : `Delete ${count} images?`, ui.mobile ? body : `${body} Hold Shift while deleting to skip this prompt.`, { confirmLabel: 'Delete' });
+}
+
+export async function confirmAndDelete(src: string, shift = false): Promise<boolean> {
+    if (!(await confirmDelete(1, shift))) {
         return false;
     }
     const behavior = `${userSettings.get('ui.deleteimagebehavior', 'next')}`;
