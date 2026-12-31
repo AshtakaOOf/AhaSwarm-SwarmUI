@@ -14,7 +14,7 @@
     import SettingsTree from './SettingsTree.svelte';
     import AboutVersions from './AboutVersions.svelte';
 
-    import LCloud from '@lucide/svelte/icons/server';
+    import LUserCog from '@lucide/svelte/icons/user-cog';
     import LRotate from '@lucide/svelte/icons/rotate-ccw';
     import LRefresh from '@lucide/svelte/icons/refresh-cw';
     import LSettings from '@lucide/svelte/icons/settings-2';
@@ -180,7 +180,7 @@
     {/snippet}</SearchGroup>
     <SearchGroup title="Parameters">{#snippet children(searching)}
     <ParamGroup title="Parameters" icon={LSliders} open={searching}>
-        <div class="aha-acts ui-dense">
+        <div class="aha-acts">
             <SearchItem text="Reset all parameters defaults"><Button variant="danger" icon={LRotate} onclick={async () => { if (await ui.ask('Reset all parameters?', 'Every parameter goes back to its default value.', { confirmLabel: 'Reset' })) { presetState.resetParams(); } }}>Reset all parameters</Button></SearchItem>
             <SearchItem text="Reload parameter list from server refresh"><Button icon={LRefresh} onclick={async () => { await paramState.load(); }}>Reload parameter list from server</Button></SearchItem>
         </div>
@@ -191,9 +191,9 @@
         <div class="form">
             <SearchItem text="Signed in as user account {session?.user_id ?? ''}"><KeyValueList dense label="Account" items={[{ key: 'Signed in as', value: session?.user_id ?? '?' }]} /></SearchItem>
             {#if session?.user_id !== 'local'}
-            <SearchItem text="Change password account login"><div class="aha-acts ui-dense"><Button icon={LKey} onclick={showPassword}>Change password</Button></div></SearchItem>
+            <SearchItem text="Change password account login"><div class="aha-acts"><Button icon={LKey} onclick={showPassword}>Change password</Button></div></SearchItem>
             {/if}
-            <SearchItem text="Open Swarm settings user server"><div class="aha-acts ui-dense"><Button icon={LCloud} onclick={() => ui.setSub('settings', 'user')}>Open Swarm settings</Button></div></SearchItem>
+            <SearchItem text="Open Swarm settings user server"><div class="aha-acts"><Button icon={LUserCog} onclick={() => ui.setSub('settings', 'user')}>Open Swarm settings</Button></div></SearchItem>
         </div>
     </ParamGroup>
     {/snippet}</SearchGroup>
@@ -212,21 +212,21 @@
             <SearchItem text="AhaSwarm SwarmUI version commit">
                 <AboutVersions swarmVersion={session?.version ?? '?'} />
             </SearchItem>
-            {#if !pwa.installed && pwa.prompt}
-                <SearchItem text="Install app PWA home screen desktop mobile">
-                    <div class="aha-acts ui-dense"><Button icon={LDownload} onclick={install}>Install AhaSwarm as a PWA</Button></div>
-                </SearchItem>
-            {:else if !pwa.installed}
-                <SearchItem text="Install app PWA browser menu home screen">
-                    <p class="hint">Add AhaSwarm to your home screen from your browser's menu.</p>
-                </SearchItem>
-            {/if}
             <SearchItem text="Source code report bug issue GitHub SwarmUI links">
                 <div class="aha-acts ui-dense">
                     <a class="ctl" href={SOURCE_URL} target="_blank" rel="noopener noreferrer"><Icon icon={LExternalLink} />Source</a>
                     <a class="ctl" href={ISSUE_URL} target="_blank" rel="noopener noreferrer"><Icon icon={LBug} />Report an issue</a>
                 </div>
             </SearchItem>
+            {#if !pwa.installed && pwa.prompt}
+                <SearchItem text="Install app PWA home screen desktop mobile">
+                    <div class="aha-acts"><Button icon={LDownload} onclick={install}>Install AhaSwarm as a PWA</Button></div>
+                </SearchItem>
+            {:else if !pwa.installed}
+                <SearchItem text="Install app PWA browser menu home screen">
+                    <p class="hint">Add AhaSwarm to your home screen from your browser's menu.</p>
+                </SearchItem>
+            {/if}
         </div>
     </ParamGroup>
     {/snippet}</SearchGroup>
