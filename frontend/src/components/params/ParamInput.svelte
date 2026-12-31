@@ -5,6 +5,7 @@
     import LStar from '@lucide/svelte/icons/star';
     import { isMediaType, type T2IParam } from '../../lib/api/types';
     import { paramState, defaultFor } from '../../lib/state/params.svelte';
+import { filterMetadataModel, isReusableModel, metadataModelHash, prepareMetadataModels, resolveMetadataModel } from '../../lib/state/modelMatch.svelte';
     import { presetState } from '../../lib/state/presets.svelte';
     import { fileToDataUrl, parseMetadata } from '../../lib/util/metadata';
     import { gen } from '../../lib/state/gen.svelte';
@@ -49,12 +50,22 @@
     const isPot = $derived(param.view_type === 'pot_slider');
     const vmin = $derived(param.view_min || smin);
     const vmax = $derived(Math.max(param.view_max || smax, side?.view_max || 0));
-    function reuseFromCurrent() {
+    async function reuseFromCurrent() {
         const meta = parseMetadata(gen.current?.metadata ?? null);
-        const v = meta?.params?.[param.id];
+        let v = meta?.params?.[param.id];
         if (v === undefined) {
             ui.toast(`The current image has no ${param.name}.`, 'warning');
             return;
+        }
+        if (isReusableModel(param.id)) {
+            await prepareMetadataModels(meta?.raw, param.id);
+            v = filterMetadataModel(param.id, v, meta?.raw);
+            if (v === undefined) {
+                const original = meta?.params?.[param.id];
+                const ambiguous = typeof original === 'string' && resolveMetadataModel(param.id, original, metadataModelHash(meta?.raw, param.id, original)).status === 'ambiguous';
+                ui.toast(ambiguous ? `Several local models share the hash for ${param.name}.` : `${param.name} is not available on this system.`, 'warning');
+                return;
+            }
         }
         setVal(v);
     }

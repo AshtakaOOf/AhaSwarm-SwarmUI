@@ -1,14 +1,17 @@
 import { cleanModelName, paramState } from './params.svelte';
 import { selectModel } from './models';
+import { metadataModelHash, resolveMetadataModel } from './modelMatch.svelte';
 
 export interface MetaModelRef {
     id: string;
     param: string;
     name: string;
+    hash?: string;
 }
 
 export interface MetaLoraRef {
     name: string;
+    hash?: string;
     weight: number;
     confinement: number;
 }
@@ -88,7 +91,7 @@ export function metadataModels(params: Record<string, any>, raw?: any, extra?: R
         if (!isModelParam(id, p)) continue;
         for (const name of modelNames(v)) {
             if (SKIP_MODEL.has(name.toLowerCase())) continue;
-            out.push({ id: p?.id ?? id, param: p?.name ?? prettyModelParam(id), name: cleanModelName(name) });
+            out.push({ id: p?.id ?? id, param: p?.name ?? prettyModelParam(id), name: cleanModelName(name), hash: metadataModelHash(raw, id, name) });
         }
     }
     const order: Record<string, number> = { vae: 1, embedding: 2, controlnet: 3 };
@@ -100,33 +103,47 @@ export function metadataModels(params: Record<string, any>, raw?: any, extra?: R
     });
 }
 
-export function metadataLoras(params: Record<string, any>): MetaLoraRef[] {
+export function metadataLoras(params: Record<string, any>, raw?: any): MetaLoraRef[] {
     const weights = list(params['loraweights']), conf = list(params['lorasectionconfinement']);
     return list(params['loras']).filter(Boolean).map((name, i) => ({
         name: cleanModelName(name),
+        hash: metadataModelHash(raw, 'loras', name),
         weight: weights[i] ? Number(weights[i]) : 1,
         confinement: conf[i] ? Number(conf[i]) : 0,
     }));
 }
 
-export const isModelRefActive = (r: MetaModelRef) => cleanModelName(`${paramState.values[r.id] ?? ''}`) === r.name;
+export const matchModelRef = (r: MetaModelRef) => resolveMetadataModel(r.id, r.name, r.hash);
+export const matchLoraRef = (r: MetaLoraRef) => resolveMetadataModel('loras', r.name, r.hash);
+
+export function isModelRefActive(r: MetaModelRef): boolean {
+    const m = matchModelRef(r);
+    return m.status === 'found' && cleanModelName(`${paramState.values[r.id] ?? ''}`) === m.name;
+}
 
 export function useModelRef(r: MetaModelRef): void {
+    const m = matchModelRef(r);
+    if (m.status !== 'found') return;
     if (r.id === 'model') {
-        selectModel(r.name);
+        selectModel(m.name);
     }
     else {
-        paramState.set(r.id, r.name);
+        paramState.set(r.id, m.name);
     }
 }
 
-export const isLoraRefActive = (r: MetaLoraRef) => paramState.loras.some(l => l.name === r.name);
+export function isLoraRefActive(r: MetaLoraRef): boolean {
+    const m = matchLoraRef(r);
+    return m.status === 'found' && paramState.loras.some(l => l.name === m.name);
+}
 
 export function toggleLoraRef(r: MetaLoraRef): void {
-    if (isLoraRefActive(r)) {
-        paramState.toggleLora(r.name);
+    const m = matchLoraRef(r);
+    if (m.status !== 'found') return;
+    if (paramState.loras.some(l => l.name === m.name)) {
+        paramState.toggleLora(m.name);
     }
     else {
-        paramState.addLora(r.name, r.weight, r.confinement);
+        paramState.addLora(m.name, r.weight, r.confinement);
     }
 }

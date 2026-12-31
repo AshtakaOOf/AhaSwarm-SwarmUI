@@ -4,6 +4,8 @@ import type { ComfyBuilt } from '../util/comfyParams';
 import { load, save } from '../util/storage';
 import { userSettings } from './usersettings.svelte';
 import { noteParamIds } from '../swarmUpdate';
+import { modelListings } from '../api/modelListings.svelte';
+import { filterMetadataModels } from './modelMatch.svelte';
 
 const PARAMETER_REMAPS: Record<string, string> = {
     saveintermediateimages: 'outputintermediateimages',
@@ -354,6 +356,7 @@ class ParamState {
         noteParamIds(data.list.map(p => p.id));
         this.paramEdits = { groups: {}, params: {}, ...(data.param_edits ?? {}) };
         this.models = data.models ?? {};
+        modelListings.clear();
         this.wildcards = data.wildcards ?? [];
         this.compatClasses = data.model_compat_classes ?? {};
         this.modelClasses = data.model_classes ?? {};
@@ -883,6 +886,7 @@ class ParamState {
         }
         const exclude = `${userSettings.get('ui.outputview.reuseparamexcludelist', '', 'reuseparamexcludelist')}`.split(',').map(cleanParamName).filter(Boolean);
         const resetExclude = [...exclude, ...Object.keys(metadata), ...Object.keys(extra).filter(e => e.endsWith('_filename')).map(e => e.slice(0, -'_filename'.length))];
+        filterMetadataModels(metadata, full, exclude);
         this.resetToDefaults(resetExclude);
         const applied: string[] = [];
         for (const p of this.params) {

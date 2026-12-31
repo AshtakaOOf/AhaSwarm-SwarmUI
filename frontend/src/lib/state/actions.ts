@@ -5,6 +5,7 @@ import { ui } from './ui.svelte';
 import { fileName, parseMetadata } from '../util/metadata';
 import { resolveUrl } from '../api/client';
 import { selectModel } from './models';
+import { prepareMetadataModels } from './modelMatch.svelte';
 import { userSettings } from './usersettings.svelte';
 
 export function historyPath(src: string): string | null {
@@ -32,12 +33,17 @@ export function reuseParams(metadata: string | null): void {
         ui.toast('No parameters to copy!', 'warning');
         return;
     }
-    const applied = paramState.reuseMetadata(meta.raw);
-    if (paramState.values['model']) {
-        selectModel(`${paramState.values['model']}`);
-    }
-    ui.toast(`Reused ${applied.length} parameters.`, 'success');
-    ui.go('generate');
+    const apply = () => {
+        const applied = paramState.reuseMetadata(meta.raw);
+        if (paramState.values['model']) {
+            selectModel(`${paramState.values['model']}`);
+        }
+        ui.toast(`Reused ${applied.length} parameters.`, 'success');
+        ui.go('generate');
+    };
+    const pending = prepareMetadataModels(meta.raw);
+    if (pending) void pending.then(apply);
+    else apply();
 }
 
 async function toDataUrl(src: string): Promise<string> {

@@ -1,4 +1,5 @@
 import { request, requestWS, getSessionInfo } from './client';
+import { modelListings } from './modelListings.svelte';
 import type {
     ListT2IParamsResponse, CurrentStatus, ListModelsResponse, ListImagesResponse, UserData, Preset,
     BackendInfo, GenWSMessage, AdminRole, AdminPermission, ComfyInstallFeature, ParamInstallButton,
@@ -8,8 +9,14 @@ export const api = {
     listT2IParams: () => request<ListT2IParamsResponse>('ListT2IParams'),
     getCurrentStatus: () => request<CurrentStatus>('GetCurrentStatus'),
     interruptAll: (otherSessions = false) => request('InterruptAll', { other_sessions: otherSessions }),
-    listModels: (subtype = 'Stable-Diffusion', path = '', depth = 6, sortBy = 'Name', sortReverse = false) =>
-        request<ListModelsResponse>('ListModels', { path, depth, subtype, sortBy, sortReverse, allowRemote: true }),
+    listModels: async (subtype = 'Stable-Diffusion', path = '', depth = 6, sortBy = 'Name', sortReverse = false) => {
+        const generation = modelListings.generation;
+        const res = await request<ListModelsResponse>('ListModels', { path, depth, subtype, sortBy, sortReverse, allowRemote: true });
+        if (!path && depth >= 20 && generation === modelListings.generation && Array.isArray(res?.files)) {
+            modelListings.set(subtype, { files: res.files });
+        }
+        return res;
+    },
     describeModel: (modelName: string, subtype = 'Stable-Diffusion') =>
         request<{ model: any }>('DescribeModel', { modelName, subtype }),
     listLoadedModels: () => request<{ models: any[] }>('ListLoadedModels'),

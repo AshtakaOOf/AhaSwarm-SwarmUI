@@ -2,9 +2,11 @@
     import { formatMetadataEntries, type MetaEntry } from '../../lib/util/metadataFormat';
     import { paramState } from '../../lib/state/params.svelte';
     import { parseMetadata } from '../../lib/util/metadata';
-    import { extrasLabel, isExtraModel, isLoraRefActive, isModelRefActive, metadataLoras, metadataModels, toggleLoraRef, useModelRef, type MetaModelRef } from '../../lib/state/metadataModels';
+    import { untrack } from 'svelte';
+    import { loadModelHashes } from '../../lib/state/modelMatch.svelte';
+    import { extrasLabel, isExtraModel, isLoraRefActive, isModelRefActive, matchLoraRef, matchModelRef, metadataLoras, metadataModels, toggleLoraRef, useModelRef, type MetaLoraRef, type MetaModelRef } from '../../lib/state/metadataModels';
     import ChevronDown from '@lucide/svelte/icons/chevron-down';
-    import { Chip, CopyButton } from '../ui';
+    import { Chip, CopyButton, Tooltip } from '../ui';
 
     let { metadata, inline = false }: { metadata: string | null; inline?: boolean } = $props();
     const formatted = $derived(formatMetadataEntries(metadata, id => paramState.byId[id]));
@@ -13,7 +15,16 @@
     const refs = $derived(metadataModels(rawParams, parsed?.raw, parsed?.extra));
     const models = $derived(refs.filter(r => !isExtraModel(r.id)));
     const extras = $derived(refs.filter(r => isExtraModel(r.id)));
-    const loras = $derived(metadataLoras(rawParams));
+    const loras = $derived(metadataLoras(rawParams, parsed?.raw));
+    $effect(() => {
+        const needed = new Set<string>();
+        for (const m of [...refs.map(matchModelRef), ...loras.map(matchLoraRef)]) {
+            if (m.status === 'unknown' && m.needsHashes) needed.add(m.needsHashes);
+        }
+        untrack(() => {
+            for (const subtype of needed) void loadModelHashes(subtype);
+        });
+    });
     const modelIds = $derived(new Set(refs.map(r => r.id)));
     const extraPrefix = $derived(new Set(extras.map(r => r.id)).size > 1);
     const COMMON = ['seed', 'steps', 'cfgscale', 'sampler', 'scheduler', 'resolution', 'aspectratio', 'width', 'height', 'images', 'batchsize', 'vae', 'refinermodel', 'refinercontrolpercentage', 'refinerupscale', 'initimagecreativity'];
@@ -81,13 +92,31 @@
                 <p class="txt">{p.value}</p>
             </details>
         {/each}
+        {#snippet modelChip(r: MetaModelRef | MetaLoraRef, label: string)}
+            {@const m = 'weight' in r ? matchLoraRef(r) : matchModelRef(r)}
+            {@const active = 'weight' in r ? isLoraRefActive(r) : isModelRefActive(r)}
+            {@const tip = m.status === 'missing' ? 'Not on this system' : m.status === 'ambiguous' ? `Several local models share this hash: ${m.names.slice(0, 3).join(', ')}${m.names.length > 3 ? ` and ${m.names.length - 3} more` : ''}` : m.status === 'found' && m.hashed ? `Local model: ${m.name}` : ''}
+            {#snippet chip()}
+                <Chip {label} variant={m.status === 'missing' ? 'danger' : active ? 'active' : 'default'}
+                    ariaLabel={tip ? `${label}${'weight' in r && r.weight !== 1 ? ` ${r.weight}` : ''}. ${tip}` : undefined}
+                    ariaDisabled={m.status !== 'found'}
+                    onclick={() => 'weight' in r ? toggleLoraRef(r) : useModelRef(r)}>
+                    {#if 'weight' in r && r.weight !== 1}<span class="w">{r.weight}</span>{/if}
+                </Chip>
+            {/snippet}
+            {#if tip}
+                <Tooltip text={tip} touch="tap">{@render chip()}</Tooltip>
+            {:else}
+                {@render chip()}
+            {/if}
+        {/snippet}
         {#snippet modelSection(items: MetaModelRef[], title: string, prefix: boolean)}
             {#if items.length}
                 <div class="block">
                     <div class="lbl"><span>{title}</span></div>
                     <div class="chips">
                         {#each items as r, i (`${i}:${r.id + r.name}`)}
-                            <Chip label={prefix && r.id !== 'model' ? `${r.param}: ${r.name}` : r.name} variant={isModelRefActive(r) ? 'active' : 'default'} onclick={() => useModelRef(r)} />
+                            {@render modelChip(r, prefix && r.id !== 'model' ? `${r.param}: ${r.name}` : r.name)}
                         {/each}
                     </div>
                 </div>
@@ -99,9 +128,7 @@
                 <div class="lbl"><span>LoRAs</span></div>
                 <div class="chips">
                     {#each loras as r, i (`${i}:${r.name}`)}
-                        <Chip label={r.name} variant={isLoraRefActive(r) ? 'active' : 'default'} onclick={() => toggleLoraRef(r)}>
-                            {#if r.weight !== 1}<span class="w">{r.weight}</span>{/if}
-                        </Chip>
+                        {@render modelChip(r, r.name)}
                     {/each}
                 </div>
             </div>

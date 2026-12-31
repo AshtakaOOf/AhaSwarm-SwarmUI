@@ -466,7 +466,7 @@ Small count/status pill.
 
 ### Chip
 Tag chip; with `onclick` the label is a button; optional weight box and remove button (LoRAs).
-- Props: `label`, `variant` default/active/include/exclude/danger, `bind:weight`, `min` `max` `step`, `size` md/lg, `maxChars`, `removeLabel`, `disabled`, `prefix`/`media`/`extra` snippets (`media` is a flush thumbnail inside the clickable label, as the prompt media chips use), children
+- Props: `label`, `ariaLabel`, `ariaDisabled`, `variant` default/active/include/exclude/danger, `bind:weight`, `min` `max` `step`, `size` md/lg, `maxChars`, `removeLabel`, `disabled`, `prefix`/`media`/`extra` snippets (`media` is a flush thumbnail inside the clickable label, as the prompt media chips use), children
 - Events: `onclick`, `onremove()`, `onweightchange(w)`
 - Used in `MetadataView.svelte`:
 
