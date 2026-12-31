@@ -9,6 +9,7 @@
     hint?: string;
     autosize?: boolean;
     grow?: boolean;
+    resizable?: boolean;
     mono?: boolean;
     maxRows?: number;
     oninput?: (value: string) => void;
@@ -23,6 +24,7 @@
     title,
     autosize = true,
     grow = false,
+    resizable = false,
     mono = false,
     rows = 2,
     maxRows = 12,
@@ -42,8 +44,21 @@
   });
 
   $effect(() => {
-    if (!el || !autosize) return;
-    const box = autosizeTextarea(el, { maxRows, grow });
+    if (!el) return;
+    if (!autosize) {
+      if (!resizable) return;
+      const node = el;
+      const cs = getComputedStyle(node);
+      const lh = parseFloat(cs.lineHeight) || 18;
+      const extra = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+      node.style.height = `${(rows || 1) * lh + extra}px`;
+      node.style.overflowY = 'auto';
+      return () => {
+        node.style.removeProperty('height');
+        node.style.removeProperty('overflow-y');
+      };
+    }
+    const box = autosizeTextarea(el, { maxRows, grow, resizable });
     $effect(() => {
       void value;
       box.fit();
@@ -68,7 +83,7 @@
     {id}
     {rows}
     {title}
-    class="ui-ta block w-full rounded-ui bg-[var(--color-field,var(--color-raised))] px-2.5 py-[6.5px] text-ui leading-[19px] placeholder:text-ink-3 hover:bg-hover focus:bg-hover disabled:opacity-45 {autosize && !grow ? 'resize-none overflow-y-hidden' : 'resize-y'} {mono ? 'font-mono' : ''} {cls}"
+    class="ui-ta block w-full rounded-ui bg-[var(--color-field,var(--color-raised))] px-2.5 py-[6.5px] text-ui leading-[19px] placeholder:text-ink-3 hover:bg-hover focus:bg-hover disabled:opacity-45 {autosize && !grow && !resizable ? 'resize-none overflow-y-hidden' : 'resize-y'} {mono ? 'font-mono' : ''} {cls}"
     oninput={() => oninput?.(value)}
     onchange={() => onchange?.(value)}
     onkeydown={keydown}

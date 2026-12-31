@@ -9,13 +9,14 @@
     forId?: string | null;
     scrub?: (e: PointerEvent) => void;
     onreset?: () => void;
+    inline?: boolean;
     children: Snippet;
   };
-  let { label, info, hint, title, forId, scrub, onreset, children }: Props = $props();
+  let { label, info, hint, title, forId, scrub, onreset, inline = false, children }: Props = $props();
 </script>
 
 {#if label || hint}
-  <div class="flex min-w-0 flex-col gap-0.5">
+  <div class={inline ? "ui-field-inline flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5" : "flex min-w-0 flex-col gap-0.5"}>
     {#if label && info}
       <span class="flex items-center gap-1 self-start">
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -33,3 +34,8 @@
   {@render children()}
 {/if}
 
+<style>
+  .ui-field-inline > :global(*) { align-self: center; }
+  .ui-field-inline > label, .ui-field-inline > span { flex: none; }
+  .ui-field-inline > small { flex-basis: 100%; }
+</style>

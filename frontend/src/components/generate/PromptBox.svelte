@@ -311,7 +311,7 @@
         {/if}
         <input bind:this={fileInput} type="file" accept={acceptKind} multiple hidden onchange={(e) => { addFiles([...(e.currentTarget.files ?? [])]); e.currentTarget.value = ''; }} />
         <div class="anchor">
-            <Textarea id="prompt-pos" aria-label="Prompt" rows={2} autosize grow maxRows={6} class="pr-14"
+            <Textarea id="prompt-pos" aria-label="Prompt" rows={2} autosize={ui.settings.promptResize > 0} resizable maxRows={ui.settings.promptResize || 6}
                 placeholder="Type your prompt here… (Ctrl/⌘+Enter generates; drag/paste an image for Image Prompting)"
                 value={`${paramState.values['prompt'] ?? ''}`} oninput={(v: string) => oninputFor('prompt', v)} onkeydown={(e: KeyboardEvent) => keydown('prompt', e)} />
             {@render tokens(posTok)}
@@ -324,7 +324,7 @@
                         <span>Negative prompt</span>
                     </button>
                     {#if promptDock.negOpen}
-                        <Textarea id="prompt-neg" aria-label="Negative prompt" rows={1} autosize grow maxRows={6} class="pr-14"
+                        <Textarea id="prompt-neg" aria-label="Negative prompt" rows={1} autosize={ui.settings.promptResize > 0} resizable maxRows={ui.settings.promptResize || 6}
                             placeholder="Optionally, type a negative prompt here…"
                             value={`${paramState.values['negativeprompt'] ?? ''}`} oninput={(v: string) => oninputFor('negativeprompt', v)} onkeydown={(e: KeyboardEvent) => keydown('negativeprompt', e)} />
                         {@render tokens(negTok)}
@@ -356,6 +356,7 @@
         .prompt-card { --param-prompt-head-pl: 0px; }
     }
     .anchor { position: relative; }
+    .anchor :global(.ui-ta) { padding-bottom: calc(6.5px + 19px); }
     .negtoggle { display: flex; align-items: center; gap: 2px; height: 20px; padding: 0; padding-left: var(--param-prompt-head-pl, calc(var(--param-pad-x) - var(--space-1))); background: none; border: 0; color: var(--color-ink-3); font-size: var(--text-small); text-transform: uppercase; cursor: pointer; }
     .negtoggle:hover { color: var(--color-ink); }
     .negtoggle :global(.chev) { transition: transform var(--motion-fast); }

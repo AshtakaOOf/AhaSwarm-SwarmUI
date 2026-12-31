@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import Field from './Field.svelte';
   import NumberInput from './NumberInput.svelte';
   import { clamp, fitNumber, uid } from './util';
@@ -22,6 +23,8 @@
     number?: boolean;
     buffered?: number;
     ariaLabel?: string;
+    inline?: boolean;
+    trailing?: Snippet;
     valueText?: string;
     oninput?: (value: number) => void;
     onchange?: (value: number) => void;
@@ -45,6 +48,8 @@
     number = true,
     buffered,
     ariaLabel,
+    inline = false,
+    trailing,
     valueText,
     oninput,
     onchange,
@@ -97,8 +102,8 @@
   }
 </script>
 
-<Field {label} {info} {hint} {title} forId={id} onreset={defaultValue !== undefined ? reset : undefined}>
-  <div class="ui-slider" class:disabled class:bare={!number} style="--pct: {pct}%; --buf: {Math.max(pct, buffered ?? 0)}%" {title}>
+<Field {label} {info} {hint} {title} {inline} forId={id} onreset={defaultValue !== undefined ? reset : undefined}>
+  <div class="ui-slider" class:inline class:stacked={label && !inline} class:disabled class:bare={!number} style="--pct: {pct}%; --buf: {Math.max(pct, buffered ?? 0)}%" {title}>
     <input
       class="range"
       type="range"
@@ -114,6 +119,7 @@
       ondblclick={reset}
     />
     {#if number}<div class="num" class:steppers style="width: {numWidth}"><NumberInput bind:value {id} {min} {max} {step} {disabled} {defaultValue} {steppers} wheel {oninput} {onchange} /></div>{/if}
+    {#if trailing}<span class="trailing">{@render trailing()}</span>{/if}
   </div>
 </Field>
 
@@ -124,6 +130,12 @@
     gap: var(--space-2);
     min-width: 0;
   }
+  .inline { flex: 1; }
+  .stacked {
+    margin-top: calc((var(--size-thumb) - var(--size-control)) / 2);
+  }
+  .inline .range { min-width: 0; }
+  .trailing { display: inline-flex; flex: none; margin-left: calc(var(--space-1) - var(--space-2)); }
   .disabled {
     opacity: var(--opacity-disabled);
   }

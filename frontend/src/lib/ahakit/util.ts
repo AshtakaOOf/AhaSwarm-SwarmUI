@@ -331,28 +331,60 @@ export function setAccent(hex: string | null | undefined) {
   }
 }
 
-export function autosizeTextarea(el: HTMLTextAreaElement, opts?: { maxRows?: number; grow?: boolean }): { fit: () => void; destroy: () => void } {
+export function autosizeTextarea(el: HTMLTextAreaElement, opts?: { maxRows?: number; grow?: boolean; resizable?: boolean }): { fit: () => void; destroy: () => void } {
   let width = 0;
+  let manual = 0;
+  let applied = '';
+  let destroyed = false;
+  const captureManual = () => {
+    if (!opts?.resizable || !applied || el.style.height === applied) return false;
+    const h = parseFloat(el.style.height);
+    if (!Number.isFinite(h)) return false;
+    manual = h;
+    applied = el.style.height;
+    return true;
+  };
+  const setOverflow = (ov: string) => {
+    if (!opts?.resizable || el.style.overflowY !== ov) {
+      if (ov) el.style.overflowY = ov;
+      else el.style.removeProperty('overflow-y');
+    }
+  };
   const fit = () => {
-    if (!el.isConnected) return;
+    if (!el.isConnected || (opts?.resizable && !el.getClientRects().length)) return;
+    captureManual();
     const cs = getComputedStyle(el);
     const lh = parseFloat(cs.lineHeight) || 18;
     const border = parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
     const extra = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + border;
-    const max = (opts?.maxRows ?? 12) * lh + extra;
     const min = (Number(el.rows) || 1) * lh + extra;
+    const max = Math.max(opts?.resizable ? min : 0, (opts?.maxRows ?? 12) * lh + extra);
     const prev = el.offsetHeight;
     const top = el.scrollTop;
+    const parents: [Element, number][] = [];
+    if (opts?.resizable) {
+      for (let n = el.parentElement; n; n = n.parentElement) {
+        if (n.scrollTop) parents.push([n, n.scrollTop]);
+      }
+    }
     el.style.height = 'auto';
     const h = el.scrollHeight + border;
     let next = Math.max(min, Math.min(h, max));
     if (opts?.grow) next = Math.max(next, prev);
+    if (opts?.resizable && manual) next = Math.max(next, manual);
     el.style.height = `${next}px`;
     const ov = h > next + 1 ? 'auto' : opts?.grow ? '' : 'hidden';
-    if (ov) el.style.overflowY = ov;
-    else el.style.removeProperty('overflow-y');
-    el.scrollTop = top;
+    setOverflow(ov);
+    if (opts?.resizable) applied = el.style.height;
+    el.scrollTop = opts?.resizable && !ov ? 0 : top;
+    for (const [n, y] of parents) {
+      if (n.scrollTop !== y) n.scrollTop = y;
+    }
   };
+  const mutations = opts?.resizable && typeof MutationObserver !== 'undefined' ? new MutationObserver(() => {
+    if (captureManual()) setOverflow(el.scrollHeight > el.clientHeight + 1 ? 'auto' : 'hidden');
+  }) : null;
+  mutations?.observe(el, { attributes: true, attributeFilter: ['style'] });
   el.addEventListener('input', fit);
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(([e]) => {
     if (e.contentRect.width !== width) (width = e.contentRect.width), fit();
@@ -361,14 +393,20 @@ export function autosizeTextarea(el: HTMLTextAreaElement, opts?: { maxRows?: num
   const onVis = () => { if (document.visibilityState === 'visible') fit(); };
   document.addEventListener('visibilitychange', onVis);
   fit();
-  requestAnimationFrame(fit);
-  document.fonts?.ready.then(() => { if (el.isConnected) fit(); });
+  requestAnimationFrame(() => { if (!destroyed) fit(); });
+  document.fonts?.ready.then(() => { if (el.isConnected && !destroyed) fit(); });
   return {
     fit,
     destroy() {
+      destroyed = true;
       el.removeEventListener('input', fit);
       ro?.disconnect();
+      mutations?.disconnect();
       document.removeEventListener('visibilitychange', onVis);
+      if (opts?.resizable) {
+        el.style.removeProperty('height');
+        el.style.removeProperty('overflow-y');
+      }
     },
   };
 }

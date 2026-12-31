@@ -123,6 +123,7 @@ interface LocalSettings {
     lastCustomAccent: string;
     historyThumbSize: number;
     ctrlEnterGenerates: boolean;
+    promptResize: number;
     queueMode: 'client' | 'server';
     editorDisable: 'none' | 'refiner' | 'segment' | 'both';
     skipHighResWarning: boolean;
@@ -148,6 +149,7 @@ const defaults: LocalSettings = {
     keepTabAwake: false,
     historyThumbSize: 104,
     ctrlEnterGenerates: true,
+    promptResize: 6,
     queueMode: 'server',
     editorDisable: 'both',
     skipHighResWarning: false,

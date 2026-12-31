@@ -6,7 +6,7 @@
     import { presetState } from '../../lib/state/presets.svelte';
     import { getSessionInfo, swarmRoot } from '../../lib/api/client';
     import { prehashPassword } from '../../lib/util/password';
-    import { Button, ColorSwatches, FormRow, Grid, Icon, Modal, Menu, SegmentedControl, Dropdown, EmptyState, Field, InfoButton, KeyValueList, ParamGroup, SearchGroup, SearchItem, SearchScope, SettingsSearch, Tabs, TextInput, Toggle, provideSearch, THEMES, setTheme, themeAccentOptions, themeLabel, type ContrastMode, type MotionMode } from '../ui';
+    import { Button, ColorSwatches, FormRow, Grid, Icon, Modal, Menu, SegmentedControl, Dropdown, EmptyState, Field, InfoButton, KeyValueList, ParamGroup, SearchGroup, SearchItem, SearchScope, Slider, SettingsSearch, Tabs, TextInput, Toggle, provideSearch, THEMES, setTheme, themeAccentOptions, themeLabel, type ContrastMode, type MotionMode } from '../ui';
     import LSearchX from '@lucide/svelte/icons/search-x';
     import { api, hasPermission } from '../../lib/api/swarm';
     import { userSettings } from '../../lib/state/usersettings.svelte';
@@ -46,6 +46,11 @@
     // the default user section repeats the user settings, so hide the same classic-only ones there
     const UNUSED_SERVER_SETTINGS = ['userauthorization.instancetitle', 'userauthorization.loginnotice', 'userauthorization.registration.registernotice', ...UNUSED_SWARM_SETTINGS.map(k => `defaultuser.${k}`)];
     function save() { ui.saveSettings(); }
+
+    function savePromptResize(v: number) {
+        ui.settings.promptResize = Math.min(16, Math.max(0, Math.round(v)));
+        save();
+    }
 
     let queueKey = $state(0);
 
@@ -166,6 +171,7 @@
         <div class="form">
             <SearchItem text="Ctrl+Enter in the prompt generates keyboard shortcut"><span class="depth-toggle"><Toggle label="Ctrl+Enter in the prompt generates" bind:checked={ui.settings.ctrlEnterGenerates} onchange={save} /><InfoButton label="Ctrl+Enter in the prompt generates" text="Pressing Ctrl+Enter (Cmd+Enter on Mac) in the prompt starts a generation. Shift+Enter adds a new line." /></span></SearchItem>
             <SearchItem text="Keep tab from being suspended freeze discard background generation Memory Saver"><span class="depth-toggle"><Toggle label="Keep this tab from being suspended" bind:checked={ui.settings.keepTabAwake} onchange={save} /><InfoButton label="Keep this tab from being suspended" text="Helps Chrome keep this tab running in the background so generations can keep updating. May use more battery, and Safari on iOS can still suspend it." /></span></SearchItem>
+            <SearchItem text="Prompt box auto-resize negative prompt height lines fixed off"><div class="w"><Slider label="Prompt box auto-resize" min={0} max={16} step={1} defaultValue={6} bind:value={ui.settings.promptResize} valueText={ui.settings.promptResize === 0 ? 'Off' : undefined} onchange={savePromptResize}>{#snippet trailing()}<InfoButton label="Prompt box auto-resize" text="The prompt and negative prompt grow to fit, up to this many lines. Set to 0 to turn off auto-resize. Recommended: 12 lines at most." />{/snippet}</Slider></div></SearchItem>
             <SearchItem text="Image Editor disables refiner segment both none edit active generate"><div class="w"><Dropdown label="Image Editor disables" options={[{ value: 'none', label: 'None' }, { value: 'refiner', label: 'Refiner (skips Refine / Upscale)' }, { value: 'segment', label: 'Segment (skips prompt segments)' }, { value: 'both', label: 'Both (Refiner + Segment)' }]} bind:value={ui.settings.editorDisable} onchange={save} /></div></SearchItem>
             <SearchItem text="Queue client side server side generation queue cancel single gen"><div class="w">{#key queueKey}<Dropdown label="Queue" options={[{ value: 'client', label: 'Client-side (managed in browser)' }, { value: 'server', label: 'Server-side (managed by server)' }]} value={ui.settings.queueMode} onchange={setQueueMode} />{/key}</div></SearchItem>
         </div>

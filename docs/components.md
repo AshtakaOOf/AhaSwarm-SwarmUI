@@ -185,6 +185,7 @@ Number box with steppers, wheel, scrub and clamping.
 ### Slider
 Range + NumberInput, with a view range separate from the typed limits and a log (pot) scale.
 - Props: `bind:value`, `min` `max`, `viewMin` `viewMax`, `scale` linear/pot, `step`, `defaultValue`, `steppers`, `label`, `disabled`
+- `inline` puts the label beside the slider and shrinks the slider when there isn't enough room. The `trailing` snippet adds content after the number input, such as an InfoButton.
 - `info="..."` adds an InfoButton next to the label (Field `info`), e.g. the Output section's Image size in the Output options.
 - Events: `oninput(v)`, `onchange(v)`
 - Used in `ParamInput.svelte` (every numeric parameter):
@@ -247,7 +248,7 @@ A few mutually exclusive options as joined buttons.
 
 ### Field
 Label/hint wrapper for a control; the label can scrub or reset (param panel).
-- Props: `label`, `hint`, `title`, `forId`, `scrub`, `onreset`, children
+- Props: `label`, `hint`, `title`, `forId`, `scrub`, `onreset`, `inline`, children
 - Used in `ParamInput.svelte`:
 
   ```svelte
