@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { HTMLTextareaAttributes } from 'svelte/elements';
+  import { untrack } from 'svelte';
   import Field from './Field.svelte';
   import { autosizeTextarea, uid } from './util';
 
@@ -12,6 +13,7 @@
     resizable?: boolean;
     mono?: boolean;
     maxRows?: number;
+    layoutKey?: unknown;
     oninput?: (value: string) => void;
     onchange?: (value: string) => void;
     onsubmit?: (value: string) => void;
@@ -28,6 +30,7 @@
     mono = false,
     rows = 2,
     maxRows = 12,
+    layoutKey,
     id = uid('ta'),
     class: cls = '',
     oninput,
@@ -50,7 +53,20 @@
       const node = el;
       const cs = getComputedStyle(node);
       const lh = parseFloat(cs.lineHeight) || 18;
-      const extra = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+      const padding = () => {
+        const c = getComputedStyle(node);
+        return parseFloat(c.paddingTop) + parseFloat(c.paddingBottom) + parseFloat(c.borderTopWidth) + parseFloat(c.borderBottomWidth);
+      };
+      let extra = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+      $effect(() => {
+        void layoutKey;
+        untrack(() => {
+          const next = padding();
+          const h = parseFloat(node.style.height);
+          if (next !== extra && Number.isFinite(h)) node.style.height = h + next - extra + 'px';
+          extra = next;
+        });
+      });
       node.style.height = `${(rows || 1) * lh + extra}px`;
       node.style.overflowY = 'auto';
       return () => {
@@ -61,6 +77,7 @@
     const box = autosizeTextarea(el, { maxRows, grow, resizable });
     $effect(() => {
       void value;
+      void layoutKey;
       box.fit();
     });
     return () => box.destroy();

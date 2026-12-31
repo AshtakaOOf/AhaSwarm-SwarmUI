@@ -124,6 +124,7 @@ interface LocalSettings {
     historyThumbSize: number;
     ctrlEnterGenerates: boolean;
     promptResize: number;
+    showPromptTokens: boolean;
     queueMode: 'client' | 'server';
     editorDisable: 'none' | 'refiner' | 'segment' | 'both';
     skipHighResWarning: boolean;
@@ -150,6 +151,7 @@ const defaults: LocalSettings = {
     historyThumbSize: 104,
     ctrlEnterGenerates: true,
     promptResize: 6,
+    showPromptTokens: true,
     queueMode: 'server',
     editorDisable: 'both',
     skipHighResWarning: false,

@@ -25,9 +25,10 @@
 
     function tokenCounter(key: string) {
         const st = $state({ text: '', count: 0 });
-        let counting = false, recount = false, timer = 0;
+        let counting = false, recount = false, timer = 0, version = 0;
         const tokKey = (text: string) => `${key}|${paramState.values['model'] ?? ''}|${text}`;
         async function run() {
+            if (!ui.settings.showPromptTokens) return;
             const value = `${paramState.values[key] ?? ''}`;
             const ck = tokKey(value);
             const hit = tokenCache.get(ck);
@@ -45,8 +46,9 @@
                 return;
             }
             counting = true;
+            const enabledVersion = version;
             try {
-                const res = await api.countTokens(value);
+                const res = await api.countTokens(value, () => ui.settings.showPromptTokens && enabledVersion === version);
                 st.count = res.count;
                 st.text = `${res.count}/${Math.max(75, Math.ceil(res.count / 75) * 75)}`;
                 tokenCache.set(ck, { count: st.count, text: st.text });
@@ -54,6 +56,7 @@
             catch {
                 st.text = '';
             }
+            if (ui.settings.showPromptTokens && enabledVersion !== version) recount = true;
             counting = false;
             if (recount) {
                 recount = false;
@@ -63,6 +66,12 @@
         $effect(() => {
             void paramState.values[key];
             void paramState.values['model'];
+            if (!ui.settings.showPromptTokens) {
+                clearTimeout(timer);
+                recount = false;
+                version++;
+                return;
+            }
             if (paramState.loaded && paramState.byId[key]) {
                 clearTimeout(timer);
                 timer = window.setTimeout(run, 200);
@@ -282,7 +291,7 @@
 
 
 {#snippet tokens(t: { text: string; count: number })}
-    {#if t.text}<span class="tokens text-small tabular-nums text-ink-3" style:color={t.count > 75 ? 'var(--color-warning)' : undefined} title="Token count ({t.count > 75 ? 'past the 75-token chunk boundary' : '75 per chunk'})">{t.text}</span>{/if}
+    {#if ui.settings.showPromptTokens && t.text}<span class="tokens text-small tabular-nums text-ink-3" style:color={t.count > 75 ? 'var(--color-warning)' : undefined} title="Token count ({t.count > 75 ? 'past the 75-token chunk boundary' : '75 per chunk'})">{t.text}</span>{/if}
 {/snippet}
 
 {#snippet pinBtn()}
@@ -310,21 +319,21 @@
             </div>
         {/if}
         <input bind:this={fileInput} type="file" accept={acceptKind} multiple hidden onchange={(e) => { addFiles([...(e.currentTarget.files ?? [])]); e.currentTarget.value = ''; }} />
-        <div class="anchor">
-            <Textarea id="prompt-pos" aria-label="Prompt" rows={2} autosize={ui.settings.promptResize > 0} resizable maxRows={ui.settings.promptResize || 6}
+        <div class="anchor" class:with-tokens={ui.settings.showPromptTokens}>
+            <Textarea id="prompt-pos" aria-label="Prompt" rows={2} autosize={ui.settings.promptResize > 0} resizable maxRows={ui.settings.promptResize || 6} layoutKey={ui.settings.showPromptTokens}
                 placeholder="Type your prompt here… (Ctrl/⌘+Enter generates; drag/paste an image for Image Prompting)"
                 value={`${paramState.values['prompt'] ?? ''}`} oninput={(v: string) => oninputFor('prompt', v)} onkeydown={(e: KeyboardEvent) => keydown('prompt', e)} />
             {@render tokens(posTok)}
             <PromptComplete />
         </div>
         {#if hasNeg}
-                <div class="anchor">
+                <div class="anchor" class:with-tokens={ui.settings.showPromptTokens}>
                     <button type="button" class="negtoggle" aria-expanded={promptDock.negOpen} onclick={() => promptDock.setNegOpen(!promptDock.negOpen)}>
                         <ChevronDown size={13} class="chev shrink-0 {promptDock.negOpen ? '' : '-rotate-90'}" aria-hidden="true" />
                         <span>Negative prompt</span>
                     </button>
                     {#if promptDock.negOpen}
-                        <Textarea id="prompt-neg" aria-label="Negative prompt" rows={1} autosize={ui.settings.promptResize > 0} resizable maxRows={ui.settings.promptResize || 6}
+                        <Textarea id="prompt-neg" aria-label="Negative prompt" rows={1} autosize={ui.settings.promptResize > 0} resizable maxRows={ui.settings.promptResize || 6} layoutKey={ui.settings.showPromptTokens}
                             placeholder="Optionally, type a negative prompt here…"
                             value={`${paramState.values['negativeprompt'] ?? ''}`} oninput={(v: string) => oninputFor('negativeprompt', v)} onkeydown={(e: KeyboardEvent) => keydown('negativeprompt', e)} />
                         {@render tokens(negTok)}
@@ -356,7 +365,7 @@
         .prompt-card { --param-prompt-head-pl: 0px; }
     }
     .anchor { position: relative; }
-    .anchor :global(.ui-ta) { padding-bottom: calc(6.5px + 19px); }
+    .anchor.with-tokens :global(.ui-ta) { padding-bottom: calc(6.5px + 19px); }
     .negtoggle { display: flex; align-items: center; gap: 2px; height: 20px; padding: 0; padding-left: var(--param-prompt-head-pl, calc(var(--param-pad-x) - var(--space-1))); background: none; border: 0; color: var(--color-ink-3); font-size: var(--text-small); text-transform: uppercase; cursor: pointer; }
     .negtoggle:hover { color: var(--color-ink); }
     .negtoggle :global(.chev) { transition: transform var(--motion-fast); }

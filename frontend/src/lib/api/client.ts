@@ -206,7 +206,7 @@ const DEDUPE = new Set([
 ]);
 const inflight = new Map<string, Promise<any>>();
 
-export async function request<T = any>(route: string, body: Record<string, any> = {}, depth = 0): Promise<T> {
+export async function request<T = any>(route: string, body: Record<string, any> = {}, depth = 0, enabled?: () => boolean): Promise<T> {
     const key = DEDUPE.has(route) ? `${route}:${JSON.stringify(body)}` : '';
     if (key && depth === 0) {
         const hit = inflight.get(key);
@@ -214,7 +214,7 @@ export async function request<T = any>(route: string, body: Record<string, any> 
             return hit as Promise<T>;
         }
     }
-    const run = requestOnce<T>(route, body, depth);
+    const run = requestOnce<T>(route, body, depth, enabled);
     if (key && depth === 0) {
         inflight.set(key, run);
         run.finally(() => { if (inflight.get(key) === run) inflight.delete(key); });
@@ -222,13 +222,14 @@ export async function request<T = any>(route: string, body: Record<string, any> 
     return run;
 }
 
-async function requestOnce<T = any>(route: string, body: Record<string, any> = {}, depth = 0): Promise<T> {
+async function requestOnce<T = any>(route: string, body: Record<string, any> = {}, depth = 0, enabled?: () => boolean): Promise<T> {
     const s = await ensureSession();
+    if (enabled && !enabled()) throw new DOMException('Request cancelled', 'AbortError');
     const data = await postJson(route, { ...body, session_id: s.session_id });
     if (data?.error_id === 'invalid_session_id' && depth < 3) {
         if (session?.session_id === s.session_id) session = null;
         await ensureSession();
-        return request<T>(route, body, depth + 1);
+        return request<T>(route, body, depth + 1, enabled);
     }
     if (data?.error) {
         throw new SwarmApiError(typeof data.error === 'string' ? data.error : JSON.stringify(data.error), data.error_id, data);

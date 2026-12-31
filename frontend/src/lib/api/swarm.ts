@@ -21,7 +21,7 @@ export const api = {
     openImageFolder: (path: string) => request('OpenImageFolder', { path }),
     deleteImage: (path: string) => request('DeleteImage', { path }),
     toggleImageStarred: (path: string) => request<{ new_state: boolean }>('ToggleImageStarred', { path }),
-    countTokens: (text: string) => request<{ count: number }>('CountTokens', { text, skipPromptSyntax: true }),
+    countTokens: (text: string, enabled?: () => boolean) => request<{ count: number }>('CountTokens', { text, skipPromptSyntax: true }, 0, enabled),
     setStarredModels: (starred: Record<string, string[]>) => request('SetStarredModels', starred),
     setPresetLinks: (links: Record<string, any>) => request('SetPresetLinks', links),
     setParamEdits: (edits: any) => request('SetParamEdits', { edits }),
