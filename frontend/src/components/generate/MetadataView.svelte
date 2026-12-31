@@ -6,7 +6,8 @@
     import { loadModelHashes } from '../../lib/state/modelMatch.svelte';
     import { extrasLabel, isExtraModel, isLoraRefActive, isModelRefActive, matchLoraRef, matchModelRef, metadataLoras, metadataModels, toggleLoraRef, useModelRef, type MetaLoraRef, type MetaModelRef } from '../../lib/state/metadataModels';
     import ChevronDown from '@lucide/svelte/icons/chevron-down';
-    import { Chip, CopyButton, Tooltip } from '../ui';
+    import Recycle from '@lucide/svelte/icons/recycle';
+    import { Chip, CopyButton, IconButton, Tooltip } from '../ui';
 
     let { metadata, inline = false }: { metadata: string | null; inline?: boolean } = $props();
     const formatted = $derived(formatMetadataEntries(metadata, id => paramState.byId[id]));
@@ -54,6 +55,8 @@
     const ALTERNATE: Record<string, string> = { originalprompt: 'processedprompt', originalnegativeprompt: 'negativeprompt' };
     const COLLAPSED = Object.keys(ALTERNATE);
     const pkey = (e: MetaEntry) => `${e.id}`.toLowerCase().replace(/[^a-z]/g, '');
+    const PROMPT_TARGETS: Record<string, string> = { prompt: 'prompt', originalprompt: 'prompt', processedprompt: 'prompt', negativeprompt: 'negativeprompt', originalnegativeprompt: 'negativeprompt' };
+    const promptTarget = (p: MetaEntry): string => PROMPT_TARGETS[pkey(p)] ?? '';
     const collapsed = (p: MetaEntry) => COLLAPSED.includes(pkey(p)) && groups.prompts.some(o => pkey(o) === ALTERNATE[pkey(p)]);
     const groups = $derived.by(() => {
         const g = { prompts: [] as MetaEntry[], common: [] as MetaEntry[], more: [] as MetaEntry[] };
@@ -82,12 +85,17 @@
 {:else}
     <div class="md">
         {#each groups.prompts as p, i (`${i}:${p.id}`)}
-            <details class="block prompt" open={!collapsed(p)}>
-                <summary class="lbl">
+            {@const target = promptTarget(p)}
+            <details class="block prompt" open={!collapsed(p)}>                <summary class="lbl">
                     <ChevronDown size={15} class="chev" aria-hidden="true" />
                     <span title={`${p.id}`}>{p.key}</span>
-                    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (only keeps the copy click from toggling the details) -->
-                    <span class="copy" onclick={(e) => e.stopPropagation()}><CopyButton text={p.value} label="Copy {p.key}" /></span>
+                    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (only keeps button clicks from toggling the details) -->
+                    <span class="copy" onclick={(e) => e.stopPropagation()}>
+                        <CopyButton text={p.value} label="Copy {p.key}" />
+                        {#if target && paramState.byId[target]}
+                            <IconButton size="sm" icon={Recycle} label={target === 'negativeprompt' ? 'Reuse negative prompt' : 'Reuse prompt'} onclick={() => paramState.set(target, p.value)} />
+                        {/if}
+                    </span>
                 </summary>
                 <p class="txt">{p.value}</p>
             </details>
