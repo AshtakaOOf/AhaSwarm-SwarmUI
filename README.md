@@ -64,7 +64,7 @@ MIT, see the `LICENSE` file.
 
 ## Credits
 
-AhaSwarm is built on [SwarmUI](https://github.com/mcmonkeyprojects/SwarmUI) by mr Alex "mcmonkey" Goodwin (MIT), whose server, API and classic frontend it follows as the spec (usually), and [ComfyUI](https://github.com/comfyanonymous/ComfyUI) by comfyanonymous (GPL-3.0), SwarmUI's main generation backend.
+AhaSwarm is built on [SwarmUI](https://github.com/mcmonkeyprojects/SwarmUI) by mr Alex "mcmonkey" Goodwin (MIT), whose server, API and classic frontend it follows as the spec (usually), and [ComfyUI](https://github.com/Comfy-Org/ComfyUI) by comfyanonymous (GPL-3.0), SwarmUI's main generation backend.
 
 The app uses [Svelte](https://svelte.dev) (MIT) and [Lucide](https://lucide.dev) icons (ISC); the build uses [Vite](https://vite.dev), [Tailwind CSS](https://tailwindcss.com), [TypeScript](https://www.typescriptlang.org) and `svelte-check`.
 
