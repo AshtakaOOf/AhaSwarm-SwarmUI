@@ -79,7 +79,7 @@
     ] : []);
 </script>
 
-<Modal bind:open title={file} subtitle={folder || undefined} size="lg" onclose={onclose}>
+<Modal fadeFooter bind:open title={file} subtitle={folder || undefined} size="lg" onclose={onclose}>
     <div class="mi">
         <div class="pv">
             <GalleryCard src={preview} placeholder="No preview" alt={hasModelPreview(shownImage) ? `Set ${file} as current image` : file} aspect="auto" fit="contain"
@@ -109,8 +109,8 @@
     .mi { display: flex; gap: var(--space-3); align-items: flex-start; min-width: 0; }
     .pv { flex: 0 0 220px; min-width: 0; }
     .facts { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-    .opts { height: min(320px, 50vh); overflow: auto; overscroll-behavior: contain; color: var(--color-ink-2); font-size: var(--text-ui); line-height: 1.5; }
-    .chunk { margin: 0; white-space: pre; font: inherit; content-visibility: auto; contain-intrinsic-size: auto 960px; }
-    @container (max-width: 560px) { .mi { flex-direction: column; } .pv { flex: none; width: 100%; } }
-    @media (max-width: 560px) { .mi { flex-direction: column; } .pv { flex: none; width: 100%; } }
+    .opts { color: var(--color-ink-2); font-size: var(--text-ui); line-height: 1.5; }
+    .chunk { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; content-visibility: auto; contain-intrinsic-size: auto 960px; }
+    @container (max-width: 560px) { .mi { flex-direction: column; align-items: stretch; } .pv { flex: none; width: 100%; } }
+    @media (max-width: 560px) { .mi { flex-direction: column; align-items: stretch; } .pv { flex: none; width: 100%; } }
 </style>

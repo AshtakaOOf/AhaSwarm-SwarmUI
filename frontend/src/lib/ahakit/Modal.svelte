@@ -26,8 +26,9 @@
     onclose?: () => void;
     children: Snippet;
     footer?: Snippet;
+    fadeFooter?: boolean;
   };
-  let { open = $bindable(false), title, subtitle, subtitleBelow = false, onsubtitleclick, size = 'md', tone = 'panel', sheet = 'auto', fullscreen = false, side, dismissable = true, backdropClose, id = uid('dlg'), class: cls = '', header = true, onclose, children, footer }: Props = $props();
+  let { open = $bindable(false), title, subtitle, subtitleBelow = false, onsubtitleclick, size = 'md', tone = 'panel', sheet = 'auto', fullscreen = false, side, dismissable = true, backdropClose, id = uid('dlg'), class: cls = '', header = true, onclose, children, footer, fadeFooter = false }: Props = $props();
   let panel: HTMLDivElement | undefined = $state();
   const closesOnBackdrop = $derived(backdropClose ?? dismissable);
   let dragY = $state(0);
@@ -227,7 +228,7 @@
 {#if open}
   <div use:portal class="ui-modal" class:sheet={sheet === true} class:auto={sheet === 'auto' && !side} class:drawer={!!side} class:left={side === 'left'} class:full={fullscreen === true} class:auto-full={fullscreen === 'auto'} role="presentation" onkeydown={keydown}>
     <div class="backdrop" aria-hidden="true" onpointerdown={backdropDown}></div>
-    <div bind:this={panel} class="panel ui-raised {size} {cls}" class:tone-raised={tone === 'raised'} class:tone-clear={tone === 'clear'} class:dragging role="dialog" aria-modal="true" aria-labelledby={title && header ? `${id}-t` : undefined} aria-label={title && header ? undefined : (title || 'Dialog')} aria-describedby="{id}-b" tabindex="-1" style={dragY || dragging ? `transform: translateY(${dragY}px)` : undefined} onpointerdown={dragStart}>
+    <div bind:this={panel} class="panel ui-raised {size} {cls}" class:tone-raised={tone === 'raised'} class:tone-clear={tone === 'clear'} class:dragging class:fade-footer={fadeFooter && !!footer} role="dialog" aria-modal="true" aria-labelledby={title && header ? `${id}-t` : undefined} aria-label={title && header ? undefined : (title || 'Dialog')} aria-describedby="{id}-b" tabindex="-1" style={dragY || dragging ? `transform: translateY(${dragY}px)` : undefined} onpointerdown={dragStart}>
       {#if header && (title || subtitle || dismissable)}
         <header>
           {#if title || subtitle}
@@ -273,6 +274,13 @@
   header :global(.close) { margin-left: auto; }
   .tone-raised { background: var(--color-raised); }
   .body { flex: 1; min-height: 0; padding: 8px 16px 16px; overflow-y: auto; overscroll-behavior: contain; line-height: 1.5; color: var(--color-ink-2); }
+  /* footer overlays the scrolling content; its fade sits above the text but below the buttons */
+  .panel.fade-footer > footer { position: absolute; inset: auto 0 0; z-index: 1; pointer-events: none; }
+  .panel.fade-footer > footer > :global(*) { pointer-events: auto; }
+  .panel.fade-footer > footer::before { content: ""; position: absolute; inset: -56px 0 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(to top, var(--param-panel-bg) 40%, transparent); }
+  .panel.fade-footer > .body { padding-bottom: 64px; }
+  :global(:where(:root[data-mobile])) .panel.fade-footer > .body { padding-bottom: 128px; }
   footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 0 16px 16px; }
   .sheet { align-items: flex-end; padding: 0; }
   .sheet .panel { max-width: none; max-height: 90%; border-radius: var(--radius-ui) var(--radius-ui) 0 0; padding-bottom: env(safe-area-inset-bottom); animation: slide-up 160ms cubic-bezier(0.2, 0.8, 0.2, 1); }

@@ -205,7 +205,7 @@
     }
 </script>
 
-<Modal bind:open title={m.title || name.split('/').pop()} subtitle={m.author ? `by ${m.author}` : undefined} subtitleBelow onsubtitleclick={searchAuthor} size="lg" class="mi-modal" onclose={onclose}>
+<Modal bind:open title={m.title || name.split('/').pop()} subtitle={m.author ? `by ${m.author}` : undefined} subtitleBelow onsubtitleclick={searchAuthor} size="lg" class="mi-modal" fadeFooter onclose={onclose}>
     <div class="mi">
         <div class="pv">
             <GalleryCard src={modelPreviewSrc(m.preview_image)} placeholder="No preview" alt={hasModelPreview(m.preview_image) ? `Set ${m.title || name} as current image` : m.title || name} aspect="auto" fit="contain"
@@ -303,14 +303,7 @@
 
     .pv { flex: 0 0 220px; min-width: 0; }
     .facts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-    /* footer overlays the scrolling content; its fade sits above the text but below the buttons */
-    :global(.mi-modal > footer) { position: absolute; inset: auto 0 0; z-index: 1; pointer-events: none;
-        flex-flow: row-reverse wrap-reverse; justify-content: flex-start; }
-    :global(.mi-modal > footer > *) { pointer-events: auto; }
-    :global(.mi-modal > footer)::before { content: ""; position: absolute; inset: -56px 0 0; z-index: -1; pointer-events: none;
-        background: linear-gradient(to top, var(--param-panel-bg) 40%, transparent); }
-    :global(.mi-modal > .body) { padding-bottom: 64px; }
-    :global(:where(:root[data-mobile])) :global(.mi-modal > .body) { padding-bottom: 128px; }
+    :global(.mi-modal > footer) { flex-flow: row-reverse wrap-reverse; justify-content: flex-start; }
     .desc { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--color-ink-2); font-size: var(--text-ui); line-height: 1.5; }
     @container (max-width: 560px) { .mi { flex-direction: column; align-items: stretch; } .pv { flex: none; width: 180px; max-width: 100%; margin-inline: auto; } }
     @media (max-width: 560px) { .mi { flex-direction: column; align-items: stretch; } .pv { flex: none; width: 180px; max-width: 100%; margin-inline: auto; } }
