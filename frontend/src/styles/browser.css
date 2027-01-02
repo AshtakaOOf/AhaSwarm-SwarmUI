@@ -91,3 +91,5 @@
 .bf .head.tbtn:hover + .sub.tbtn, .bf .head.tbtn:has(+ .sub.tbtn:hover) { text-decoration: underline; color: var(--color-ink); }
 .bf-list .fname.tbtn, .bf-details .fname.tbtn { width: auto; }
 .bf .tbtn:focus-visible { outline: var(--focus-ring); }
+
+:where(:root:not([data-mobile])) .ui-modal .mi > .pv { position: sticky; top: 0; }
