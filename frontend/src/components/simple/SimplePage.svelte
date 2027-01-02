@@ -1,6 +1,6 @@
 <script lang="ts">
     import LWorkflow from '@lucide/svelte/icons/workflow';
-    import LArrowLeft from '@lucide/svelte/icons/arrow-left';
+    import LChevronLeft from '@lucide/svelte/icons/chevron-left';
     import LEraser from '@lucide/svelte/icons/eraser';
     import LSearch from '@lucide/svelte/icons/search';
     import { onMount, untrack } from 'svelte';
@@ -173,12 +173,12 @@
         <div class="run">
             <aside class="inputs ui-dense">
                 <div class="head">
-                    <Button icon={LArrowLeft} onclick={back}>Workflows</Button>
+                    <Button icon={LChevronLeft} onclick={back}>Workflows</Button>
+                    <h2 class="min-w-0 flex-1 truncate" title={selected.name}>{selected.name}</h2>
                 </div>
-                <div class="intro">
-                    <h2>{selected.name}</h2>
-                    {#if selected.description}<p class="wdesc">{selected.description}</p>{/if}
-                </div>
+                {#if selected.description}
+                    <div class="intro"><p class="wdesc">{selected.description}</p></div>
+                {/if}
                 <div class="scroll">
                     {#if !wf}<Skeleton lines={6} label="Loading workflow" />{/if}
                     {#each groups as g (g.id)}
@@ -225,8 +225,9 @@
     .run { flex: 1; min-height: 0; display: flex; }
     .inputs { flex: 0 0 380px; min-width: 0; display: flex; flex-direction: column; background: var(--param-panel-bg); padding: var(--param-gutter) 0 var(--param-gutter); gap: var(--space-1); container: params / inline-size; }
     .head, .intro, .gen { padding: 0 var(--param-gutter); }
+    .head { display: flex; align-items: center; gap: var(--space-2); }
     .intro { display: flex; flex-direction: column; gap: var(--space-1); padding-left: calc(var(--param-gutter) + var(--param-pad-x)); padding-right: calc(var(--param-gutter) + var(--param-pad-x)); }
-    .intro h2 { margin: 0; font-size: 15px; }
+    :global(#app) .head h2 { margin: 0; font-size: 15px; }
     .wdesc { margin: 0; font-size: var(--text-small, 12px); color: var(--color-ink-3); white-space: pre-wrap; max-height: 6em; overflow: auto; }
     .scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-1); padding: 0 var(--param-gutter); }
     .scroll > :global(*) { flex-shrink: 0; }
