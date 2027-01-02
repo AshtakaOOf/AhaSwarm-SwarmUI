@@ -11,6 +11,7 @@
 
   type Props = {
     multi: boolean;
+    disabled?: boolean;
     count: number;
     // keep the actions' width when selection is off so the layout does not jump
     reserve?: boolean;
@@ -23,7 +24,7 @@
     ontoggle?: () => void;
     actions?: Snippet;
   };
-  let { multi, count, reserve = false, more, moreLabel = 'Bulk actions', compact = false, label = 'Selection', class: cls = '', ontoggle, actions }: Props = $props();
+  let { multi, count, disabled = false, reserve = false, more, moreLabel = 'Bulk actions', compact = false, label = 'Selection', class: cls = '', ontoggle, actions }: Props = $props();
 </script>
 
 <div class="ui-selbar {cls}" class:compact role="group" aria-label={label}>
@@ -42,11 +43,11 @@
     {/if}
   </span>
   {#if compact && multi}
-    <Button variant="primary" iconOnly aria-pressed={true} class="tabular-nums" title="{count} selected" aria-label="{count} selected" aria-live="polite" onclick={() => ontoggle?.()}>{count}</Button>
+    <Button variant="primary" iconOnly aria-pressed={true} class="tabular-nums" title="{count} selected" aria-label="{count} selected" aria-live="polite" {disabled} onclick={() => ontoggle?.()}>{count}</Button>
   {:else if compact}
-    <IconButton icon={SquareCheck} label="Select" onclick={() => ontoggle?.()} />
+    <IconButton icon={SquareCheck} label="Select" {disabled} onclick={() => ontoggle?.()} />
   {:else}
-    <Button variant={multi ? 'primary' : 'default'} aria-pressed={multi} class="ui-selbar-btn" icon={multi ? SquareCheckBig : SquareCheck} onclick={() => ontoggle?.()}>{multi ? `${count} selected` : 'Select'}</Button>
+    <Button variant={multi ? 'primary' : 'default'} aria-pressed={multi} class="ui-selbar-btn" icon={multi ? SquareCheckBig : SquareCheck} {disabled} onclick={() => ontoggle?.()}>{multi ? `${count} selected` : 'Select'}</Button>
   {/if}
 </div>
 

@@ -69,6 +69,9 @@
             anchor = -1;
         }
     }
+    $effect(() => {
+        if (multi && !vis.length) setMulti(false);
+    });
     function clickOut(o: OutputImage, e: MouseEvent) {
         const keys = vis.map(x => x.src);
         const r = multiSelect(keys, selected, anchor, keys.indexOf(o.src), e, multi);
@@ -205,7 +208,7 @@
     <Toolbar label="Current batch">
         <h3 class="title text-small font-normal text-ink-3 uppercase">Output</h3>
         <span class="spacer"></span>
-        <SelectionBar compact reserve multi={multi} count={selOuts.length} more={bulkItems} ontoggle={() => setMulti(!multi)} />
+        <SelectionBar compact reserve disabled={!vis.length} multi={multi} count={selOuts.length} more={bulkItems} ontoggle={() => setMulti(!multi)} />
         <Popover bind:open={settingsOpen} title="Output options" label="Output options" compact>
             {#snippet trigger(p)}<IconButton {...p} icon={LSettings} label="Output options" pressed={settingsOpen} />{/snippet}
             <div class="opts ui-dense">
