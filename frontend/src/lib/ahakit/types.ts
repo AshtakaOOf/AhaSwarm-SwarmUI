@@ -37,6 +37,7 @@ export interface KeyValue {
   mono?: boolean;
   copy?: boolean;
   chips?: string[];
+  html?: string;
 }
 export interface MenuItem {
   id?: string;

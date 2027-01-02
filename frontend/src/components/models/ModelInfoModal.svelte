@@ -23,7 +23,7 @@
     import { gen } from '../../lib/state/gen.svelte';
     import { ui } from '../../lib/state/ui.svelte';
     import { fileToDataUrl } from '../../lib/util/metadata';
-    import { modelFacts, stripHtml } from '../../lib/util/modelInfo';
+    import { descriptionHtml, modelFacts } from '../../lib/util/modelInfo';
     import { getCivitaiMetadata, imageToData, parseCivitaiUrl, searchCivitaiForHash } from '../../lib/util/civitai';
     import { menuGroup, Button, Dropdown, FormRow, GalleryCard, Icon, ImageInput, KeyValueList, Menu, Modal, TextInput, Textarea, Toggle, copyText, safeUrl, type MenuItem } from '../ui';
 
@@ -213,7 +213,7 @@
         </div>
         <div class="facts">
             <KeyValueList label="Model details" items={facts} />
-            {#if m.description}<p class="desc">{stripHtml(m.description)}</p>{/if}
+            {#if m.description}<p class="desc">{@html descriptionHtml(m.description)}</p>{/if}
         </div>
     </div>
     {#snippet footer()}
@@ -304,6 +304,7 @@
     .pv { flex: 0 0 220px; min-width: 0; }
     .facts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
     :global(.mi-modal > footer) { flex-flow: row-reverse wrap-reverse; justify-content: flex-start; }
+    .desc :global(a) { color: var(--color-link); }
     .desc { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--color-ink-2); font-size: var(--text-ui); line-height: 1.5; }
     @container (max-width: 560px) { .mi { flex-direction: column; align-items: stretch; } .pv { flex: none; width: 180px; max-width: 100%; margin-inline: auto; } }
     @media (max-width: 560px) { .mi { flex-direction: column; align-items: stretch; } .pv { flex: none; width: 180px; max-width: 100%; margin-inline: auto; } }

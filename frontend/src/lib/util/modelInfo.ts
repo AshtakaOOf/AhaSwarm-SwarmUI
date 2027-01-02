@@ -44,6 +44,13 @@ export function modelFacts(m: ModelInfo, subtype: string, mode: 'card' | 'small'
     if (m.time_modified) add('Modified', formatModelDate(m.time_modified));
     if (m.local === false) add('Availability', 'Only available on some backends');
     if (m.is_supported_model_format === false) add('Note', "Metadata only available for 'safetensors' models. 'ckpt' pickle files can contain malicious code; use with caution.");
+    const linked = new Map<string, unknown>([['Usage hint', m.usage_hint], ['Tags', m.tags], ['License', m.license], ['Merged from', m.merged_from]]);
+    for (const item of out) {
+        if (!linked.has(item.key)) continue;
+        const v = linked.get(item.key);
+        const html = linkify(Array.isArray(v) ? v.join(', ') : v);
+        if (html.includes('<a ')) item.html = html;
+    }
     return out;
 }
 

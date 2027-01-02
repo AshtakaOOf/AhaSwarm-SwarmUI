@@ -14,6 +14,8 @@
         <span class="chips">{#each r.chips as chip, i (i)}<CopyChip value={chip} />{/each}</span>
       {:else if r.copy && r.value != null}
         <CopyChip value={`${r.value}`} />
+      {:else if r.html != null}
+        {@html r.html}
       {:else}
         {r.value ?? '-'}
       {/if}
@@ -71,6 +73,9 @@
     color: var(--color-text);
     overflow-wrap: anywhere;
     font-variant-numeric: tabular-nums;
+  }
+  dd :global(a) {
+    color: var(--color-link);
   }
   .mono {
     font-family: var(--font-mono);
