@@ -5,6 +5,7 @@ import LEye from '@lucide/svelte/icons/eye';
 import LFolder from '@lucide/svelte/icons/folder';
 import LImageUp from '@lucide/svelte/icons/image-up';
 import LImages from '@lucide/svelte/icons/images';
+import LSend from '@lucide/svelte/icons/send';
 import LStar from '@lucide/svelte/icons/star';
 import LTrash2 from '@lucide/svelte/icons/trash-2';
 import LWandSparkles from '@lucide/svelte/icons/wand-sparkles';
@@ -101,8 +102,6 @@ function imageMoreItems(c: ImageRef, ondone?: () => void): MenuItem[] {
     const items: MenuItem[] = [];
     const enhance: MenuItem[] = [], copies: MenuItem[] = [], opens: MenuItem[] = [];
     if (kind === 'image') {
-        if (imageActionOn('useAsImagePrompt')) items.push({ label: 'Use As Image Prompt', title: 'Uses this image as an Image Prompt input', onselect: go(() => useAsImagePrompt(c.src)) });
-        if (imageActionOn('edit')) items.push({ label: 'Edit Image', title: 'Opens an Image Editor for this image', onselect: () => { void editorState.open(c.src).then(ok => { if (ok) ondone?.(); }); } });
         if (editorState.active && imageActionOn('addAsLayer')) {
             items.push({ label: 'Add To Editor As Layer', title: 'Adds this image as a new layer in the open Image Editor', onselect: go(() => { void editorState.addLayerFrom(c.src); }) });
         }
@@ -144,12 +143,22 @@ function imageMoreItems(c: ImageRef, ondone?: () => void): MenuItem[] {
     return compactMenuItems(items);
 }
 
-export function imageMenuItems(c: ImageRef, starred = !!parseMetadata(c.metadata)?.raw?.is_starred): MenuItem[] {
+function imageUseItems(c: ImageRef, current = false, ondone?: () => void): MenuItem[] {
     const kind = mediaType(c.src);
-    const main: MenuItem[] = [];
+    const go = (fn: () => void) => () => { fn(); ondone?.(); };
+    const use: MenuItem[] = [];
     if ((kind === 'image' || kind === 'video') && imageActionOn('useAsInit')) {
-        main.push({ label: 'Use As Init', icon: LImageUp, onselect: () => useAsInit(c.src) });
+        use.push({ label: 'Use As Init', icon: LImageUp, onselect: current ? go(() => useAsInit(c.src)) : () => useAsInit(c.src) });
     }
+    if (kind === 'image') {
+        if (imageActionOn('useAsImagePrompt')) use.push({ label: 'Use As Image Prompt', title: 'Uses this image as an Image Prompt input', onselect: go(() => useAsImagePrompt(c.src)) });
+        if (imageActionOn('edit')) use.push({ label: 'Edit Image', title: 'Opens an Image Editor for this image', onselect: () => { void editorState.open(c.src).then(ok => { if (ok) ondone?.(); }); } });
+    }
+    return menuGroup('Use Image', LSend, use);
+}
+
+export function imageMenuItems(c: ImageRef, starred = !!parseMetadata(c.metadata)?.raw?.is_starred): MenuItem[] {
+    const main: MenuItem[] = [...imageUseItems(c)];
     if (!c.src.startsWith('data:') && hasPermission('user_star_images') && imageActionOn('star')) {
         main.push({ label: starred ? 'Unstar' : 'Star', icon: LStar, fill: starred ? 'currentColor' : undefined, onselect: () => toggleStar(c.src) });
     }
@@ -158,11 +167,7 @@ export function imageMenuItems(c: ImageRef, starred = !!parseMetadata(c.metadata
 }
 
 export function imageCurrentMoreItems(c: ImageRef, ondone?: () => void): MenuItem[] {
-    const kind = mediaType(c.src);
-    const items: MenuItem[] = [];
-    if ((kind === 'image' || kind === 'video') && imageActionOn('useAsInit')) {
-        items.push({ label: 'Use As Init', icon: LImageUp, onselect: () => { useAsInit(c.src); ondone?.(); } });
-    }
+    const items: MenuItem[] = [...imageUseItems(c, true, ondone)];
     items.push(...imageMoreItems(c, ondone));
     if (imageActionOn('clearCurrent')) items.push(clearItem('current', [], ondone));
     return compactMenuItems(items);
